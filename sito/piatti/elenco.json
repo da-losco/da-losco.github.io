@@ -1,0 +1,122 @@
+[
+ {
+  "nome": "Alessio",
+  "cat": "pizze",
+  "file": "alessio.jpg"
+ },
+ {
+  "nome": "La Da Losco",
+  "cat": "pizze",
+  "file": "la-da-losco.jpg"
+ },
+ {
+  "nome": "Margherita",
+  "cat": "pizze",
+  "file": "margherita.jpg"
+ },
+ {
+  "nome": "Diavola",
+  "cat": "pizze",
+  "file": "diavola.jpg"
+ },
+ {
+  "nome": "Capricciosa",
+  "cat": "pizze",
+  "file": "capricciosa.jpg"
+ },
+ {
+  "nome": "Prosciutto e funghi",
+  "cat": "pizze",
+  "file": "prosciutto-e-funghi.jpg"
+ },
+ {
+  "nome": "Vegetariana",
+  "cat": "pizze",
+  "file": "vegetariana.jpg"
+ },
+ {
+  "nome": "Viennese",
+  "cat": "pizze",
+  "file": "viennese.jpg"
+ },
+ {
+  "nome": "Parmigiana",
+  "cat": "pizze",
+  "file": "parmigiana.jpg"
+ },
+ {
+  "nome": "Bresaolina",
+  "cat": "pizze",
+  "file": "bresaolina.jpg"
+ },
+ {
+  "nome": "La Fresca",
+  "cat": "pizze",
+  "file": "la-fresca.jpg"
+ },
+ {
+  "nome": "La contadina affumicata",
+  "cat": "pizze",
+  "file": "la-contadina-affumicata.jpg"
+ },
+ {
+  "nome": "Pasagosa",
+  "cat": "pizze",
+  "file": "pasagosa.jpg"
+ },
+ {
+  "nome": "Calzone classico",
+  "cat": "pizze",
+  "file": "calzone-classico.jpg"
+ },
+ {
+  "nome": "Calzone fritto",
+  "cat": "pizze",
+  "file": "calzone-fritto.jpg"
+ },
+ {
+  "nome": "Panuozzo mortadella e pistacchio",
+  "cat": "pizze",
+  "file": "panuozzo-mortadella-e-pistacchio.jpg"
+ },
+ {
+  "nome": "Arrosticini di Black Angus",
+  "cat": "cucina",
+  "file": "arrosticini-di-black-angus.jpg"
+ },
+ {
+  "nome": "Costata",
+  "cat": "cucina",
+  "file": "costata.jpg"
+ },
+ {
+  "nome": "Tagliata",
+  "cat": "cucina",
+  "file": "tagliata.jpg"
+ },
+ {
+  "nome": "Cotoletta",
+  "cat": "cucina",
+  "file": "cotoletta.jpg"
+ },
+ {
+  "nome": "Bigoli al ragù d'anatra",
+  "cat": "cucina",
+  "file": "bigoli-al-ragu-d-anatra.jpg"
+ },
+ {
+  "nome": "Gnocchetti zucca e gorgonzola",
+  "cat": "cucina",
+  "file": "gnocchetti-zucca-e-gorgonzola.jpg"
+ },
+ {
+  "nome": "Tiramisù",
+  "cat": "dolci",
+  "file": "tiramisu.jpg"
+ },
+ {
+  "nome": "Pannacotta",
+  "cat": "dolci",
+  "file": "pannacotta.jpg"
+ }
+]

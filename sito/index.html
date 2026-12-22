@@ -70,7 +70,7 @@ a{color:inherit}
 <div class="w top">
 <a class="logo" href="#">Da Losco</a>
 <nav class="nav" aria-label="Sezioni del sito">
-<a class="v" href="#grano">Grano arso</a><a class="v" href="#menu">Menu</a><a class="v" href="#orari">Orari</a><a class="v" href="#dove">Dove siamo</a>
+<a class="v" href="#grano">Grano arso</a><a class="v" href="#piatti">Piatti</a><a class="v" href="#menu">Menu</a><a class="v" href="#orari">Orari</a><a class="v" href="#dove">Dove siamo</a>
 <a class="btn light" href="tel:+393278921023"><svg><use href="#i-tel"/></svg>Prenota</a>
 </nav>
 </div>
@@ -138,13 +138,19 @@ a{color:inherit}
 </header>
 
 <style>
+.tavola{margin:0;background:#1E1512}
+.tavola img{display:block;width:100%;height:clamp(220px,42vw,600px);object-fit:cover}
+</style>
+<figure class="tavola"><img src="piatti/tavola-1600.jpg" srcset="piatti/tavola-1600.jpg 1600w, piatti/tavola-2400.jpg 2400w" sizes="100vw" width="1600" height="900" loading="lazy" alt="La tavola di Da Losco: calzone fritto, pizze al grano arso e classiche, parmigiana"></figure>
+
+<style>
 .grano{background:light-dark(#1E1512,#110B09);color:#F3E9DA}
 .ggrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;padding-block:88px}
 .grano h2{margin-bottom:22px}
 .grano p{color:#E2D2BF;max-width:33em;margin:0 0 16px}
 .grano .big{font:700 clamp(24px,3vw,30px)/1.2 Fraunces,Lora,Georgia,serif;color:var(--oro);margin-top:26px}
-.tre{width:100%;max-width:460px;justify-self:center;display:block}
-@media(max-width:860px){.ggrid{grid-template-columns:minmax(0,1fr);gap:36px;padding-block:64px}.tre{max-width:360px}}
+.gfoto{margin:0;width:100%;max-width:480px;justify-self:center}.gfoto img{display:block;width:100%;height:auto;border-radius:28px}.gfoto figcaption{margin-top:12px;color:#E2D2BF;font-weight:600}
+@media(max-width:860px){.ggrid{grid-template-columns:minmax(0,1fr);gap:36px;padding-block:64px}.gfoto{max-width:420px}}
 </style>
 <section class="grano" id="grano">
 <div class="w ggrid">
@@ -154,11 +160,30 @@ a{color:inherit}
 <p>Oggi i chicchi si tostano con cura, ma il carattere è lo stesso: colore bruno, profumo di tostato e un gusto deciso che ricorda il fuoco.</p>
 <p class="big">Da noi è la specialità della casa.</p>
 </div>
-<svg class="tre" viewBox="-60 -400 420 460" role="img" aria-label="Tre spighe: grano dorato, grano tostato e grano arso">
-<rect x="-60" y="-400" width="420" height="460" rx="36" fill="#EFE3CF"/>
-<use href="#spiga" x="50" style="color:#D9A441"/><use href="#spiga" x="150" style="color:#96602F"/><use href="#spiga" x="250" style="color:#3A2A21"/>
-<g font-family="Inter,system-ui,sans-serif" font-size="19" font-weight="600" fill="#3A2A21" text-anchor="middle"><text x="50" y="38">Grano</text><text x="150" y="38">Tostato</text><text x="250" y="38">Arso</text></g>
-</svg>
+<figure class="gfoto"><img src="piatti/la-da-losco-900.jpg" width="900" height="900" loading="lazy" alt="La pizza La Da Losco, con il cornicione scuro"><figcaption>La Da Losco</figcaption></figure>
+</div>
+</section>
+
+<style>
+.piatti{padding-block:88px 8px}
+.piatti .p-sub{color:var(--mut);margin:12px 0 8px;max-width:34em}
+.piatti h3{font:700 26px/1.2 Fraunces,Lora,Georgia,serif;margin:36px 0 16px;color:var(--acc)}
+.p-gr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.p-gr figure{margin:0}
+.p-gr img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:18px;background:var(--soft)}
+.p-gr figcaption{font-weight:600;font-size:15px;margin-top:8px}
+@media(max-width:700px){.p-gr{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.piatti{padding-block:64px 0}}
+</style>
+<section class="piatti" id="piatti">
+<div class="w">
+<h2>I nostri piatti</h2>
+<p class="p-sub">Pizza, cucina e dolci, come arrivano in tavola.</p>
+<h3>Le pizze</h3>
+<div class="p-gr"><figure><img src="piatti/alessio.jpg" width="720" height="720" loading="lazy" alt="Alessio"><figcaption>Alessio</figcaption></figure><figure><img src="piatti/la-da-losco.jpg" width="720" height="720" loading="lazy" alt="La Da Losco"><figcaption>La Da Losco</figcaption></figure><figure><img src="piatti/margherita.jpg" width="720" height="720" loading="lazy" alt="Margherita"><figcaption>Margherita</figcaption></figure><figure><img src="piatti/diavola.jpg" width="720" height="720" loading="lazy" alt="Diavola"><figcaption>Diavola</figcaption></figure><figure><img src="piatti/capricciosa.jpg" width="720" height="720" loading="lazy" alt="Capricciosa"><figcaption>Capricciosa</figcaption></figure><figure><img src="piatti/prosciutto-e-funghi.jpg" width="720" height="720" loading="lazy" alt="Prosciutto e funghi"><figcaption>Prosciutto e funghi</figcaption></figure><figure><img src="piatti/vegetariana.jpg" width="720" height="720" loading="lazy" alt="Vegetariana"><figcaption>Vegetariana</figcaption></figure><figure><img src="piatti/viennese.jpg" width="720" height="720" loading="lazy" alt="Viennese"><figcaption>Viennese</figcaption></figure><figure><img src="piatti/parmigiana.jpg" width="720" height="720" loading="lazy" alt="Parmigiana"><figcaption>Parmigiana</figcaption></figure><figure><img src="piatti/bresaolina.jpg" width="720" height="720" loading="lazy" alt="Bresaolina"><figcaption>Bresaolina</figcaption></figure><figure><img src="piatti/la-fresca.jpg" width="720" height="720" loading="lazy" alt="La Fresca"><figcaption>La Fresca</figcaption></figure><figure><img src="piatti/la-contadina-affumicata.jpg" width="720" height="720" loading="lazy" alt="La contadina affumicata"><figcaption>La contadina affumicata</figcaption></figure><figure><img src="piatti/pasagosa.jpg" width="720" height="720" loading="lazy" alt="Pasagosa"><figcaption>Pasagosa</figcaption></figure><figure><img src="piatti/calzone-classico.jpg" width="720" height="720" loading="lazy" alt="Calzone classico"><figcaption>Calzone classico</figcaption></figure><figure><img src="piatti/calzone-fritto.jpg" width="720" height="720" loading="lazy" alt="Calzone fritto"><figcaption>Calzone fritto</figcaption></figure><figure><img src="piatti/panuozzo-mortadella-e-pistacchio.jpg" width="720" height="720" loading="lazy" alt="Panuozzo mortadella e pistacchio"><figcaption>Panuozzo mortadella e pistacchio</figcaption></figure></div>
+<h3>La cucina</h3>
+<div class="p-gr"><figure><img src="piatti/arrosticini-di-black-angus.jpg" width="720" height="720" loading="lazy" alt="Arrosticini di Black Angus"><figcaption>Arrosticini di Black Angus</figcaption></figure><figure><img src="piatti/costata.jpg" width="720" height="720" loading="lazy" alt="Costata"><figcaption>Costata</figcaption></figure><figure><img src="piatti/tagliata.jpg" width="720" height="720" loading="lazy" alt="Tagliata"><figcaption>Tagliata</figcaption></figure><figure><img src="piatti/cotoletta.jpg" width="720" height="720" loading="lazy" alt="Cotoletta"><figcaption>Cotoletta</figcaption></figure><figure><img src="piatti/bigoli-al-ragu-d-anatra.jpg" width="720" height="720" loading="lazy" alt="Bigoli al ragù d&#x27;anatra"><figcaption>Bigoli al ragù d&#x27;anatra</figcaption></figure><figure><img src="piatti/gnocchetti-zucca-e-gorgonzola.jpg" width="720" height="720" loading="lazy" alt="Gnocchetti zucca e gorgonzola"><figcaption>Gnocchetti zucca e gorgonzola</figcaption></figure></div>
+<h3>I dolci</h3>
+<div class="p-gr"><figure><img src="piatti/tiramisu.jpg" width="720" height="720" loading="lazy" alt="Tiramisù"><figcaption>Tiramisù</figcaption></figure><figure><img src="piatti/pannacotta.jpg" width="720" height="720" loading="lazy" alt="Pannacotta"><figcaption>Pannacotta</figcaption></figure></div>
 </div>
 </section>
 
