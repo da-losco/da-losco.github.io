@@ -80,5 +80,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: sito
+      - name: Attende che il pacchetto sia pronto
+        run: sleep 10
       - id: deploy
         uses: actions/deploy-pages@v4
