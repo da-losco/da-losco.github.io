@@ -1,7 +1,7 @@
 # Sito Da Losco
 
 Sito del ristorante Da Losco, Via Ugo Foscolo 35/37, Piove di Sacco (PD).
-Online su GitHub Pages: https://dalosco.github.io/
+Online su GitHub Pages: https://da-losco.github.io/
 
 ## Come si aggiorna da solo
 Ogni ora il workflow «Aggiorna sito» guarda il profilo Instagram @da_losco:
