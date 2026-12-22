@@ -22,7 +22,7 @@ su Instagram (@da_losco) deve comparire sul sito senza lavoro manuale.
 - Sito rotto o vuoto se Instagram o Gemini non rispondono: si tiene l'ultima versione buona.
 
 ## Vincoli
-- GitHub Pages gratuito: repo pubblico `thealex9802/dalosco`, sito servito da GitHub Actions.
+- GitHub Pages gratuito: repo pubblico `dalosco/dalosco.github.io`, sito servito da GitHub Actions.
 - Segreti (li inserisce solo Alessio): `IG_TOKEN` (token lungo dall'App Dashboard di Meta),
   `GEMINI_KEY`, `GH_PAT` (token GitHub a grana fine, solo repo dalosco, permesso Secrets lettura/scrittura,
   serve a salvare il token Instagram rinnovato).
