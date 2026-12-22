@@ -1,0 +1,84 @@
+name: Aggiorna sito
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 * * * *" # ogni ora
+  workflow_dispatch:
+
+concurrency:
+  group: sito
+  cancel-in-progress: false
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      cambiato: ${{ steps.salva.outputs.cambiato }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installa Pillow
+        run: pip install --disable-pip-version-check pillow
+
+      - name: Prende foto e avvisi da Instagram
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+          HA_PAT: ${{ secrets.GH_PAT != '' }}
+        run: python script/aggiorna.py
+
+      - name: Salva la chiave Instagram rinnovata
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          if [ -s "$RUNNER_TEMP/nuovo_token" ] && [ -n "$GH_TOKEN" ]; then
+            gh secret set IG_TOKEN --repo "$GITHUB_REPOSITORY" < "$RUNNER_TEMP/nuovo_token"
+            echo "Chiave Instagram rinnovata e salvata."
+          fi
+          rm -f "$RUNNER_TEMP/nuovo_token"
+
+      - name: Salva le modifiche
+        id: salva
+        if: always()
+        run: |
+          git config user.name "Aggiornamento sito"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A sito
+          if git diff --cached --quiet; then
+            echo "cambiato=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Sito: foto e avvisi da Instagram"
+            git pull --rebase --autostash origin main
+            git push origin HEAD:main
+            echo "cambiato=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  pubblica:
+    needs: aggiorna
+    if: always() && (needs.aggiorna.outputs.cambiato == 'true' || github.event_name != 'schedule')
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: sito
+      - id: deploy
+        uses: actions/deploy-pages@v4
