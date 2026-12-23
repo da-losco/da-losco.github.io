@@ -80,7 +80,7 @@ const ALFABETO='23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // 32 segni, senza 0 O 1 I
 const BASE='https://firestore.googleapis.com/v1/projects/haccp-dalosco-1/databases/(default)/documents/locali/dalosco/tessere/';
 const TIPI={
  bar:{l:'B',titolo:'Tessera del bar',n:10,cosa:'una colazione (bevanda e brioche)',premio:'un caffè'},
- pizzeria:{l:'P',titolo:'Tessera della pizzeria',n:8,cosa:'una cena con pizza',premio:'una pizza margherita'}};
+ pizzeria:{l:'P',titolo:'Tessera pizza da asporto',n:8,cosa:'un ordine da asporto con almeno una pizza',premio:'una pizza margherita'}};
 const $=i=>document.getElementById(i);
 const mem={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const valido=c=>typeof c==='string'&&/^[2-9A-HJ-NP-Z]{8}$/.test(c);
@@ -150,13 +150,13 @@ function mostra(nuovi=0){
  history.replaceState(null,'',indirizzo());mem.set('dl_tipo',tipo);
  document.querySelectorAll('.scelta button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tipo));
  $('titolo').textContent=T.titolo;
- $('regola').textContent=`${T.n} timbri e ti offriamo ${T.premio}.`;
+ $('regola').textContent=`Un timbro per ${T.cosa}. A ${T.n} timbri ti offriamo ${T.premio}.`;
  $('disegno').innerHTML=(tipo==='bar'?chicchi:pizza)(T.n,pieni,nuovi);
  $('conto').textContent=k===0?'Ancora nessun timbro':k>T.n?`${T.n} timbri su ${T.n}, più ${k-T.n} per la prossima`:k===1?`1 timbro su ${T.n}`:`${k} timbri su ${T.n}`;
  $('premio').hidden=k<T.n;$('premioT').textContent='Ti offriamo '+T.premio;
  $('mostra').textContent='Fai vedere questo codice in cassa';
  $('qr').innerHTML=qr('DL:'+T.l+'-'+id);$('numero').textContent=T.l+' '+id.slice(0,4)+' '+id.slice(4);
- $('spiega').textContent=`Un timbro per ogni volta che prendi ${T.cosa}. Fai vedere il codice in cassa: il timbro compare qui dopo pochi secondi. A ${T.n} timbri ti offriamo ${T.premio} e la tessera riparte. Le tessere del bar e della pizzeria contano separate. I premi non si cambiano in denaro.`;
+ $('spiega').textContent=`Un timbro per ${T.cosa}. Fai vedere il codice in cassa: il timbro compare qui dopo pochi secondi. A ${T.n} timbri ti offriamo ${T.premio} e la tessera riparte. Le tessere del bar e della pizzeria contano separate. I premi non si cambiano in denaro.`;
 }
 
 async function doc(nome){
