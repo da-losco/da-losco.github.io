@@ -112,6 +112,7 @@ function roma(ms=adessoMs()){const p=Object.fromEntries(new Intl.DateTimeFormat(
  return{giorno:`${p.year}-${p.month}-${p.day}`,min:+p.hour*60+ +p.minute}}
 const min=t=>{const[a,b]=t.split(':');return+a*60+ +b},hhmm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const finita=v=>S.finiti.includes(v.id)||v.i.some(x=>S.finiti.includes('ing:'+x));
+const aggFinita=a=>S.finiti.includes(a.id)||S.finiti.some(f=>f.startsWith('ing:')&&a.n.toLowerCase().endsWith(f.slice(4)));
 const pizze=l=>l.reduce((s,r)=>s+(voci[r.id]?.pz?r.q:0),0);
 const prezzo=r=>{const v=voci[r.id];return v?(v.p+r.piu.reduce((s,a)=>s+(C.agg.find(x=>x.id===a)?.p||0),0))*r.q:0};
 const totale=()=>Math.round(carrello.reduce((s,r)=>s+prezzo(r),0)*100)/100;
@@ -153,7 +154,7 @@ function apriVoce(v){
  if(v.pz){
   const togli=v.i.filter(x=>!/^impasto/.test(x));
   c.append(h('h3','','Togli quello che non vuoi'));for(const x of togli)c.append(riga(x,true,(on,l)=>{on?V.via.delete(x):V.via.add(x);l.classList.toggle('via',!on)}));
-  c.append(h('h3','','Aggiungi'));for(const a of C.agg){if(a.id==='impasto-al-grano-arso'&&v.i.some(x=>/grano arso/.test(x)))continue;if(S.finiti.includes(a.id))continue;c.append(riga(a.n,false,on=>on?V.piu.add(a.id):V.piu.delete(a.id),'+ '+eur(a.p)))}
+  c.append(h('h3','','Aggiungi'));for(const a of C.agg){if(a.id==='impasto-al-grano-arso'&&v.i.some(x=>/grano arso/.test(x)))continue;if(aggFinita(a))continue;c.append(riga(a.n,false,on=>on?V.piu.add(a.id):V.piu.delete(a.id),'+ '+eur(a.p)))}
  }
  tasto();$('dV').showModal();c.scrollTop=0;
 }
@@ -218,7 +219,7 @@ async function stato(){const o=await leggi(['asportoPubblico/config','asportoPub
  const c=json(o['asportoPubblico/config']?.json,null);if(c){C=c;voci={};for(const k of C.cat)for(const v of k.voci)voci[v.id]=v}
  const s=o['asportoPubblico/stato']||{};S={vivo:s.vivo||0,pausa:!!s.pausa,chiuso:!!s.chiuso,finiti:json(s.finiti,[]),liberi:json(s.liberi,{})}}
 function pulisci(){for(const r of carrello)if(r&&voci[r.id]&&finita(voci[r.id]))tolte.push(voci[r.id].n.replace('*',''));
- carrello=carrello.filter(r=>r&&voci[r.id]&&!finita(voci[r.id])&&r.q>0&&Array.isArray(r.via)&&Array.isArray(r.piu)).map(r=>({...r,piu:r.piu.filter(a=>C.agg.some(x=>x.id===a)&&!S.finiti.includes(a))}));barra()}
+ carrello=carrello.filter(r=>r&&voci[r.id]&&!finita(voci[r.id])&&r.q>0&&Array.isArray(r.via)&&Array.isArray(r.piu)).map(r=>({...r,piu:r.piu.filter(a=>C.agg.some(x=>x.id===a&&!aggFinita(x)))}));barra()}
 let firma='',tolte=[];
 async function aggiorna(){clearTimeout(orologio);
  try{await stato();if(!C)throw 0;pulisci();const f=JSON.stringify([C,S.pausa,S.finiti,chiuso(),orari(1)[0]]);if(f!==firma&&!document.querySelector('dialog[open]')){firma=f;const y=scrollY;menu();scrollTo(0,y)}}
