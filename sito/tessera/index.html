@@ -166,13 +166,16 @@ async function doc(nome){
  const o={};for(const[k,v]of Object.entries((await r.json()).fields||{}))o[k]=v.integerValue!==undefined?+v.integerValue:v.doubleValue!==undefined?+v.doubleValue:v.stringValue;
  return o;
 }
-let inCorso=false;
+let inCorso=false,pronta=false;
 async function aggiorna(){
- if(inCorso||document.hidden)return;inCorso=true;const t=tipo;
+ if(inCorso||document.hidden)return;inCorso=true;
  try{
+  // si guardano tutte e due: se in cassa timbrano l'altra tessera, si passa a quella
+  for(const t of [tipo,tipo==='bar'?'pizzeria':'bar']){
   const d=await doc(TIPI[t].l+'-'+id),n=Math.max(0,Math.round(d.timbri||0)),prima=stato[t];
   $('stato').textContent='';
-  if(n!==prima){stato[t]=n;mem.set('dl_timbri_'+t,n);if(t===tipo){mostra(Math.max(0,n-prima));if(n>prima&&navigator.vibrate)navigator.vibrate(60)}}
+  if(n!==prima){stato[t]=n;mem.set('dl_timbri_'+t,n);if(t!==tipo&&n>prima&&pronta)tipo=t;if(t===tipo){mostra(Math.max(0,n-prima));if(n>prima&&navigator.vibrate)navigator.vibrate(60)}}}
+  pronta=true;
  }catch(e){$('stato').textContent='Non riesco ad aggiornare i timbri. Controlla la connessione: il codice funziona lo stesso.'}
  inCorso=false;
 }
