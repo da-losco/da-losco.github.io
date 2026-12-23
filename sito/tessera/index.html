@@ -38,9 +38,8 @@ button:focus-visible,summary:focus-visible{outline:3px solid #FBEBB8;outline-off
 .salva{margin-top:20px}
 .salva h2{font-size:22px;margin-bottom:6px}
 .salva p{margin:0 0 12px;color:#E4D3BF}
-.modi{display:grid;gap:10px}.come{margin:14px 0 0!important}
-a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}.btn{background:none;color:#FBEBB8}.btn.pieno{background:#E3BC6B;color:#2B070E}a:focus-visible{outline:3px solid #FBEBB8;outline-offset:2px}
-.btn{appearance:none;width:100%;min-height:50px;border-radius:14px;border:1.5px solid #E3BC6B;font-family:inherit;font-size:17px;font-weight:600;line-height:1.2;cursor:pointer}
+.modi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.btn{appearance:none;width:100%;min-height:50px;border-radius:14px;border:1.5px solid #6E1C2A;background:#fff;color:#6E1C2A;font-family:inherit;font-size:17px;font-weight:600;line-height:1.2;cursor:pointer}
+.btn.pieno{background:#6E1C2A;color:#fff}.codice button:focus-visible{outline-color:#1B0408}
 details{margin-top:12px;border-top:1px solid #6B3A3F;padding-top:12px}
 summary{cursor:pointer;font-weight:600;min-height:28px}
 details p{margin:8px 0 0;color:#E4D3BF}
@@ -66,17 +65,12 @@ details p{margin:8px 0 0;color:#E4D3BF}
 <p id="mostra"></p>
 <div id="qr"></div>
 <p class="numero" id="numero"></p>
+<div class="modi"><button class="btn pieno" type="button" id="salva">Salva</button><button class="btn" type="button" id="condividi">Condividi</button></div>
 </section>
 <p class="stato" id="stato" role="status"></p>
 <section class="salva">
-<h2>Salvala dove vuoi</h2>
-<p>Il codice è sempre lo stesso: in cassa puoi far vedere questa pagina o la foto salvata.</p>
-<div class="modi">
-<a class="btn pieno" id="wa" target="_blank" rel="noopener">Salva su WhatsApp</a>
-<button class="btn" type="button" id="foto">Salva come foto</button>
-<button class="btn" type="button" id="manda">Altro modo</button>
-</div>
-<p id="come" class="come"></p>
+<p>Il codice è sempre lo stesso: puoi far vedere questa pagina oppure la foto salvata.</p>
+<p id="come"></p>
 <details><summary>Come funziona</summary><p id="spiega"></p></details>
 <details><summary>I tuoi dati</summary><p>Non ti chiediamo nome, telefono o email. La tessera è solo un codice con il numero dei timbri, conservato sui server di Google. Se la cancelli dal telefono, nessuno può sapere che era tua.</p></details>
 </section>
@@ -163,7 +157,7 @@ function mostra(nuovi=0){
  $('premio').hidden=k<T.n;$('premioT').textContent='Ti offriamo '+T.premio;
  $('mostra').textContent='Fai vedere questo codice in cassa';
  $('qr').innerHTML=qr('DL:'+T.l+'-'+id);$('numero').textContent=T.l+' '+id.slice(0,4)+' '+id.slice(4);
- $('wa').href='https://wa.me/?text='+encodeURIComponent('La mia tessera DaLosco, da far vedere in cassa: '+indirizzo());
+ prepara();
  $('spiega').textContent=`Un timbro per ${T.cosa}. Fai vedere il codice in cassa: il timbro compare qui dopo pochi secondi. A ${T.n} timbri ti offriamo ${T.premio} e la tessera riparte. Le tessere del bar e della pizzeria contano separate. I premi non si cambiano in denaro.`;
 }
 
@@ -207,17 +201,22 @@ async function foto(){
  x.fillStyle='#F3D793';x.font='700 52px Titoli,Georgia,serif';x.fillText('Falla vedere in cassa',540,1275);
  return new Promise(ok=>c.toBlob(ok,'image/png'));
 }
-$('foto').onclick=async()=>{
- try{
-  const b=await foto(),f=new File([b],'Tessera DaLosco.png',{type:'image/png'});
-  if(ios&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);
-  $('stato').textContent='Foto salvata: la trovi in galleria o nei download.';
- }catch(e){$('stato').textContent='Non riesco a creare la foto. Fai uno screenshot del codice: va bene lo stesso.'}
+// si prepara prima: alcuni telefoni aprono «condividi» solo subito dopo il tocco
+let pronta_foto=null,quale='';
+function prepara(){if(quale===tipo)return;quale=tipo;pronta_foto=null;const t=tipo;foto().then(b=>{if(t===tipo)pronta_foto=new File([b],'Tessera DaLosco.png',{type:'image/png'})}).catch(()=>{})}
+const puo=f=>f&&navigator.canShare&&navigator.canShare({files:[f]});
+const errore=()=>{$('stato').textContent='Non riesco a creare la foto. Fai uno screenshot del codice: va bene lo stesso.'};
+$('salva').onclick=async()=>{
+ const f=pronta_foto;if(!f){errore();return}
+ if(ios&&puo(f)){try{await navigator.share({files:[f]})}catch(e){}return} // su iPhone: «Salva immagine» o «Salva su File»
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);
+ $('stato').textContent='Foto salvata: la trovi in galleria o nei download.';
 };
-$('manda').onclick=async()=>{const u=indirizzo();
- if(navigator.share){try{await navigator.share({title:'La mia tessera DaLosco',url:u})}catch(e){}return}
- try{await navigator.clipboard.writeText(u);$('stato').textContent='Link copiato: incollalo dove vuoi tenerlo.'}catch(e){$('stato').textContent=u}};
+$('condividi').onclick=async()=>{
+ const testo='La mia tessera DaLosco, da far vedere in cassa: '+indirizzo(),f=pronta_foto;
+ if(navigator.share){try{await navigator.share(puo(f)?{files:[f],text:testo}:{text:testo})}catch(e){}return}
+ window.open('https://wa.me/?text='+encodeURIComponent(testo),'_blank','noopener');
+};
 // aggiorna spesso appena aperta (è il momento della cassa), poi più piano
 let da=Date.now(),timer;function giro(){da=Date.now();clearTimeout(timer);passo()}
 function passo(){timer=setTimeout(async()=>{await aggiorna();passo()},Date.now()-da<180000?4000:30000)}
