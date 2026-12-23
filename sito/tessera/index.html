@@ -38,7 +38,9 @@ button:focus-visible,summary:focus-visible{outline:3px solid #FBEBB8;outline-off
 .salva{margin-top:20px}
 .salva h2{font-size:22px;margin-bottom:6px}
 .salva p{margin:0 0 12px;color:#E4D3BF}
-.btn{appearance:none;width:100%;min-height:50px;border-radius:14px;border:1.5px solid #E3BC6B;background:none;color:#FBEBB8;font-family:inherit;font-size:17px;font-weight:600;line-height:1.2;cursor:pointer}
+.modi{display:grid;gap:10px}.come{margin:14px 0 0!important}
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}.btn{background:none;color:#FBEBB8}.btn.pieno{background:#E3BC6B;color:#2B070E}a:focus-visible{outline:3px solid #FBEBB8;outline-offset:2px}
+.btn{appearance:none;width:100%;min-height:50px;border-radius:14px;border:1.5px solid #E3BC6B;font-family:inherit;font-size:17px;font-weight:600;line-height:1.2;cursor:pointer}
 details{margin-top:12px;border-top:1px solid #6B3A3F;padding-top:12px}
 summary{cursor:pointer;font-weight:600;min-height:28px}
 details p{margin:8px 0 0;color:#E4D3BF}
@@ -67,9 +69,14 @@ details p{margin:8px 0 0;color:#E4D3BF}
 </section>
 <p class="stato" id="stato" role="status"></p>
 <section class="salva">
-<h2>Non perderla</h2>
-<p id="come"></p>
-<button class="btn" type="button" id="manda">Mandami il link della tessera</button>
+<h2>Salvala dove vuoi</h2>
+<p>Il codice è sempre lo stesso: in cassa puoi far vedere questa pagina o la foto salvata.</p>
+<div class="modi">
+<a class="btn pieno" id="wa" target="_blank" rel="noopener">Salva su WhatsApp</a>
+<button class="btn" type="button" id="foto">Salva come foto</button>
+<button class="btn" type="button" id="manda">Altro modo</button>
+</div>
+<p id="come" class="come"></p>
 <details><summary>Come funziona</summary><p id="spiega"></p></details>
 <details><summary>I tuoi dati</summary><p>Non ti chiediamo nome, telefono o email. La tessera è solo un codice con il numero dei timbri, conservato sui server di Google. Se la cancelli dal telefono, nessuno può sapere che era tua.</p></details>
 </section>
@@ -156,6 +163,7 @@ function mostra(nuovi=0){
  $('premio').hidden=k<T.n;$('premioT').textContent='Ti offriamo '+T.premio;
  $('mostra').textContent='Fai vedere questo codice in cassa';
  $('qr').innerHTML=qr('DL:'+T.l+'-'+id);$('numero').textContent=T.l+' '+id.slice(0,4)+' '+id.slice(4);
+ $('wa').href='https://wa.me/?text='+encodeURIComponent('La mia tessera DaLosco, da far vedere in cassa: '+indirizzo());
  $('spiega').textContent=`Un timbro per ${T.cosa}. Fai vedere il codice in cassa: il timbro compare qui dopo pochi secondi. A ${T.n} timbri ti offriamo ${T.premio} e la tessera riparte. Le tessere del bar e della pizzeria contano separate. I premi non si cambiano in denaro.`;
 }
 
@@ -186,8 +194,27 @@ async function regole(){
 }
 document.querySelectorAll('.scelta button').forEach(b=>b.onclick=()=>{tipo=b.dataset.t;mostra();aggiorna();giro()});
 const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.querySelector('.salva h2').textContent='La tua tessera';
-$('come').textContent=ios?'Tocca Condividi, poi «Aggiungi alla schermata Home»: la ritrovi come un\u2019app.':'Apri il menu del browser e tocca «Aggiungi a schermata Home»: la ritrovi come un\u2019app.';
+$('come').textContent=ios?'Per averla come un\u2019app: tocca Condividi, poi «Aggiungi alla schermata Home».':'Per averla come un\u2019app: apri il menu del browser e tocca «Aggiungi a schermata Home».';
+// la foto: il codice con il logo, da tenere in galleria
+async function foto(){
+ const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
+ const carica=async u=>{const i=new Image();i.src=u;await i.decode();return i};
+ const logo=await carica('dalosco.webp'),q=await carica('data:image/svg+xml,'+encodeURIComponent(qr('DL:'+TIPI[tipo].l+'-'+id).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="780" height="780"')));
+ try{await document.fonts.load('700 60px Titoli')}catch(e){}
+ x.fillStyle='#3B0B14';x.fillRect(0,0,1080,1350);x.drawImage(logo,190,70,700,700*143/840);
+ x.fillStyle='#fff';x.fillRect(110,250,860,930);x.imageSmoothingEnabled=false;x.drawImage(q,150,280,780,780);
+ x.textAlign='center';x.fillStyle='#1B0408';x.font='700 64px ui-monospace,Menlo,Consolas,monospace';x.fillText(TIPI[tipo].l+' '+id.slice(0,4)+' '+id.slice(4),540,1140);
+ x.fillStyle='#F3D793';x.font='700 52px Titoli,Georgia,serif';x.fillText('Falla vedere in cassa',540,1275);
+ return new Promise(ok=>c.toBlob(ok,'image/png'));
+}
+$('foto').onclick=async()=>{
+ try{
+  const b=await foto(),f=new File([b],'Tessera DaLosco.png',{type:'image/png'});
+  if(ios&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);
+  $('stato').textContent='Foto salvata: la trovi in galleria o nei download.';
+ }catch(e){$('stato').textContent='Non riesco a creare la foto. Fai uno screenshot del codice: va bene lo stesso.'}
+};
 $('manda').onclick=async()=>{const u=indirizzo();
  if(navigator.share){try{await navigator.share({title:'La mia tessera DaLosco',url:u})}catch(e){}return}
  try{await navigator.clipboard.writeText(u);$('stato').textContent='Link copiato: incollalo dove vuoi tenerlo.'}catch(e){$('stato').textContent=u}};
