@@ -111,6 +111,7 @@ async function leggi(nomi){
 function roma(ms=adessoMs()){const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms)).map(x=>[x.type,x.value]));
  return{giorno:`${p.year}-${p.month}-${p.day}`,min:+p.hour*60+ +p.minute}}
 const min=t=>{const[a,b]=t.split(':');return+a*60+ +b},hhmm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const finita=v=>S.finiti.includes(v.id)||v.i.some(x=>S.finiti.includes('ing:'+x));
 const pizze=l=>l.reduce((s,r)=>s+(voci[r.id]?.pz?r.q:0),0);
 const prezzo=r=>{const v=voci[r.id];return v?(v.p+r.piu.reduce((s,a)=>s+(C.agg.find(x=>x.id===a)?.p||0),0))*r.q:0};
 const totale=()=>Math.round(carrello.reduce((s,r)=>s+prezzo(r),0)*100)/100;
@@ -137,7 +138,7 @@ function menu(){
  const nav=$('nav').firstElementChild;nav.replaceChildren();
  for(const k of C.cat){
   const s=h('section');s.id=k.n.toLowerCase().replace(/[^a-z]+/g,'-');const l=h('a','',k.n);l.href='#'+s.id;nav.append(l);s.append(h('h2','',k.n));
-  for(const v of k.voci){const fin=S.finiti.includes(v.id),b=h('button','voce');b.type='button';b.disabled=!!c||fin;b.append(h('b','',v.n),h('span','p',fin?'finita':eur(v.p)));if(v.i.length)b.append(h('small','',v.i.join(', ')));b.onclick=()=>apriVoce(v);s.append(b)}
+  for(const v of k.voci){const fin=finita(v),b=h('button','voce');b.type='button';b.disabled=!!c||fin;b.append(h('b','',v.n),h('span','p',fin?'finita':eur(v.p)));if(v.i.length)b.append(h('small','',v.i.join(', ')));b.onclick=()=>apriVoce(v);s.append(b)}
   m.append(s)}
  const f=h('footer');f.append(h('p','','* ingredienti surgelati o congelati all\'origine.'),h('p','','Allergeni: li trovi aprendo ogni pizza. Per impasto senza glutine o allergie chiamaci, online non si può ordinare.'));
  const t=h('p');const a=h('a','tel','Chiama il ristorante');t.append(a);f.append(t);m.append(f);
@@ -163,7 +164,7 @@ $('vOk').onclick=()=>{const r=rigaV(),u=carrello.find(x=>x.id===r.id&&JSON.strin
 document.querySelectorAll('[data-chiudi]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 const descr=r=>[...r.via.map(x=>'senza '+x),...r.piu.map(a=>'+ '+(C.agg.find(x=>x.id===a)?.n.toLowerCase()||a))].join(', ');
-let oraScelta='';
+let oraScelta='',codice='';
 function carrelloApri(){
  const R=$('oR');R.replaceChildren();
  carrello.forEach((r,i)=>{const d=h('div','ord'),t=h('div');t.append(h('b','',voci[r.id].n));const s=descr(r);if(s)t.append(h('small','',s));t.append(h('small','',eur(prezzo(r))));
@@ -173,6 +174,7 @@ function carrelloApri(){
  for(const t of l){const b=h('label'),i=h('input');i.type='radio';i.name='ora';i.value=t;i.checked=t===oraScelta;i.onchange=()=>oraScelta=t;b.append(i,h('span','',t));O.append(b)}
  $('oG').hidden=l.length&&n<=C.grande;$('oG').textContent=!l.length?'Non ci sono più orari liberi per tutte queste pizze. Togline qualcuna o chiamaci.':'È un ordine grande: te lo confermiamo noi a mano, resta su questa pagina.';
  $('oOk').disabled=!l.length;if(!$('dO').open){const u=mem.get('dl_chi');if(u&&!$('fN').value){$('fN').value=u.n||'';$('fT').value=u.t||''}$('oE').hidden=true;$('dO').showModal()}telefono();
+ if(tolte.length){errore(tolte.join(', ')+(tolte.length>1?' sono appena finite: le ho tolte dall\'ordine.':' è appena finita: l\'ho tolta dall\'ordine.'));tolte=[]}
 }
 $('vedi').onclick=async()=>{await stato();if(chiuso()){menu();return}pulisci();carrello.length?carrelloApri():menu()};
 const errore=t=>{$('oE').textContent=t;$('oE').hidden=false;$('oE').scrollIntoView({block:'nearest'})};
@@ -183,12 +185,14 @@ $('oC').onsubmit=async e=>{
  $('oOk').disabled=true;$('oOk').textContent='Lo sto mandando…';
  try{
   await stato();if(chiuso()){$('dO').close();menu();return}
+  pulisci();if(tolte.length){if(carrello.length)carrelloApri();else{$('dO').close();menu()}return}
   const l=orari(pizze(carrello));if(!l.includes(oraScelta)){const v=oraScelta;carrelloApri();errore(l.length?`Le ${v} si sono appena riempite: ti ho messo le ${oraScelta}. Controlla e rimanda.`:'Non ci sono più orari liberi.');return}
-  const id=Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b&31]).join(''),g=roma().giorno,tot=totale();
+  // se la risposta si perde e il cliente ripreme, il codice è lo stesso: non nascono due ordini
+  codice=codice||Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b&31]).join('');const id=codice,g=roma().giorno,tot=totale();
   const f={nome:{stringValue:n},tel:{stringValue:t},giorno:{stringValue:g},ora:{stringValue:oraScelta},righe:{stringValue:JSON.stringify(carrello)},nota:{stringValue:$('fA').value.trim()},totale:{doubleValue:tot},stato:{stringValue:'nuovo'}};
   const r=await fetch(API+':commit',{method:'POST',body:JSON.stringify({writes:[{update:{name:L+'asportoOrdini/'+id,fields:f},updateTransforms:[{fieldPath:'creato',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}]})});
-  if(!r.ok)throw new Error(r.status);
-  mem.set('dl_chi',{n,t});ordine={id,ora:oraScelta,ms:adessoMs(),giorno:g,tot,grande:pizze(carrello)>C.grande||!!f.nota.stringValue};mem.set('dl_ordine',ordine);carrello=[];$('fA').value='';$('dO').close();barra();esito({});segui();
+  if(!r.ok&&r.status!==409)throw new Error(r.status);
+  codice='';oraScelta='';mem.set('dl_chi',{n,t});ordine={id,ora:f.ora.stringValue,ms:adessoMs(),giorno:g,tot,grande:pizze(carrello)>C.grande||!pizze(carrello)||!!f.nota.stringValue};mem.set('dl_ordine',ordine);carrello=[];$('fA').value='';$('dO').close();barra();esito({});segui();
  }catch(x){errore('L\'ordine non è partito. Controlla la connessione e riprova, oppure chiamaci.')}
  finally{$('oOk').disabled=false;$('oOk').textContent='Manda l\'ordine'}
 };
@@ -213,8 +217,9 @@ async function segui(){clearTimeout(orologio);if(!ordine)return;let s={};try{s=(
 async function stato(){const o=await leggi(['asportoPubblico/config','asportoPubblico/stato']);
  const c=json(o['asportoPubblico/config']?.json,null);if(c){C=c;voci={};for(const k of C.cat)for(const v of k.voci)voci[v.id]=v}
  const s=o['asportoPubblico/stato']||{};S={vivo:s.vivo||0,pausa:!!s.pausa,chiuso:!!s.chiuso,finiti:json(s.finiti,[]),liberi:json(s.liberi,{})}}
-function pulisci(){carrello=carrello.filter(r=>r&&voci[r.id]&&!S.finiti.includes(r.id)&&r.q>0&&Array.isArray(r.via)&&Array.isArray(r.piu)).map(r=>({...r,piu:r.piu.filter(a=>C.agg.some(x=>x.id===a)&&!S.finiti.includes(a))}));barra()}
-let firma='';
+function pulisci(){for(const r of carrello)if(r&&voci[r.id]&&finita(voci[r.id]))tolte.push(voci[r.id].n.replace('*',''));
+ carrello=carrello.filter(r=>r&&voci[r.id]&&!finita(voci[r.id])&&r.q>0&&Array.isArray(r.via)&&Array.isArray(r.piu)).map(r=>({...r,piu:r.piu.filter(a=>C.agg.some(x=>x.id===a)&&!S.finiti.includes(a))}));barra()}
+let firma='',tolte=[];
 async function aggiorna(){clearTimeout(orologio);
  try{await stato();if(!C)throw 0;pulisci();const f=JSON.stringify([C,S.pausa,S.finiti,chiuso(),orari(1)[0]]);if(f!==firma&&!document.querySelector('dialog[open]')){firma=f;const y=scrollY;menu();scrollTo(0,y)}}
  catch(e){if(!C){$('sotto').textContent='Gli ordini online non sono disponibili adesso. Riprova tra poco o chiamaci.'}}
