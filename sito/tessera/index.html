@@ -80,7 +80,7 @@ const ALFABETO='23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // 32 segni, senza 0 O 1 I
 const BASE='https://firestore.googleapis.com/v1/projects/haccp-dalosco-1/databases/(default)/documents/locali/dalosco/tessere/';
 const TIPI={
  bar:{l:'B',titolo:'Tessera del bar',n:10,cosa:'una colazione (bevanda e brioche)',premio:'un caffè'},
- pizzeria:{l:'P',titolo:'Tessera della pizzeria',n:6,cosa:'una cena con pizza',premio:'una pizza margherita'}};
+ pizzeria:{l:'P',titolo:'Tessera della pizzeria',n:8,cosa:'una cena con pizza',premio:'una pizza margherita'}};
 const $=i=>document.getElementById(i);
 const mem={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const valido=c=>typeof c==='string'&&/^[2-9A-HJ-NP-Z]{8}$/.test(c);
