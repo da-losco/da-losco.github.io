@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ordina la pizza da asporto · DaLosco</title>
+<meta name="description" content="Ordina la tua pizza da asporto da DaLosco, Piove di Sacco. Scegli l'orario e passa a ritirarla.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3B0B14">
+<link rel="apple-touch-icon" href="icona.png"><link rel="icon" href="icona.png">
+<style>
+@font-face{font-family:Titoli;src:url(titoli.woff) format("woff");font-weight:700;font-display:swap}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:#F6EEE0;color:#2A1F1A;font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:Titoli,Georgia,serif;font-weight:700;margin:0;line-height:1.15;text-wrap:balance}
+.w{max-width:680px;margin:0 auto;padding:0 16px}
+header{background:#3B0B14;color:#F6EEE0;padding:max(18px,env(safe-area-inset-top)) 0 22px}
+header img{display:block;width:190px;height:auto;margin-bottom:16px}
+header h1{font-size:32px}
+header p{margin:6px 0 0;color:#E4D3BF}
+nav{position:sticky;top:0;z-index:2;background:#F6EEE0;border-bottom:1px solid #D9C6A8}
+nav .w{display:flex;gap:6px;overflow-x:auto;padding-block:9px;scrollbar-width:none}
+nav a{flex:none;padding:9px 14px;border-radius:99px;text-decoration:none;color:#6E1C2A;font-weight:600;font-size:16px;background:#EADDC8}
+main{padding-bottom:130px}
+section h2{font-size:27px;margin:28px 0 6px}
+.voce{display:grid;grid-template-columns:1fr auto;gap:2px 14px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #DDCBB0;padding:14px 0;cursor:pointer}
+.voce b{font-size:18px}.voce .p{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.voce small{grid-column:1/-1;font-size:15.5px;color:#6B4F45}
+.voce:disabled{cursor:default;opacity:.55}
+.avviso{background:#fff;border-radius:14px;padding:16px;margin:18px 0 0}
+.avviso h2{font-size:23px;margin:0 0 4px}.avviso p{margin:0}
+.barra{position:fixed;inset:auto 0 0;z-index:3;background:#3B0B14;padding:12px 0 max(12px,env(safe-area-inset-bottom))}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border-radius:14px;border:1.5px solid #6E1C2A;background:#6E1C2A;color:#fff;font-weight:600;cursor:pointer;text-decoration:none;padding:8px 16px;text-align:center}
+.barra .btn{background:#E3BC6B;border-color:#E3BC6B;color:#2B070E;justify-content:space-between}
+.btn.sec{background:none;color:#6E1C2A}.btn:disabled{opacity:.5;cursor:default}
+:is(button,a,input,textarea,summary):focus-visible{outline:3px solid #A8701E;outline-offset:2px}
+dialog{border:0;padding:0;width:min(100%,560px);max-width:none;max-height:92dvh;margin:auto auto 0;border-radius:20px 20px 0 0;background:#FBF6EC;color:inherit;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(27,4,8,.6)}
+@media(min-width:620px){dialog{margin:auto;border-radius:20px}}
+.testa{display:flex;justify-content:space-between;align-items:start;gap:12px;padding:18px 18px 10px}
+.testa h2{font-size:26px}
+.x{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#EADDC8;cursor:pointer;font-size:22px;line-height:1}
+.corpo{overflow-y:auto;padding:0 18px 18px;flex:1}
+.corpo h3{font-size:20px;margin:18px 0 6px}
+.piede{padding:12px 18px max(14px,env(safe-area-inset-bottom));border-top:1px solid #DDCBB0;display:flex;gap:12px;align-items:center}
+.riga{display:flex;align-items:center;gap:12px;min-height:46px;border-bottom:1px solid #EADDC8;cursor:pointer}
+.riga input{width:22px;height:22px;accent-color:#6E1C2A;flex:none}.riga span{flex:1}
+.via span{text-decoration:line-through;color:#6B4F45}
+.quanti{flex:none;display:flex;align-items:center;gap:4px}.quanti b{min-width:26px;text-align:center;font-size:19px}
+.quanti button{flex:none;padding:0;width:44px;height:44px;border-radius:50%;border:1.5px solid #6E1C2A;background:none;color:#6E1C2A;font-size:22px;line-height:1;cursor:pointer}
+.ord{border-bottom:1px solid #EADDC8;padding:12px 0;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+.ord small{display:block;color:#6B4F45;font-size:15.5px}
+.ore{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.ore label{position:relative}.ore input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.ore span{display:grid;place-items:center;min-height:46px;border-radius:12px;border:1.5px solid #CDB792;font-variant-numeric:tabular-nums;font-weight:600}
+.ore input:checked+span{background:#6E1C2A;border-color:#6E1C2A;color:#fff}.ore input:focus-visible+span{outline:3px solid #A8701E;outline-offset:2px}
+.campo{display:block;margin:12px 0 0;font-weight:600}.campo input,.campo textarea{display:block;width:100%;min-height:50px;margin-top:5px;border:1.5px solid #B79F7A;border-radius:12px;background:#fff;padding:11px 13px;font-weight:400;font-size:17px}
+.campo small{font-weight:400;color:#6B4F45}
+.tot{display:flex;justify-content:space-between;font-size:20px;font-weight:700;margin-top:14px}
+.nota{color:#6B4F45;font-size:15.5px}.err{color:#A31C1F;font-weight:600;margin:10px 0 0}
+.esito{text-align:center;padding:36px 0}.esito h2{font-size:32px;margin:0 0 8px}.esito .ora{font:700 58px/1.1 Titoli,Georgia,serif;color:#6E1C2A;margin:10px 0}
+.esito .btn{margin-top:12px}
+footer{padding:26px 0;color:#6B4F45;font-size:15.5px}footer p{margin:0 0 8px}
+</style>
+</head>
+<body>
+<header><div class="w"><img src="dalosco.webp" width="840" height="143" alt="DaLosco"><h1 id="tit">Pizza da asporto</h1><p id="sotto">Un momento…</p></div></header>
+<nav id="nav" hidden><div class="w"></div></nav>
+<main class="w" id="main"></main>
+<div class="barra" id="barra" hidden><div class="w"><button class="btn" type="button" id="vedi"><span id="bN"></span><span>Vedi l'ordine</span><span id="bT"></span></button></div></div>
+
+<dialog id="dV" aria-labelledby="vN"><div class="testa"><div><h2 id="vN"></h2><p class="nota" id="vA" style="margin:4px 0 0"></p></div><button class="x" type="button" data-chiudi aria-label="Chiudi">×</button></div>
+<div class="corpo" id="vC"></div>
+<div class="piede"><div class="quanti"><button type="button" id="vM" aria-label="Meno">−</button><b id="vQ">1</b><button type="button" id="vP" aria-label="Più">+</button></div><button class="btn" type="button" id="vOk"></button></div></dialog>
+
+<dialog id="dO" aria-labelledby="oT"><div class="testa"><h2 id="oT">Il tuo ordine</h2><button class="x" type="button" data-chiudi aria-label="Chiudi">×</button></div>
+<form class="corpo" id="oC" novalidate>
+<div id="oR"></div><div class="tot"><span>Totale</span><span id="oTot"></span></div><p class="nota" style="margin:2px 0 0">Paghi al ritiro, in Via Ugo Foscolo 35/37.</p>
+<h3>A che ora passi?</h3><div class="ore" id="oO"></div><p class="nota" id="oG" hidden></p>
+<label class="campo">Nome<input id="fN" autocomplete="name" maxlength="40" required></label>
+<label class="campo">Telefono <small>ti chiamiamo solo se serve</small><input id="fT" type="tel" autocomplete="tel" inputmode="tel" maxlength="16" required></label>
+<label class="campo">Nota <small>facoltativa: se la scrivi, l'ordine lo confermiamo a mano</small><textarea id="fA" rows="2" maxlength="200"></textarea></label>
+<p class="nota">Hai un'allergia? Non scriverla qui: <a class="tel">chiamaci</a>, così ne parliamo bene.</p>
+<p class="err" id="oE" role="alert" hidden></p>
+<button class="btn" id="oOk" style="margin-top:14px">Manda l'ordine</button>
+<p class="nota">Nome e telefono servono solo per questo ordine: li cancelliamo dopo 30 giorni.</p>
+</form></dialog>
+<script>
+'use strict';
+const DB='projects/haccp-dalosco-1/databases/(default)/documents',API='https://firestore.googleapis.com/v1/'+DB,L=DB+'/locali/dalosco/';
+const $=i=>document.getElementById(i),eur=n=>n.toFixed(2).replace('.',',')+' €';
+const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const mem={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},via(k){try{localStorage.removeItem(k)}catch(e){}}};
+const ALLERG={1:'glutine',3:'uova',4:'pesce',7:'latte',8:'frutta a guscio'};
+let C=null,S={vivo:0,pausa:false,chiuso:false,finiti:[],liberi:{}},scarto=0,carrello=mem.get('dl_carrello')||[],voci={},ordine=mem.get('dl_ordine');
+if(!Array.isArray(carrello))carrello=[];
+const adessoMs=()=>Date.now()+scarto;
+const val=v=>!v?null:v.integerValue!==undefined?+v.integerValue:v.doubleValue!==undefined?+v.doubleValue:v.booleanValue!==undefined?v.booleanValue:v.timestampValue!==undefined?Date.parse(v.timestampValue):v.stringValue;
+const json=(t,d)=>{try{return JSON.parse(t)??d}catch(e){return d}};
+async function leggi(nomi){
+ const r=await fetch(API+':batchGet',{method:'POST',body:JSON.stringify({documents:nomi.map(n=>L+n)})});
+ if(!r.ok)throw new Error(r.status);
+ const o={};for(const x of await r.json()){if(x.readTime)scarto=Date.parse(x.readTime)-Date.now();if(x.found)o[x.found.name.slice(L.length)]=Object.fromEntries(Object.entries(x.found.fields||{}).map(([k,v])=>[k,val(v)]))}
+ return o;
+}
+// ora e giorno di Roma, anche se il telefono e' impostato male
+function roma(ms=adessoMs()){const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms)).map(x=>[x.type,x.value]));
+ return{giorno:`${p.year}-${p.month}-${p.day}`,min:+p.hour*60+ +p.minute}}
+const min=t=>{const[a,b]=t.split(':');return+a*60+ +b},hhmm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const pizze=l=>l.reduce((s,r)=>s+(voci[r.id]?.pz?r.q:0),0);
+const prezzo=r=>{const v=voci[r.id];return v?(v.p+r.piu.reduce((s,a)=>s+(C.agg.find(x=>x.id===a)?.p||0),0))*r.q:0};
+const totale=()=>Math.round(carrello.reduce((s,r)=>s+prezzo(r),0)*100)/100;
+function orari(n){
+ const o=roma(),lib=S.liberi[o.giorno]||{},l=[];
+ for(let m=min(C.da);m<=min(C.a);m+=C.passo){if(m<o.min+C.anticipo)continue;const t=hhmm(m),q=lib[t]||0;if(n>C.grande?q>=C.max:q>=Math.max(1,n))l.push(t)}
+ return l;
+}
+function chiuso(){
+ const o=roma();
+ const vivo=adessoMs()-S.vivo<240000;
+ if(vivo&&S.chiuso)return['Oggi siamo chiusi','Torna a trovarci domani.'];
+ if(vivo&&S.pausa)return['Stasera siamo pieni','Per adesso non prendiamo altri ordini online. Se vuoi, chiamaci.'];
+ if(o.min>min(C.a)-1)return['Per stasera abbiamo finito','Gli ordini da asporto si fanno fino alle '+C.a+'.'];
+ if(!vivo||o.min<min(C.apre))return['Gli ordini online adesso sono chiusi',`Si ordina dalle ${C.apre}, il ritiro è dalle ${C.da} alle ${C.a}. Per qualsiasi cosa chiamaci.`];
+ if(!orari(0).length)return['Per stasera abbiamo finito','Non ci sono più orari liberi.'];
+ return null;
+}
+const telefono=()=>{document.querySelectorAll('a.tel').forEach(a=>a.href='tel:'+(C?.tel||''))};
+function menu(){
+ const m=$('main');m.replaceChildren();const c=chiuso();
+ $('tit').textContent='Pizza da asporto';$('sotto').textContent=c?c[0]+'.':`Scegli, ordina e passa a ritirare. Primo orario libero: ${orari(1)[0]||orari(0)[0]}.`;
+ if(c){const a=h('div','avviso');a.append(h('h2','',c[0]),h('p','',c[1]));const b=h('a','btn sec tel','Chiama il ristorante');b.style.marginTop='12px';a.append(b);m.append(a)}
+ const nav=$('nav').firstElementChild;nav.replaceChildren();
+ for(const k of C.cat){
+  const s=h('section');s.id=k.n.toLowerCase().replace(/[^a-z]+/g,'-');const l=h('a','',k.n);l.href='#'+s.id;nav.append(l);s.append(h('h2','',k.n));
+  for(const v of k.voci){const fin=S.finiti.includes(v.id),b=h('button','voce');b.type='button';b.disabled=!!c||fin;b.append(h('b','',v.n),h('span','p',fin?'finita':eur(v.p)));if(v.i.length)b.append(h('small','',v.i.join(', ')));b.onclick=()=>apriVoce(v);s.append(b)}
+  m.append(s)}
+ const f=h('footer');f.append(h('p','','* ingredienti surgelati o congelati all\'origine.'),h('p','','Allergeni: li trovi aprendo ogni pizza. Per impasto senza glutine o allergie chiamaci, online non si può ordinare.'));
+ const t=h('p');const a=h('a','tel','Chiama il ristorante');t.append(a);f.append(t);m.append(f);
+ $('nav').hidden=false;telefono();barra();
+}
+function barra(){const n=carrello.reduce((s,r)=>s+r.q,0);$('barra').hidden=!n||!!ordine||!!chiuso();$('bN').textContent=n===1?'1 prodotto':n+' prodotti';$('bT').textContent=eur(totale());mem.set('dl_carrello',carrello)}
+let V=null;
+function apriVoce(v){
+ V={v,q:1,via:new Set(),piu:new Set()};$('vN').textContent=v.n;$('vA').textContent=v.a.length?'Allergeni: '+v.a.map(x=>ALLERG[x]||x).join(', ')+'. Con le aggiunte possono cambiare.':'';
+ const c=$('vC');c.replaceChildren();
+ const riga=(t,on,f,dx)=>{const l=h('label','riga'),i=h('input');i.type='checkbox';i.checked=on;l.append(i,h('span','',t));if(dx)l.append(h('b','',dx));i.onchange=()=>{f(i.checked,l);tasto()};return l};
+ if(v.pz){
+  const togli=v.i.filter(x=>!/^impasto/.test(x));
+  c.append(h('h3','','Togli quello che non vuoi'));for(const x of togli)c.append(riga(x,true,(on,l)=>{on?V.via.delete(x):V.via.add(x);l.classList.toggle('via',!on)}));
+  c.append(h('h3','','Aggiungi'));for(const a of C.agg){if(a.id==='impasto-al-grano-arso'&&v.i.some(x=>/grano arso/.test(x)))continue;if(S.finiti.includes(a.id))continue;c.append(riga(a.n,false,on=>on?V.piu.add(a.id):V.piu.delete(a.id),'+ '+eur(a.p)))}
+ }
+ tasto();$('dV').showModal();c.scrollTop=0;
+}
+function rigaV(){return{id:V.v.id,q:V.q,via:[...V.via],piu:[...V.piu]}}
+function tasto(){$('vQ').textContent=V.q;$('vM').disabled=V.q<2;$('vP').disabled=V.q>=20;$('vOk').textContent='Aggiungi, '+eur(prezzo(rigaV()))}
+$('vM').onclick=()=>{V.q--;tasto()};$('vP').onclick=()=>{V.q++;tasto()};
+$('vOk').onclick=()=>{const r=rigaV(),u=carrello.find(x=>x.id===r.id&&JSON.stringify([x.via,x.piu])===JSON.stringify([r.via,r.piu]));u?u.q+=r.q:carrello.push(r);$('dV').close();barra()};
+document.querySelectorAll('[data-chiudi]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+const descr=r=>[...r.via.map(x=>'senza '+x),...r.piu.map(a=>'+ '+(C.agg.find(x=>x.id===a)?.n.toLowerCase()||a))].join(', ');
+let oraScelta='';
+function carrelloApri(){
+ const R=$('oR');R.replaceChildren();
+ carrello.forEach((r,i)=>{const d=h('div','ord'),t=h('div');t.append(h('b','',voci[r.id].n));const s=descr(r);if(s)t.append(h('small','',s));t.append(h('small','',eur(prezzo(r))));
+  const q=h('div','quanti'),m=h('button','','−'),p=h('button','','+');m.type=p.type='button';m.setAttribute('aria-label','Togline una');p.setAttribute('aria-label','Aggiungine una');
+  m.onclick=()=>{if(--r.q<1)carrello.splice(i,1);barra();carrello.length?carrelloApri():$('dO').close()};p.onclick=()=>{if(r.q<20)r.q++;barra();carrelloApri()};q.append(m,h('b','',r.q),p);d.append(t,q);R.append(d)});
+ $('oTot').textContent=eur(totale());const n=pizze(carrello),l=orari(n),O=$('oO');O.replaceChildren();if(!l.includes(oraScelta))oraScelta=l[0]||'';
+ for(const t of l){const b=h('label'),i=h('input');i.type='radio';i.name='ora';i.value=t;i.checked=t===oraScelta;i.onchange=()=>oraScelta=t;b.append(i,h('span','',t));O.append(b)}
+ $('oG').hidden=l.length&&n<=C.grande;$('oG').textContent=!l.length?'Non ci sono più orari liberi per tutte queste pizze. Togline qualcuna o chiamaci.':'È un ordine grande: te lo confermiamo noi a mano, resta su questa pagina.';
+ $('oOk').disabled=!l.length;if(!$('dO').open){const u=mem.get('dl_chi');if(u&&!$('fN').value){$('fN').value=u.n||'';$('fT').value=u.t||''}$('oE').hidden=true;$('dO').showModal()}telefono();
+}
+$('vedi').onclick=async()=>{await stato();if(chiuso()){menu();return}pulisci();carrello.length?carrelloApri():menu()};
+const errore=t=>{$('oE').textContent=t;$('oE').hidden=false;$('oE').scrollIntoView({block:'nearest'})};
+$('oC').onsubmit=async e=>{
+ e.preventDefault();const n=$('fN').value.trim(),t=$('fT').value.replace(/[^\d+]/g,'');$('oE').hidden=true;
+ if(n.length<2){errore('Scrivi il tuo nome.');$('fN').focus();return}
+ if(!/^\+?\d{8,14}$/.test(t)){errore('Controlla il numero di telefono.');$('fT').focus();return}
+ $('oOk').disabled=true;$('oOk').textContent='Lo sto mandando…';
+ try{
+  await stato();if(chiuso()){$('dO').close();menu();return}
+  const l=orari(pizze(carrello));if(!l.includes(oraScelta)){const v=oraScelta;carrelloApri();errore(l.length?`Le ${v} si sono appena riempite: ti ho messo le ${oraScelta}. Controlla e rimanda.`:'Non ci sono più orari liberi.');return}
+  const id=Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b&31]).join(''),g=roma().giorno,tot=totale();
+  const f={nome:{stringValue:n},tel:{stringValue:t},giorno:{stringValue:g},ora:{stringValue:oraScelta},righe:{stringValue:JSON.stringify(carrello)},nota:{stringValue:$('fA').value.trim()},totale:{doubleValue:tot},stato:{stringValue:'nuovo'}};
+  const r=await fetch(API+':commit',{method:'POST',body:JSON.stringify({writes:[{update:{name:L+'asportoOrdini/'+id,fields:f},updateTransforms:[{fieldPath:'creato',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}]})});
+  if(!r.ok)throw new Error(r.status);
+  mem.set('dl_chi',{n,t});ordine={id,ora:oraScelta,ms:adessoMs(),giorno:g,tot,grande:pizze(carrello)>C.grande||!!f.nota.stringValue};mem.set('dl_ordine',ordine);carrello=[];$('fA').value='';$('dO').close();barra();esito({});segui();
+ }catch(x){errore('L\'ordine non è partito. Controlla la connessione e riprova, oppure chiamaci.')}
+ finally{$('oOk').disabled=false;$('oOk').textContent='Manda l\'ordine'}
+};
+let chiave='';
+function esito(s){
+ const k=JSON.stringify([s,adessoMs()-ordine.ms>300000]);if(k===chiave)return;chiave=k;
+ $('nav').hidden=true;$('barra').hidden=true;const m=$('main'),d=h('div','esito');d.setAttribute('role','status');m.replaceChildren(d);
+ const ora=s.ora||ordine.ora,btn=(t,c,u)=>{const b=h(u?'a':'button','btn '+c,t);if(u)b.href=u;return b};
+ const tel=()=>d.append(btn('Chiama il ristorante','sec tel','#'));
+ if(s.stato==='accettato'){$('tit').textContent='Ordine confermato';$('sotto').textContent='Ti aspettiamo in Via Ugo Foscolo 35/37, Piove di Sacco.';
+  d.append(h('h2','','Confermato, ti aspettiamo alle'),h('p','ora',ora));if(ora!==ordine.ora)d.append(h('p','',`Alle ${ordine.ora} eravamo pieni, è il primo orario libero. Se non va bene, chiamaci.`));
+  d.append(h('p','',`Totale ${eur(s.totale??ordine.tot)}, paghi al ritiro.`),btn('Apri la tessera a timbri','','../tessera/?t=pizzeria'));tel()}
+ else if(s.stato==='rifiutato'){$('tit').textContent='Ordine non confermato';$('sotto').textContent='';d.append(h('h2','','Ci dispiace, non riusciamo a prepararlo'),h('p','',s.msg||'Chiamaci e troviamo una soluzione.'));tel()}
+ else{const tardi=adessoMs()-ordine.ms>300000;$('tit').textContent=tardi?'Chiamaci, per sicurezza':'Ordine mandato';$('sotto').textContent='';
+  d.append(h('h2','',tardi?'Non ti abbiamo ancora risposto':ordine.grande?'Lo stiamo guardando':'Un attimo, controllo l\'orario'),h('p','',tardi?'Il tuo ordine non è ancora confermato: fai una telefonata.':'Resta su questa pagina: la conferma compare qui.'));if(tardi)tel()}
+ if(s.stato||adessoMs()-ordine.ms>300000){const b=btn('Fai un altro ordine','sec');b.type='button';b.onclick=()=>{ordine=null;mem.via('dl_ordine');chiave='';clearTimeout(orologio);menu();aggiorna()};d.append(b)}
+ telefono();
+}
+let orologio;
+async function segui(){clearTimeout(orologio);if(!ordine)return;let s={};try{s=(await leggi(['asportoStato/'+ordine.id]))['asportoStato/'+ordine.id]||{};esito(s)}catch(e){if(!chiave)esito({})}
+ if(ordine)orologio=setTimeout(segui,s.stato?20000:adessoMs()-ordine.ms<300000?3000:10000)}
+async function stato(){const o=await leggi(['asportoPubblico/config','asportoPubblico/stato']);
+ const c=json(o['asportoPubblico/config']?.json,null);if(c){C=c;voci={};for(const k of C.cat)for(const v of k.voci)voci[v.id]=v}
+ const s=o['asportoPubblico/stato']||{};S={vivo:s.vivo||0,pausa:!!s.pausa,chiuso:!!s.chiuso,finiti:json(s.finiti,[]),liberi:json(s.liberi,{})}}
+function pulisci(){carrello=carrello.filter(r=>r&&voci[r.id]&&!S.finiti.includes(r.id)&&r.q>0&&Array.isArray(r.via)&&Array.isArray(r.piu)).map(r=>({...r,piu:r.piu.filter(a=>C.agg.some(x=>x.id===a)&&!S.finiti.includes(a))}));barra()}
+let firma='';
+async function aggiorna(){clearTimeout(orologio);
+ try{await stato();if(!C)throw 0;pulisci();const f=JSON.stringify([C,S.pausa,S.finiti,chiuso(),orari(1)[0]]);if(f!==firma&&!document.querySelector('dialog[open]')){firma=f;const y=scrollY;menu();scrollTo(0,y)}}
+ catch(e){if(!C){$('sotto').textContent='Gli ordini online non sono disponibili adesso. Riprova tra poco o chiamaci.'}}
+ if(!ordine)orologio=setTimeout(aggiorna,30000)}
+// un ordine di un altro giorno non serve piu'
+(async()=>{try{await stato()}catch(e){}if(ordine&&ordine.giorno!==roma().giorno){ordine=null;mem.via('dl_ordine')}if(ordine){telefono();segui()}else aggiorna()})();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ordine?segui():aggiorna()});
+</script>
+</body>
+</html>
