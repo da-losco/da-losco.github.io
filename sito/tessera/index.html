@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tessera DaLosco</title>
+<meta name="description" content="La tessera a timbri di DaLosco, per il bar e per la pizzeria.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3B0B14">
+<meta name="apple-mobile-web-app-title" content="DaLosco">
+<link rel="apple-touch-icon" href="icona.png"><link rel="icon" href="icona.png">
+<style>
+@font-face{font-family:Titoli;src:url(titoli.woff) format("woff");font-weight:700;font-display:swap}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100svh;background:#2B070E;color:#F6EEE0;font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:440px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 36px}
+.marchio{display:block;width:210px;height:auto;margin:4px auto 16px}
+h1,h2{font-family:Titoli,Georgia,serif;font-weight:700;margin:0;line-height:1.12;text-wrap:balance}
+.scelta{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#1B0408;margin-bottom:14px}
+.scelta button{appearance:none;border:0;background:none;color:#D9C4AE;font-family:inherit;font-size:17px;font-weight:600;line-height:1;min-height:46px;border-radius:11px;cursor:pointer}
+.scelta button[aria-pressed=true]{background:#E3BC6B;color:#2B070E}
+button:focus-visible,summary:focus-visible{outline:3px solid #FBEBB8;outline-offset:2px}
+.tessera{border-radius:20px;padding:22px 18px 18px;background:#F6EEE0;color:#2A1F1A}
+.tessera h1{font-size:30px}
+.regola{margin:6px 0 16px;color:#6B4F45}
+.chicchi{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 8px;margin:4px 0 14px}
+.chicchi svg{display:block;width:100%;max-width:58px;margin:0 auto;height:auto}
+.pizza{display:block;width:min(78%,270px);height:auto;margin:0 auto 12px}
+.conto{font-size:19px;font-weight:600;margin:0;text-align:center;font-variant-numeric:tabular-nums}
+.premio{margin-top:14px;border-radius:14px;padding:14px;background:#6E1C2A;color:#F6EEE0;text-align:center}
+.premio h2{font-size:24px;margin-bottom:3px}
+.premio p{margin:0}
+.codice{margin-top:14px;border-radius:20px;background:#fff;color:#2A1F1A;padding:18px;text-align:center}
+.codice p{margin:0}
+.codice svg{display:block;width:min(66vw,230px);height:auto;margin:10px auto 8px}
+.numero{font:700 22px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em}
+.salva{margin-top:20px}
+.salva h2{font-size:22px;margin-bottom:6px}
+.salva p{margin:0 0 12px;color:#E4D3BF}
+.btn{appearance:none;width:100%;min-height:50px;border-radius:14px;border:1.5px solid #E3BC6B;background:none;color:#FBEBB8;font-family:inherit;font-size:17px;font-weight:600;line-height:1.2;cursor:pointer}
+details{margin-top:12px;border-top:1px solid #6B3A3F;padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details p{margin:8px 0 0;color:#E4D3BF}
+.stato{min-height:22px;margin:10px 0 0;text-align:center;font-size:15px;color:#E4D3BF}
+.nuovo{animation:timbro .55s cubic-bezier(.2,1.5,.4,1) both;transform-origin:center;transform-box:fill-box}
+@keyframes timbro{from{transform:scale(2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.nuovo{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<img class="marchio" src="dalosco.webp" width="840" height="143" alt="DaLosco">
+<div class="scelta" role="group" aria-label="Quale tessera">
+<button type="button" data-t="bar">Bar</button><button type="button" data-t="pizzeria">Pizzeria</button>
+</div>
+<section class="tessera" aria-live="polite">
+<h1 id="titolo"></h1><p class="regola" id="regola"></p>
+<div id="disegno"></div>
+<p class="conto" id="conto"></p>
+<div class="premio" id="premio" hidden><h2 id="premioT"></h2><p>Fai vedere il codice qui sotto quando ordini.</p></div>
+</section>
+<section class="codice">
+<p id="mostra"></p>
+<div id="qr"></div>
+<p class="numero" id="numero"></p>
+</section>
+<p class="stato" id="stato" role="status"></p>
+<section class="salva">
+<h2>Non perderla</h2>
+<p id="come"></p>
+<button class="btn" type="button" id="manda">Mandami il link della tessera</button>
+<details><summary>Come funziona</summary><p id="spiega"></p></details>
+<details><summary>I tuoi dati</summary><p>Non ti chiediamo nome, telefono o email. La tessera è solo un codice con il numero dei timbri, conservato sui server di Google. Se la cancelli dal telefono, nessuno può sapere che era tua.</p></details>
+</section>
+</main>
+<script>
+'use strict';
+const ALFABETO='23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // 32 segni, senza 0 O 1 I
+const BASE='https://firestore.googleapis.com/v1/projects/haccp-dalosco-1/databases/(default)/documents/locali/dalosco/tessere/';
+const TIPI={
+ bar:{l:'B',titolo:'Tessera del bar',n:10,cosa:'una colazione (bevanda e brioche)',premio:'un caffè'},
+ pizzeria:{l:'P',titolo:'Tessera della pizzeria',n:6,cosa:'una cena con pizza',premio:'una pizza margherita'}};
+const $=i=>document.getElementById(i);
+const mem={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const valido=c=>typeof c==='string'&&/^[2-9A-HJ-NP-Z]{8}$/.test(c);
+const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));
+let tipo=TIPI[h.get('t')]?h.get('t'):TIPI[q.get('t')]?q.get('t'):TIPI[mem.get('dl_tipo')]?mem.get('dl_tipo'):'bar';
+// un codice solo per cliente: vale per tutte e due le tessere. Sta anche nell'indirizzo, così l'icona sulla schermata Home lo conserva.
+let id=[h.get('c'),mem.get('dl_codice')].find(valido);
+if(!id)id=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>ALFABETO[b&31]).join('');
+mem.set('dl_codice',id);
+const stato={bar:leggiMem('bar'),pizzeria:leggiMem('pizzeria')};
+function leggiMem(t){const n=parseInt(mem.get('dl_timbri_'+t),10);return n>0?n:0}
+function indirizzo(){return location.origin+location.pathname+'#c='+id+'&t='+tipo}
+
+// ---- QR: versione 2, correzione M, byte (fino a 26 caratteri) ----
+function qr(testo){
+ const N=25,dati=28,corr=16,bit=[];const metti=(v,n)=>{for(let i=n-1;i>=0;i--)bit.push(v>>i&1)};
+ metti(4,4);metti(testo.length,8);for(const c of testo)metti(c.charCodeAt(0),8);metti(0,Math.min(4,dati*8-bit.length));while(bit.length%8)bit.push(0);
+ const B=[];for(let i=0;i<bit.length;i+=8)B.push(parseInt(bit.slice(i,i+8).join(''),2));for(let p=0xEC;B.length<dati;p^=0xEC^0x11)B.push(p);
+ const per=(a,b)=>{let r=0;for(let i=7;i>=0;i--){r=r<<1^(r>>7)*0x11D;r^=(b>>i&1)*a}return r};
+ const g=Array(corr).fill(0);g[corr-1]=1;for(let i=0,r=1;i<corr;i++,r=per(r,2))for(let j=0;j<corr;j++){g[j]=per(g[j],r);if(j+1<corr)g[j]^=g[j+1]}
+ const R=Array(corr).fill(0);for(const b of B){const f=b^R.shift();R.push(0);g.forEach((c,i)=>R[i]^=per(c,f))}
+ const tutti=[...B,...R],m=Array.from({length:N},()=>Array(N).fill(0)),f=Array.from({length:N},()=>Array(N).fill(false));
+ const s=(x,y,v)=>{if(x>=0&&y>=0&&x<N&&y<N){m[y][x]=v?1:0;f[y][x]=true}};
+ for(let i=0;i<N;i++){s(6,i,i%2==0);s(i,6,i%2==0)}
+ for(const [cx,cy] of [[3,3],[N-4,3],[3,N-4]])for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++){const d=Math.max(Math.abs(x),Math.abs(y));s(cx+x,cy+y,d!=2&&d!=4)}
+ for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)s(18+x,18+y,Math.max(Math.abs(x),Math.abs(y))!=1);
+ const formato=k=>{const d=0<<3|k;let r=d;for(let i=0;i<10;i++)r=r<<1^(r>>9)*0x537;const b=(d<<10|r)^0x5412,t=i=>b>>i&1;
+  for(let i=0;i<=5;i++)s(8,i,t(i));s(8,7,t(6));s(8,8,t(7));s(7,8,t(8));for(let i=9;i<15;i++)s(14-i,8,t(i));
+  for(let i=0;i<8;i++)s(N-1-i,8,t(i));for(let i=8;i<15;i++)s(8,N-15+i,t(i));s(8,N-8,1)};
+ formato(0);
+ let i=0;for(let r=N-1;r>=1;r-=2){if(r==6)r=5;for(let v=0;v<N;v++)for(let j=0;j<2;j++){const x=r-j,y=(r+1&2)==0?N-1-v:v;if(!f[y][x]&&i<tutti.length*8){m[y][x]=tutti[i>>3]>>(7-(i&7))&1;i++}}}
+ const M=[(x,y)=>(x+y)%2,(x,y)=>y%2,(x,y)=>x%3,(x,y)=>(x+y)%3,(x,y)=>((x/3|0)+(y/2|0))%2,(x,y)=>x*y%2+x*y%3,(x,y)=>(x*y%2+x*y%3)%2,(x,y)=>((x+y)%2+x*y%3)%2];
+ const maschera=k=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!f[y][x]&&M[k](x,y)==0)m[y][x]^=1};
+ const pena=()=>{let p=0;for(const a of [0,1])for(let y=0;y<N;y++){let c=-1,n=0,riga='';for(let x=0;x<N;x++){const v=a?m[x][y]:m[y][x];riga+=v;if(v==c){n++;if(n==5)p+=3;else if(n>5)p++}else{c=v;n=1}}
+   p+=40*((riga.match(/(?=10111010000)/g)||[]).length+(riga.match(/(?=00001011101)/g)||[]).length)}
+  let neri=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++){neri+=m[y][x];if(x<N-1&&y<N-1&&m[y][x]==m[y][x+1]&&m[y][x]==m[y+1][x]&&m[y][x]==m[y+1][x+1])p+=3}
+  return p+10*Math.floor(Math.abs(neri/(N*N)*100-50)/5)};
+ let best=0,min=1e9;for(let k=0;k<8;k++){maschera(k);formato(k);const p=pena();if(p<min){min=p;best=k}maschera(k)}
+ maschera(best);formato(best);
+ let d='';for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(m[y][x])d+=`M${x+2} ${y+2}h1v1h-1z`;
+ return `<svg viewBox="0 0 ${N+4} ${N+4}" shape-rendering="crispEdges" role="img" aria-label="Codice della tessera"><path fill="#fff" d="M0 0h${N+4}v${N+4}H0z"/><path fill="#1B0408" d="${d}"/></svg>`;
+}
+
+// ---- disegni ----
+function chicchi(n,pieni,nuovi){
+ let s='';for(let i=0;i<n;i++){const p=i<pieni,cl=p&&i>=pieni-nuovi?' class="nuovo"':'';
+  s+=`<svg viewBox="0 0 60 60" aria-hidden="true"><g transform="rotate(28 30 30)"><g${cl}>`+(p
+   ?'<ellipse cx="30" cy="30" rx="18" ry="25" fill="#5A3018"/><path d="M34 6C22 17 39 28 29 38C24 44 26 50 27 54" fill="none" stroke="#F6EEE0" stroke-width="3.4" stroke-linecap="round"/>'
+   :'<ellipse cx="30" cy="30" rx="17" ry="24" fill="none" stroke="#BFA88A" stroke-width="2" stroke-dasharray="4 5"/>')+'</g></g></svg>'}
+ return `<div class="chicchi" style="grid-template-columns:repeat(${n<=6?3:n<=8?4:5},1fr)">${s}</div>`;
+}
+function pizza(n,pieni,nuovi){
+ const P=(a,r)=>[(r*Math.sin(a)).toFixed(2),(-r*Math.cos(a)).toFixed(2)],g=.022;
+ const fetta=(i,r)=>{const a=2*Math.PI*i/n+g,b=2*Math.PI*(i+1)/n-g,m=(a+b)/2,o=P(m,3.5),p=P(a,r),q=P(b,r);return `M${o}L${p}A${r} ${r} 0 ${b-a>Math.PI?1:0} 1 ${q}Z`};
+ let s='<circle r="118" fill="#E4D2B4"/><circle r="110" fill="#EFE2CB"/>';
+ for(let i=0;i<n;i++){
+  if(i>=pieni){s+=`<path d="${fetta(i,98)}" fill="none" stroke="#BFA88A" stroke-width="2" stroke-dasharray="5 6"/>`;continue}
+  const a=2*Math.PI*(i+.5)/n,w=Math.min(1,6/n),M=(r,da)=>P(a+da*w,r),[x1,y1]=M(66,-.24),[x2,y2]=M(70,.27),[x3,y3]=M(38,.02),[bx,by]=M(56,.03);
+  s+=`<g${i>=pieni-nuovi?' class="nuovo"':''}><path d="${fetta(i,103)}" fill="#C98A45"/><path d="${fetta(i,103)}" fill="none" stroke="#8F5524" stroke-width="1.5"/><path d="${fetta(i,88)}" fill="#C2372A"/>`
+   +`<ellipse cx="${x1}" cy="${y1}" rx="${10*w}" ry="${8*w}" fill="#FBF3DF"/><ellipse cx="${x2}" cy="${y2}" rx="${9*w}" ry="${10*w}" fill="#FBF3DF"/><ellipse cx="${x3}" cy="${y3}" rx="${7*w}" ry="${6*w}" fill="#FBF3DF"/>`
+   +`<path transform="translate(${bx} ${by}) rotate(${(a*180/Math.PI+35).toFixed(0)}) scale(${w})" d="M0-11C8-5 8 5 0 11C-8 5-8-5 0-11Z" fill="#3F7A35"/></g>`}
+ return `<svg class="pizza" viewBox="-120 -120 240 240" aria-hidden="true">${s}</svg>`;
+}
+
+function mostra(nuovi=0){
+ const T=TIPI[tipo],k=stato[tipo],pieni=Math.min(k,T.n);
+ history.replaceState(null,'',indirizzo());mem.set('dl_tipo',tipo);
+ document.querySelectorAll('.scelta button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tipo));
+ $('titolo').textContent=T.titolo;
+ $('regola').textContent=`${T.n} timbri e ti offriamo ${T.premio}.`;
+ $('disegno').innerHTML=(tipo==='bar'?chicchi:pizza)(T.n,pieni,nuovi);
+ $('conto').textContent=k===0?'Ancora nessun timbro':k>T.n?`${T.n} timbri su ${T.n}, più ${k-T.n} per la prossima`:k===1?`1 timbro su ${T.n}`:`${k} timbri su ${T.n}`;
+ $('premio').hidden=k<T.n;$('premioT').textContent='Ti offriamo '+T.premio;
+ $('mostra').textContent='Fai vedere questo codice in cassa';
+ $('qr').innerHTML=qr('DL:'+T.l+'-'+id);$('numero').textContent=T.l+' '+id.slice(0,4)+' '+id.slice(4);
+ $('spiega').textContent=`Un timbro per ogni volta che prendi ${T.cosa}. Fai vedere il codice in cassa: il timbro compare qui dopo pochi secondi. A ${T.n} timbri ti offriamo ${T.premio} e la tessera riparte. Le tessere del bar e della pizzeria contano separate. I premi non si cambiano in denaro.`;
+}
+
+async function doc(nome){
+ const r=await fetch(BASE+nome,{cache:'no-store'});
+ if(r.status===404)return {};
+ if(!r.ok)throw new Error(r.status);
+ const o={};for(const[k,v]of Object.entries((await r.json()).fields||{}))o[k]=v.integerValue!==undefined?+v.integerValue:v.doubleValue!==undefined?+v.doubleValue:v.stringValue;
+ return o;
+}
+let inCorso=false;
+async function aggiorna(){
+ if(inCorso||document.hidden)return;inCorso=true;const t=tipo;
+ try{
+  const d=await doc(TIPI[t].l+'-'+id),n=Math.max(0,Math.round(d.timbri||0)),prima=stato[t];
+  $('stato').textContent='';
+  if(n!==prima){stato[t]=n;mem.set('dl_timbri_'+t,n);if(t===tipo){mostra(Math.max(0,n-prima));if(n>prima&&navigator.vibrate)navigator.vibrate(60)}}
+ }catch(e){$('stato').textContent='Non riesco ad aggiornare i timbri. Controlla la connessione: il codice funziona lo stesso.'}
+ inCorso=false;
+}
+async function regole(){
+ try{const r=await doc('regole');let c=false;
+  for(const t in TIPI){const T=TIPI[t],n=r[t+'N'];if(n>=2&&n<=20&&n!==T.n){T.n=n;c=true}for(const k of['Premio','Cosa']){const v=r[t+k];if(v&&v!==T[k.toLowerCase()]){T[k.toLowerCase()]=v;c=true}}}
+  if(c)mostra()}catch(e){}
+}
+document.querySelectorAll('.scelta button').forEach(b=>b.onclick=()=>{tipo=b.dataset.t;mostra();aggiorna();giro()});
+const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.querySelector('.salva h2').textContent='La tua tessera';
+$('come').textContent=ios?'Tocca Condividi, poi «Aggiungi alla schermata Home»: la ritrovi come un\u2019app.':'Apri il menu del browser e tocca «Aggiungi a schermata Home»: la ritrovi come un\u2019app.';
+$('manda').onclick=async()=>{const u=indirizzo();
+ if(navigator.share){try{await navigator.share({title:'La mia tessera DaLosco',url:u})}catch(e){}return}
+ try{await navigator.clipboard.writeText(u);$('stato').textContent='Link copiato: incollalo dove vuoi tenerlo.'}catch(e){$('stato').textContent=u}};
+// aggiorna spesso appena aperta (è il momento della cassa), poi più piano
+let da=Date.now(),timer;function giro(){da=Date.now();clearTimeout(timer);passo()}
+function passo(){timer=setTimeout(async()=>{await aggiorna();passo()},Date.now()-da<180000?4000:30000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){aggiorna();giro()}});
+mostra();aggiorna();regole();giro();
+</script>
+</body>
+</html>
