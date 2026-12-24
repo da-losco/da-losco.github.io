@@ -29,6 +29,10 @@ section h2{font-size:27px;margin:28px 0 6px}
 .voce{display:grid;grid-template-columns:1fr auto;gap:2px 14px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #DDCBB0;padding:14px 0;cursor:pointer}
 .voce b{font-size:18px}.voce .p{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .voce small{grid-column:1/-1;font-size:15.5px;color:#6B4F45}
+.rv{display:flex;gap:12px;align-items:center;border-bottom:1px solid #DDCBB0}.rv .voce{border:0;flex:1;min-width:0}
+.ft{flex:none;width:68px;height:68px;border-radius:12px;border:0;padding:0;background:#EADDC8;overflow:hidden;cursor:zoom-in}.ft img{width:100%;height:100%;object-fit:cover;display:block}
+.fotoV{display:block;width:100%;max-height:230px;object-fit:cover;border-radius:14px;margin-bottom:10px}
+#dF img{display:block;width:100%;max-height:74dvh;object-fit:contain;background:#1B0408}
 .tua{display:block;width:100%;text-align:left;margin-top:18px;padding:20px 18px;border:0;border-radius:16px;background:#6E1C2A;color:#F6EEE0;cursor:pointer}.tua b{display:block;font:700 25px/1.15 Titoli,Georgia,serif;margin-bottom:4px}.tua:disabled{opacity:.55;cursor:default}
 .voce:disabled{cursor:default;opacity:.55}
 .avviso{background:#fff;border-radius:14px;padding:16px;margin:18px 0 0}
@@ -83,6 +87,8 @@ footer{padding:26px 0;color:#6B4F45;font-size:15.5px}footer p{margin:0 0 8px}
 <p class="nota conto" id="vR" role="status" hidden></p>
 <div class="piede"><div class="quanti"><button type="button" id="vM" aria-label="Meno">−</button><b id="vQ">1</b><button type="button" id="vP" aria-label="Più">+</button></div><button class="btn" type="button" id="vOk"></button></div></dialog>
 
+<dialog id="dF" aria-labelledby="fTit"><div class="testa"><h2 id="fTit"></h2><button class="x" type="button" data-chiudi aria-label="Chiudi">×</button></div><img id="fImg" alt=""></dialog>
+
 <dialog id="dO" aria-labelledby="oT"><div class="testa"><h2 id="oT">Il tuo ordine</h2><button class="x" type="button" data-chiudi aria-label="Chiudi">×</button></div>
 <form class="corpo" id="oC" novalidate>
 <div id="oR"></div><div class="tot"><span>Totale</span><span id="oTot"></span></div><p class="nota" style="margin:2px 0 0">Paghi al ritiro, in Via Ugo Foscolo 35/37.</p>
@@ -102,7 +108,7 @@ const $=i=>document.getElementById(i),eur=n=>n.toFixed(2).replace('.',',')+' €
 const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const mem={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},via(k){try{localStorage.removeItem(k)}catch(e){}}};
 const ALLERG={1:'glutine',2:'crostacei',3:'uova',4:'pesce',5:'arachidi',6:'soia',7:'latte',8:'frutta a guscio',9:'sedano',10:'senape',11:'sesamo',12:'solfiti',13:'lupini',14:'molluschi'};
-let C=null,S={vivo:0,pausa:false,chiuso:false,finiti:[],liberi:{},cucina:{}},scarto=0,carrello=mem.get('dl_carrello')||[],voci={},ordine=mem.get('dl_ordine');
+let C=null,S={vivo:0,pausa:false,chiuso:false,noCucina:false,finiti:[],liberi:{},cucina:{}},scarto=0,carrello=mem.get('dl_carrello')||[],voci={},ordine=mem.get('dl_ordine');
 if(!Array.isArray(carrello))carrello=[];
 const adessoMs=()=>Date.now()+scarto;
 const val=v=>!v?null:v.integerValue!==undefined?+v.integerValue:v.doubleValue!==undefined?+v.doubleValue:v.booleanValue!==undefined?v.booleanValue:v.timestampValue!==undefined?Date.parse(v.timestampValue):v.stringValue;
@@ -118,6 +124,21 @@ function roma(ms=adessoMs()){const p=Object.fromEntries(new Intl.DateTimeFormat(
  return{giorno:`${p.year}-${p.month}-${p.day}`,min:+p.hour*60+ +p.minute}}
 const min=t=>{const[a,b]=t.split(':');return+a*60+ +b},hhmm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const finita=v=>S.finiti.includes(v.id)||v.i.some(x=>S.finiti.includes('ing:'+x));
+// «Cucina chiusa» per stasera: i piatti che escono dalla cucina non si vedono
+const cucinaVia=v=>S.noCucina&&!v.pz&&v.r===1;
+// le foto dei piatti: una lettura per foto, solo quando sta per comparire, e poi resta nel telefono
+const FOTO=new Map();let occhio=null,SITO={};
+// le foto dei piatti che sono già sul sito (stesso elenco della pagina principale)
+const ALTRI={'la-dalosco':'la-da-losco','costata-di-manzo':'costata','tagliata-rucola-e-grana':'tagliata','arrosticini-di-black-angus-6-pezzi':'arrosticini-di-black-angus','arrosticini-di-black-angus-10-pezzi':'arrosticini-di-black-angus'};
+const delSito=v=>v.nf?null:SITO[ALTRI[v.id]||v.id]||null,haFoto=v=>!!(v.f||delSito(v));
+fetch('../piatti/elenco.json').then(r=>r.json()).then(l=>{for(const x of l)SITO[x.file.replace(/\.jpg$/,'')]='../piatti/'+x.file;if(C&&!document.querySelector('dialog[open]')){firma='';aggiorna()}}).catch(()=>{});
+function foto(v){if(!v.f){const u=delSito(v);return u?Promise.resolve(u):Promise.reject()}const k=v.id+'@'+v.f;if(!FOTO.has(k))FOTO.set(k,(async()=>{let m=null;
+  try{m=await caches.open('dl-foto');const r=await m.match('/f/'+k);if(r)return URL.createObjectURL(await r.blob())}catch(e){}
+  const r=await fetch(API+'/locali/dalosco/asportoPubblico/f_'+v.id);if(!r.ok)throw new Error(r.status);const b=(await r.json()).fields?.b?.stringValue;if(!b)throw new Error('vuota');
+  const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const blob=new Blob([u],{type:'image/jpeg'});
+  try{if(m)await m.put('/f/'+k,new Response(blob))}catch(e){}
+  return URL.createObjectURL(blob)})());return FOTO.get(k)}
+function apriFoto(v,u){$('fTit').textContent=v.n.replace('*','');$('fImg').src=u;$('fImg').alt='Foto: '+v.n.replace('*','');$('dF').showModal()}
 const aggFinita=a=>S.finiti.includes(a.id)||S.finiti.some(f=>f.startsWith('ing:')&&a.n.toLowerCase().endsWith(f.slice(4)));
 const pizze=l=>l.reduce((s,r)=>s+(voci[r.id]?.pz?r.q:0),0);
 const piatti=l=>l.reduce((s,r)=>s+(voci[r.id]?.k?r.q:0),0);
@@ -175,13 +196,19 @@ function menu(){
  const m=$('main');m.replaceChildren();const c=chiuso();
  $('tit').textContent='Ordina da asporto';$('sotto').textContent=c?c[0]+'.':`Scegli, ordina e passa a ritirare. Primo orario libero: ${orari(1)[0]||orari(0)[0]}.`;
  if(c){const a=h('div','avviso');a.append(h('h2','',c[0]),h('p','',c[1]));const b=h('a','btn sec tel','Chiama il ristorante');b.style.marginTop='12px';a.append(b);m.append(a)}
- const nav=$('nav').firstElementChild;nav.replaceChildren();
+ if(!c&&S.noCucina){const a=h('div','avviso');a.append(h('h2','','Stasera la cucina è chiusa'),h('p','','Puoi ordinare pizze e bibite.'));m.append(a)}
+ const nav=$('nav').firstElementChild;nav.replaceChildren();if(occhio)occhio.disconnect();
+ occhio='IntersectionObserver'in window?new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){occhio.unobserve(x.target);x.target.carica()}}),{rootMargin:'300px'}):null;
  const tua=Object.values(voci).find(v=>v.tua);
  if(tua){const b=h('button','tua');b.type='button';b.disabled=!!c||finita(tua);b.append(h('b','','Crea la tua pizza'),h('span','',`Parti da ${eur(tua.p)}: scegli impasto, base e tutti gli ingredienti che vuoi.`));b.onclick=()=>apriVoce(tua);m.append(b)}
  for(const k of C.cat){
-  if(k.voci.every(v=>v.tua))continue;
+  if(k.voci.every(v=>v.tua||cucinaVia(v)))continue;
   const s=h('section');s.id=k.n.toLowerCase().replace(/[^a-z]+/g,'-');const l=h('a','',k.n);l.href='#'+s.id;nav.append(l);s.append(h('h2','',k.n));
-  for(const v of k.voci){const fin=finita(v),b=h('button','voce');b.type='button';b.disabled=!!c||fin;b.append(h('b','',v.n),h('span','p',fin?'finita':eur(v.p)));const de=v.d||elenco(v.i);if(de)b.append(h('small','',de));b.onclick=()=>apriVoce(v);s.append(b)}
+  for(const v of k.voci){if(cucinaVia(v))continue;const fin=finita(v),b=h('button','voce');b.type='button';b.disabled=!!c||fin;b.append(h('b','',v.n),h('span','p',fin?'finita':eur(v.p)));const de=v.d||elenco(v.i);if(de)b.append(h('small','',de));b.onclick=()=>apriVoce(v);
+   if(!haFoto(v)){s.append(b);continue}
+   const r=h('div','rv'),t=h('button','ft');t.type='button';t.setAttribute('aria-label','Guarda la foto: '+v.n.replace('*',''));
+   t.carica=()=>foto(v).then(u=>{const i=h('img');i.alt='';i.onerror=()=>t.remove();i.src=u;t.append(i);t.onclick=()=>apriFoto(v,u)}).catch(()=>{t.remove()});
+   r.append(t,b);s.append(r);occhio?occhio.observe(t):t.carica()}
   m.append(s)}
  const f=h('footer');f.append(h('p','','* ingredienti surgelati o congelati all\'origine.'),h('p','','Allergeni: li trovi aprendo ogni pizza. Per impasto senza glutine o allergie chiamaci, online non si può ordinare.'));
  const t=h('p');const a=h('a','tel','Chiama il ristorante');t.append(a);f.append(t);m.append(f);
@@ -199,6 +226,7 @@ function apriVoce(v){
  // tolti = gli ingredienti del misto che il cliente non vuole
  const misto=(t,dentro,on,f,dx)=>{let meta=false;const d=h('div','misto'),agg=()=>{const tolti=dentro.filter((x,i)=>!figli[i].firstChild.checked),c=capo.firstChild;c.checked=tolti.length<dentro.length;c.indeterminate=meta=!!tolti.length&&c.checked;if(on)[...d.children].forEach(l=>l.classList.toggle('via',!l.firstChild.checked));f(tolti)};
   const figli=dentro.map(x=>riga(corto(x),on,agg)),capo=riga(t,on,si=>{const tutte=si||meta;figli.forEach(l=>l.firstChild.checked=tutte);agg()},dx);d.append(capo,...figli);return d};
+ if(haFoto(v))foto(v).then(u=>{if(V&&V.v===v){const i=h('img','fotoV');i.onerror=()=>i.remove();i.alt='Foto: '+v.n.replace('*','');i.src=u;c.prepend(i)}}).catch(()=>{});
  if(v.d)c.append(h('p','',v.d+'.'));
  if(v.o){c.append(h('h3','',/sangue/i.test(v.o[0])?'Come la vuoi cotta?':'Quale preferisci?'));const b=h('div','base');for(const t of v.o){const l=h('label'),i=h('input');i.type='radio';i.name='opz';i.onchange=()=>{V.o=t;tasto()};l.append(i,h('span','',t));b.append(l)}c.append(b)}
  if(v.pz){
@@ -281,12 +309,13 @@ async function segui(){clearTimeout(orologio);if(!ordine)return;let s={};try{s=(
  if(ordine)orologio=setTimeout(segui,s.stato?20000:adessoMs()-ordine.ms<300000?3000:10000)}
 async function stato(){const o=await leggi(['asportoPubblico/config','asportoPubblico/stato']);
  const c=json(o['asportoPubblico/config']?.json,null);if(c){C=c;voci={};for(const k of C.cat)for(const v of k.voci){v.i=(v.i||[]).flatMap(x=>x==='verdure grigliate'?MISTI['verdure-grigliate']:x);voci[v.id]=v}}
- const s=o['asportoPubblico/stato']||{};S={vivo:s.vivo||0,pausa:!!s.pausa,chiuso:!!s.chiuso,finiti:json(s.finiti,[]),liberi:json(s.liberi,{}),cucina:json(s.cucina,{})}}
-function pulisci(){for(const r of carrello)if(r&&voci[r.id]&&finita(voci[r.id]))tolte.push(voci[r.id].n.replace('*',''));
- carrello=carrello.filter(r=>r&&voci[r.id]&&!finita(voci[r.id])&&r.q>=(voci[r.id].m||1)&&(!voci[r.id].o||voci[r.id].o.includes(r.o))&&Array.isArray(r.via)&&Array.isArray(r.piu)).map(r=>{const piu=r.piu.filter(a=>C.agg.some(x=>x.id===a&&!aggFinita(x)));return{...r,piu,via:r.via.filter(x=>voci[r.id].i.includes(x)||piu.some(a=>MISTI[a]?.includes(x)))}});barra()}
+ const s=o['asportoPubblico/stato']||{};S={vivo:s.vivo||0,pausa:!!s.pausa,chiuso:!!s.chiuso,noCucina:!!s.cucinaChiusa&&s.cucinaChiusa===roma().giorno,finiti:json(s.finiti,[]),liberi:json(s.liberi,{}),cucina:json(s.cucina,{})}}
+const nonCe=v=>finita(v)||cucinaVia(v);
+function pulisci(){for(const r of carrello)if(r&&voci[r.id]&&nonCe(voci[r.id]))tolte.push(voci[r.id].n.replace('*',''));
+ carrello=carrello.filter(r=>r&&voci[r.id]&&!nonCe(voci[r.id])&&r.q>=(voci[r.id].m||1)&&(!voci[r.id].o||voci[r.id].o.includes(r.o))&&Array.isArray(r.via)&&Array.isArray(r.piu)).map(r=>{const piu=r.piu.filter(a=>C.agg.some(x=>x.id===a&&!aggFinita(x)));return{...r,piu,via:r.via.filter(x=>voci[r.id].i.includes(x)||piu.some(a=>MISTI[a]?.includes(x)))}});barra()}
 let firma='',tolte=[];
 async function aggiorna(){clearTimeout(orologio);
- try{await stato();if(!C)throw 0;pulisci();const f=JSON.stringify([C,S.pausa,S.finiti,chiuso(),orari(0)[0]]);if(f!==firma&&!document.querySelector('dialog[open]')){firma=f;const y=scrollY;menu();scrollTo(0,y)}}
+ try{await stato();if(!C)throw 0;pulisci();const f=JSON.stringify([C,S.pausa,S.noCucina,S.finiti,chiuso(),orari(0)[0]]);if(f!==firma&&!document.querySelector('dialog[open]')){firma=f;const y=scrollY;menu();scrollTo(0,y)}}
  catch(e){if(!C){$('sotto').textContent='Gli ordini online non sono disponibili adesso. Riprova tra poco o chiamaci.'}}
  if(!ordine)orologio=setTimeout(aggiorna,30000)}
 // un ordine di un altro giorno non serve piu'

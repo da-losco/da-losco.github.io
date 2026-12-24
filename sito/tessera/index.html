@@ -80,8 +80,8 @@ details p{margin:8px 0 0;color:#E4D3BF}
 const ALFABETO='23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // 32 segni, senza 0 O 1 I
 const BASE='https://firestore.googleapis.com/v1/projects/haccp-dalosco-1/databases/(default)/documents/locali/dalosco/tessere/';
 const TIPI={
- bar:{l:'B',titolo:'Tessera del bar',n:10,cosa:'una colazione (bevanda e brioche)',premio:'un caffè'},
- pizzeria:{l:'P',titolo:'Tessera pizza da asporto',n:8,cosa:'un ordine da asporto con almeno una pizza',premio:'una pizza margherita'}};
+ bar:{l:'B',titolo:'Tessera del bar',n:10,benv:2,cosa:'una colazione (bevanda e brioche)',premio:'un caffè'},
+ pizzeria:{l:'P',titolo:'Tessera pizza da asporto',n:10,benv:2,cosa:'un ordine da asporto con almeno una pizza',premio:'una pizza margherita'}};
 const $=i=>document.getElementById(i);
 const mem={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const valido=c=>typeof c==='string'&&/^[2-9A-HJ-NP-Z]{8}$/.test(c);
@@ -92,7 +92,10 @@ let id=[h.get('c'),mem.get('dl_codice')].find(valido);
 if(!id)id=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>ALFABETO[b&31]).join('');
 mem.set('dl_codice',id);
 const stato={bar:leggiMem('bar'),pizzeria:leggiMem('pizzeria')};
-function leggiMem(t){const n=parseInt(mem.get('dl_timbri_'+t),10);return n>0?n:0}
+// i timbri di benvenuto valgono solo finché non hai mai preso un premio: dopo il primo la tessera riparte da zero
+const premi={bar:leggiMem('bar','premi'),pizzeria:leggiMem('pizzeria','premi')};
+const benv=t=>premi[t]>0?0:TIPI[t].benv,fatti=t=>stato[t]+benv(t);
+function leggiMem(t,che='timbri'){const n=parseInt(mem.get('dl_'+che+'_'+t),10);return n>0?n:0}
 function indirizzo(){return location.origin+location.pathname+'#c='+id+'&t='+tipo}
 
 // ---- QR: versione 2, correzione M, byte (fino a 26 caratteri) ----
@@ -147,13 +150,14 @@ function pizza(n,pieni,nuovi){
 }
 
 function mostra(nuovi=0){
- const T=TIPI[tipo],k=stato[tipo],pieni=Math.min(k,T.n);
+ const T=TIPI[tipo],k=fatti(tipo),b=benv(tipo),pieni=Math.min(k,T.n);
  history.replaceState(null,'',indirizzo());mem.set('dl_tipo',tipo);
  document.querySelectorAll('.scelta button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tipo));
  $('titolo').textContent=T.titolo;
  $('regola').textContent=`Un timbro per ${T.cosa}. A ${T.n} timbri ti offriamo ${T.premio}.`;
  $('disegno').innerHTML=(tipo==='bar'?chicchi:pizza)(T.n,pieni,nuovi);
  $('conto').textContent=k===0?'Ancora nessun timbro':k>T.n?`${T.n} timbri su ${T.n}, più ${k-T.n} per la prossima`:k===1?`1 timbro su ${T.n}`:`${k} timbri su ${T.n}`;
+ if(b&&k<T.n)$('conto').textContent+=stato[tipo]===0?`: benvenuto, i primi ${b} te li offriamo noi`:` (${b} di benvenuto)`;
  $('premio').hidden=k<T.n;$('premioT').textContent='Ti offriamo '+T.premio;
  $('mostra').textContent='Fai vedere questo codice in cassa';
  $('qr').innerHTML=qr('DL:'+T.l+'-'+id);$('numero').textContent=T.l+' '+id.slice(0,4)+' '+id.slice(4);
@@ -174,7 +178,8 @@ async function aggiorna(){
  try{
   // si guardano tutte e due: se in cassa timbrano l'altra tessera, si passa a quella
   for(const t of [tipo,tipo==='bar'?'pizzeria':'bar']){
-  const d=await doc(TIPI[t].l+'-'+id),n=Math.max(0,Math.round(d.timbri||0)),prima=stato[t];
+  const d=await doc(TIPI[t].l+'-'+id),n=Math.max(0,Math.round(d.timbri||0)),pr=Math.max(0,Math.round(d.premi||0)),prima=stato[t],cambiaPremi=pr!==premi[t];
+  if(cambiaPremi){premi[t]=pr;mem.set('dl_premi_'+t,pr);if(n===prima&&t===tipo)mostra()}
   $('stato').textContent='';
   if(n!==prima){stato[t]=n;mem.set('dl_timbri_'+t,n);if(t!==tipo&&n>prima&&pronta)tipo=t;if(t===tipo){mostra(Math.max(0,n-prima));if(n>prima&&navigator.vibrate)navigator.vibrate(60)}}}
   pronta=true;
@@ -183,7 +188,7 @@ async function aggiorna(){
 }
 async function regole(){
  try{const r=await doc('regole');let c=false;
-  for(const t in TIPI){const T=TIPI[t],n=r[t+'N'];if(n>=2&&n<=20&&n!==T.n){T.n=n;c=true}for(const k of['Premio','Cosa']){const v=r[t+k];if(v&&v!==T[k.toLowerCase()]){T[k.toLowerCase()]=v;c=true}}}
+  for(const t in TIPI){const T=TIPI[t],n=r[t+'N'],b=r[t+'Benv'];if(n>=2&&n<=20&&n!==T.n){T.n=n;c=true}if(b>=0&&b<=5&&b!==T.benv){T.benv=b;c=true}for(const k of['Premio','Cosa']){const v=r[t+k];if(v&&v!==T[k.toLowerCase()]){T[k.toLowerCase()]=v;c=true}}}
   if(c)mostra()}catch(e){}
 }
 document.querySelectorAll('.scelta button').forEach(b=>b.onclick=()=>{tipo=b.dataset.t;mostra();aggiorna();giro()});

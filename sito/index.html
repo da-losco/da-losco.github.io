@@ -239,8 +239,26 @@ a{color:inherit}
 </div>
 </footer>
 
+<dialog id="zoom" aria-label="Foto ingrandita"><button type="button" aria-label="Chiudi">×</button><img alt=""><p></p></dialog>
+<style>
+figure img{cursor:zoom-in}
+#zoom{border:0;padding:0;background:#1B0408;color:#F6EEE0;max-width:min(96vw,900px);max-height:94dvh;border-radius:18px;overflow:hidden}
+#zoom::backdrop{background:rgba(27,4,8,.82)}
+#zoom img{display:block;width:100%;max-height:82dvh;object-fit:contain}
+#zoom p{margin:0;padding:12px 16px 14px;font-weight:600;text-align:center}
+#zoom button{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(246,238,224,.92);color:#3B0B14;font-size:24px;line-height:1;cursor:pointer}
+</style>
 <script>
 {
+// tocchi una foto e la vedi grande; si chiude con la ×, toccando fuori o con Esc
+const z=document.getElementById('zoom');
+if(z&&z.showModal){
+ const apri=i=>{z.querySelector('img').src=i.currentSrc||i.src;z.querySelector('img').alt=i.alt;z.querySelector('p').textContent=i.closest('figure')?.querySelector('figcaption')?.firstChild?.textContent?.trim()||i.alt;z.showModal()};
+ document.addEventListener('click',e=>{const i=e.target.closest('figure img');if(i&&!i.closest('a')){apri(i);return}if(e.target===z||e.target.closest('#zoom button'))z.close()});
+ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('figure img')){e.preventDefault();apri(e.target)}});
+ const pronte=()=>document.querySelectorAll('figure img').forEach(i=>{if(!i.closest('a')){i.tabIndex=0;i.setAttribute('role','button');i.setAttribute('aria-label','Ingrandisci la foto: '+i.alt)}});pronte();
+ document.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',pronte));
+}
 const d=new Date();
 if(d<new Date(2026,11,26)&&!document.querySelector('.avv')){const a=document.getElementById('avviso');if(a)a.hidden=false}
 const g=document.querySelectorAll('.days li')[(d.getDay()+6)%7];
