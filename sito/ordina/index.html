@@ -18,7 +18,7 @@ button,input,textarea{font:inherit;color:inherit}
 h1,h2,h3{font-family:Titoli,Georgia,serif;font-weight:700;margin:0;line-height:1.15;text-wrap:balance}
 .w{max-width:680px;margin:0 auto;padding:0 16px}
 header{background:#3B0B14;color:#F6EEE0;padding:max(18px,env(safe-area-inset-top)) 0 22px}
-header img{display:block;width:190px;height:auto;margin-bottom:16px}
+header a{display:inline-block;margin-bottom:16px;border-radius:6px}header img{display:block;width:190px;height:auto}
 header h1{font-size:32px}
 header p{margin:6px 0 0;color:#E4D3BF}
 nav{position:sticky;top:0;z-index:2;background:#F6EEE0;border-bottom:1px solid #D9C6A8}
@@ -90,7 +90,7 @@ footer{padding:26px 0;color:#6B4F45;font-size:15.5px}footer p{margin:0 0 8px}
 </style>
 </head>
 <body>
-<header><div class="w"><img src="dalosco.webp" width="840" height="143" alt="DaLosco"><h1 id="tit">Ordina da asporto</h1><p id="sotto">Un momento…</p></div></header>
+<header><div class="w"><a href="/" aria-label="DaLosco: torna alla pagina principale"><img src="dalosco.webp" width="840" height="143" alt="DaLosco"></a><h1 id="tit">Ordina da asporto</h1><p id="sotto">Un momento…</p></div></header>
 <nav id="nav" hidden><div class="w"></div></nav>
 <main class="w" id="main"></main>
 <div class="barra" id="barra" hidden><div class="w"><button class="btn" type="button" id="vedi"><span id="bN"></span><span>Vedi l'ordine</span><span id="bT"></span></button></div></div>
