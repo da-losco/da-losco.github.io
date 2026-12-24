@@ -119,7 +119,10 @@ const aggFinita=a=>S.finiti.includes(a.id)||S.finiti.some(f=>f.startsWith('ing:'
 const pizze=l=>l.reduce((s,r)=>s+(voci[r.id]?.pz?r.q:0),0);
 const piatti=l=>l.reduce((s,r)=>s+(voci[r.id]?.k?r.q:0),0);
 const aMano=()=>pizze(carrello)>C.grande||piatti(carrello)>(C.maxCu||4);
-const prezzo=r=>{const v=voci[r.id];return v?(v.p+r.piu.reduce((s,a)=>s+(C.agg.find(x=>x.id===a)?.p||0),0))*r.q:0};
+// quanto vale un ingrediente tolto: come la sua aggiunta. Sotto il prezzo minimo di una pizza non si scende
+const valore=x=>/^impasto/.test(x)?0:C.agg.find(a=>a.id===C.al?.[x]||a.n.toLowerCase()===x)?.p||0;
+const base=(v,via)=>C.scala&&v.pz?Math.max(Math.min(v.p,C.minimo||0),v.p-[...new Set(via)].reduce((s,x)=>s+valore(x),0)):v.p;
+const prezzo=r=>{const v=voci[r.id];return v?(base(v,r.via)+r.piu.reduce((s,a)=>s+(C.agg.find(x=>x.id===a)?.p||0),0))*r.q:0};
 const totale=()=>Math.round(carrello.reduce((s,r)=>s+prezzo(r),0)*100)/100;
 function orari(n,c=0){
  const mc=C.maxCu||4,cu=S.cucina[roma().giorno]||{};
@@ -169,7 +172,7 @@ function apriVoce(v){
    for(const [t,on,f] of [['Rossa',rossa,()=>{V.via.delete('pomodoro');rossa||V.piu.add('pomodoro')}],['Bianca',!rossa,()=>{V.piu.delete('pomodoro');if(rossa)V.via.add('pomodoro')}]]){const l=h('label'),i=h('input');i.type='radio';i.name='base';i.checked=on;i.onchange=()=>{f();tasto()};l.append(i,h('span','',t));b.append(l)}
    c.append(b)}
   const doppie={};
-  c.append(h('h3','',v.tua?'Mozzarella':'Togli quello che non vuoi'));for(const x of togli)c.append(riga(x,true,(on,l)=>{on?V.via.delete(x):V.via.add(x);l.classList.toggle('via',!on);const d=doppie[x];if(d){d.checked=false;d.disabled=!on;V.piu.delete(d.value);d.dispatchEvent(new Event('conta'))}}));
+  c.append(h('h3','',v.tua?'Mozzarella':'Togli quello che non vuoi'));if(C.scala&&togli.some(valore))c.append(h('p','aiuto',`Se togli un ingrediente il prezzo scende. Una pizza parte da ${eur(C.minimo)}.`));for(const x of togli)c.append(riga(x,true,(on,l)=>{on?V.via.delete(x):V.via.add(x);l.classList.toggle('via',!on);const d=doppie[x];if(d){d.checked=false;d.disabled=!on;V.piu.delete(d.value);d.dispatchEvent(new Event('conta'))}}));
   c.append(h('h3','','Aggiungi quello che vuoi'),h('p','nota','Una porzione per ingrediente.'));
   for(const g of [...new Set(agg.map(a=>a.g||'Altro'))]){
    const L=agg.filter(a=>(a.g||'Altro')===g&&a.id!=='pomodoro'&&!(a.id==='impasto-al-grano-arso'&&v.i.some(x=>/grano arso/.test(x))));if(!L.length)continue;
@@ -249,6 +252,9 @@ async function aggiorna(){clearTimeout(orologio);
 // un ordine di un altro giorno non serve piu'
 (async()=>{try{await stato()}catch(e){}if(ordine&&ordine.giorno!==roma().giorno){ordine=null;mem.via('dl_ordine')}if(ordine){telefono();segui()}else aggiorna()})();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)ordine?segui():aggiorna()});
+
+// dal sito: «Crea la tua pizza» apre subito la scelta
+if(location.hash==='#crea'){let n=0;const t=setInterval(()=>{const b=document.querySelector('.tua');if(b&&!b.disabled){b.click();n=99}if(++n>40)clearInterval(t)},200)}
 </script>
 </body>
 </html>
