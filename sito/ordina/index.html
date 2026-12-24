@@ -47,12 +47,14 @@ dialog::backdrop{background:rgba(27,4,8,.6)}
 .x{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#EADDC8;cursor:pointer;font-size:22px;line-height:1}
 .corpo{overflow-y:auto;padding:0 18px 18px;flex:1}
 .corpo h3{font-size:20px;margin:18px 0 6px}
+.conto{margin:0;padding:10px 18px 0;border-top:1px solid #DDCBB0}.conto:not([hidden])+.piede{border-top:0}
 .piede{padding:12px 18px max(14px,env(safe-area-inset-bottom));border-top:1px solid #DDCBB0;display:flex;gap:12px;align-items:center}
 .riga{display:flex;align-items:center;gap:12px;min-height:46px;border-bottom:1px solid #EADDC8;cursor:pointer}
 .riga input{width:22px;height:22px;accent-color:#6E1C2A;flex:none}.riga span{flex:1}
 .corpo details{border-bottom:1px solid #DDCBB0}.corpo summary{display:flex;align-items:center;gap:10px;min-height:50px;cursor:pointer;font-weight:600;list-style:none}.corpo summary::-webkit-details-marker{display:none}.corpo summary::after{content:'+';margin-left:auto;font-size:24px;color:#6E1C2A}.corpo details[open] summary::after{content:'−'}.corpo summary b{font-size:15px;color:#6E1C2A}.riga:has(:disabled){opacity:.45}
 .base{display:grid;grid-template-columns:1fr 1fr;gap:8px}.base label{position:relative}.base input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}.base label:nth-child(3):last-child{grid-column:1/-1}.base span{height:100%;display:grid;place-items:center;text-align:center;min-height:50px;border-radius:12px;border:1.5px solid #CDB792;font-weight:600;padding:6px}.base input:checked+span{background:#6E1C2A;border-color:#6E1C2A;color:#fff}.base input:focus-visible+span{outline:3px solid #A8701E;outline-offset:2px}
 .via span{text-decoration:line-through;color:#6B4F45}
+.misto .riga+.riga{margin-left:34px;min-height:42px}
 .quanti{flex:none;display:flex;align-items:center;gap:4px}.quanti b{min-width:26px;text-align:center;font-size:19px}
 .quanti button{flex:none;padding:0;width:44px;height:44px;border-radius:50%;border:1.5px solid #6E1C2A;background:none;color:#6E1C2A;font-size:22px;line-height:1;cursor:pointer}
 .ord{border-bottom:1px solid #EADDC8;padding:12px 0;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
@@ -78,6 +80,7 @@ footer{padding:26px 0;color:#6B4F45;font-size:15.5px}footer p{margin:0 0 8px}
 
 <dialog id="dV" aria-labelledby="vN"><div class="testa"><div><h2 id="vN"></h2><p class="nota" id="vA" style="margin:4px 0 0"></p></div><button class="x" type="button" data-chiudi aria-label="Chiudi">×</button></div>
 <div class="corpo" id="vC"></div>
+<p class="nota conto" id="vR" role="status" hidden></p>
 <div class="piede"><div class="quanti"><button type="button" id="vM" aria-label="Meno">−</button><b id="vQ">1</b><button type="button" id="vP" aria-label="Più">+</button></div><button class="btn" type="button" id="vOk"></button></div></dialog>
 
 <dialog id="dO" aria-labelledby="oT"><div class="testa"><h2 id="oT">Il tuo ordine</h2><button class="x" type="button" data-chiudi aria-label="Chiudi">×</button></div>
@@ -119,10 +122,37 @@ const aggFinita=a=>S.finiti.includes(a.id)||S.finiti.some(f=>f.startsWith('ing:'
 const pizze=l=>l.reduce((s,r)=>s+(voci[r.id]?.pz?r.q:0),0);
 const piatti=l=>l.reduce((s,r)=>s+(voci[r.id]?.k?r.q:0),0);
 const aMano=()=>pizze(carrello)>C.grande||piatti(carrello)>(C.maxCu||4);
-// quanto vale un ingrediente tolto: come la sua aggiunta. Sotto il prezzo minimo di una pizza non si scende
-const valore=x=>/^impasto/.test(x)?0:C.agg.find(a=>a.id===C.al?.[x]||a.n.toLowerCase()===x)?.p||0;
-const base=(v,via)=>C.scala&&v.pz?Math.max(Math.min(v.p,C.minimo||0),v.p-[...new Set(via)].reduce((s,x)=>s+valore(x),0)):v.p;
-const prezzo=r=>{const v=voci[r.id];return v?(base(v,r.via)+r.piu.reduce((s,a)=>s+(C.agg.find(x=>x.id===a)?.p||0),0))*r.q:0};
+// Prezzo di una pizza modificata, uguale nell'app (Asporto.conto): chi toglie e basta paga uguale; un cambio per pizza,
+// quello che togli copre quello che metti fino al suo valore; se con le aggiunte viene fuori una pizza del menu', costa come quella.
+const AL={crudo:'prosciutto-crudo','guanciale croccante':'guanciale','olive nere':'olive','burrata fuori cottura':'burratina','crema e granella di pistacchio':'crema-di-pistacchio','zucchine grigliate':'verdure-grigliate','peperoni grigliati':'verdure-grigliate','melanzane grigliate':'verdure-grigliate'};
+// un'aggiunta mista: la sua casella accende tutti gli ingredienti insieme, e se ne puo' togliere uno
+const MISTI={'verdure-grigliate':['zucchine grigliate','peperoni grigliati','melanzane grigliate']},corto=x=>x.split(' ')[0];
+const lista=l=>l.length>1?l.slice(0,-1).join(', ')+' e '+l.at(-1):l[0]||'';
+const aggDi=x=>C.agg.find(a=>a.id===(C.al?.[x]||AL[x])||a.n.toLowerCase()===x),impasto=i=>/^impasto/.test(i),calzoni=k=>/calzon/i.test(k.n);
+const valore=x=>impasto(x)||x==='pomodoro'||x==='fior di latte'?0:aggDi(x)?.p||0;
+function comeNelMenu(v,via,piu){
+ const messi=piu.filter(i=>!impasto(i)&&i!=='pomodoro');
+ if(!messi.length||C.cat.some(k=>calzoni(k)&&k.voci.some(x=>x.id===v.id)))return null;
+ const di=l=>new Set(l.map(x=>aggDi(x)?.id).filter(Boolean)),pizza=di(v.i.filter(x=>!via.includes(x)));
+ if(messi.some(i=>pizza.has(i)))return null; // doppia porzione
+ piu.forEach(i=>pizza.add(i));
+ const arso=[...pizza].some(impasto),senza=l=>[...l].filter(i=>!impasto(i)).sort().join();
+ for(const k of C.cat)if(!calzoni(k))for(const t of k.voci){
+  if(!t.pz||t.tua||t.id===v.id)continue;
+  const sua=di(t.i),suo=[...sua].some(impasto);
+  if(senza(sua)===senza(pizza)&&(arso||!suo))return{n:t.n.replace('*',''),p:t.p+(arso&&!suo?C.agg.find(a=>impasto(a.id))?.p||0:0)};
+ }
+ return null;
+}
+function conto(v,via,piu){
+ via=via.filter(x=>v.i.includes(x)); // quello tolto dentro un'aggiunta mista non e' della pizza
+ const p=i=>C.agg.find(a=>a.id===i)?.p||0,tutto=v.p+piu.reduce((s,i)=>s+p(i),0);
+ if(!v.pz)return{p:tutto};
+ const u=comeNelMenu(v,via,piu);if(u)return{p:u.p,come:u.n};
+ const tolto=Math.max(0,...via.map(valore)),cambio=Math.min(tolto,Math.max(0,...piu.filter(i=>!impasto(i)).map(p)));
+ return{p:tutto-cambio,tolto,cambio};
+}
+const prezzo=r=>{const v=voci[r.id];return v?conto(v,r.via,r.piu).p*r.q:0};
 const totale=()=>Math.round(carrello.reduce((s,r)=>s+prezzo(r),0)*100)/100;
 function orari(n,c=0){
  const mc=C.maxCu||4,cu=S.cucina[roma().giorno]||{};
@@ -151,18 +181,24 @@ function menu(){
  for(const k of C.cat){
   if(k.voci.every(v=>v.tua))continue;
   const s=h('section');s.id=k.n.toLowerCase().replace(/[^a-z]+/g,'-');const l=h('a','',k.n);l.href='#'+s.id;nav.append(l);s.append(h('h2','',k.n));
-  for(const v of k.voci){const fin=finita(v),b=h('button','voce');b.type='button';b.disabled=!!c||fin;b.append(h('b','',v.n),h('span','p',fin?'finita':eur(v.p)));const de=v.d||v.i.join(', ');if(de)b.append(h('small','',de));b.onclick=()=>apriVoce(v);s.append(b)}
+  for(const v of k.voci){const fin=finita(v),b=h('button','voce');b.type='button';b.disabled=!!c||fin;b.append(h('b','',v.n),h('span','p',fin?'finita':eur(v.p)));const de=v.d||elenco(v.i);if(de)b.append(h('small','',de));b.onclick=()=>apriVoce(v);s.append(b)}
   m.append(s)}
  const f=h('footer');f.append(h('p','','* ingredienti surgelati o congelati all\'origine.'),h('p','','Allergeni: li trovi aprendo ogni pizza. Per impasto senza glutine o allergie chiamaci, online non si può ordinare.'));
  const t=h('p');const a=h('a','tel','Chiama il ristorante');t.append(a);f.append(t);m.append(f);
  $('nav').hidden=false;telefono();barra();
 }
 function barra(){const n=carrello.reduce((s,r)=>s+r.q,0);$('barra').hidden=!n||!!ordine||!!chiuso();$('bN').textContent=n===1?'1 prodotto':n+' prodotti';$('bT').textContent=eur(totale());mem.set('dl_carrello',carrello)}
+// «verdure grigliate (zucchine, peperoni e melanzane)» invece di tre voci separate
+const elenco=l=>{for(const m in MISTI)if(MISTI[m].every(x=>l.includes(x))){const i=l.indexOf(MISTI[m][0]);l=l.filter(x=>!MISTI[m].includes(x));l.splice(i,0,`${nomeMisto(m)} (${lista(MISTI[m].map(corto))})`)}return l.join(', ')};
+const nomeMisto=m=>(C.agg.find(a=>a.id===m)?.n||m).toLowerCase();
 let V=null;
 function apriVoce(v){
  V={v,q:v.m||1,o:'',via:new Set(),piu:new Set()};$('vN').textContent=v.tua?'Crea la tua pizza':v.n;
  const c=$('vC');c.replaceChildren();
  const riga=(t,on,f,dx)=>{const l=h('label','riga'),i=h('input');i.type='checkbox';i.checked=on;l.append(i,h('span','',t));if(dx)l.append(h('b','',dx));i.onchange=()=>{f(i.checked,l);tasto()};return l};
+ // tolti = gli ingredienti del misto che il cliente non vuole
+ const misto=(t,dentro,on,f,dx)=>{let meta=false;const d=h('div','misto'),agg=()=>{const tolti=dentro.filter((x,i)=>!figli[i].firstChild.checked),c=capo.firstChild;c.checked=tolti.length<dentro.length;c.indeterminate=meta=!!tolti.length&&c.checked;if(on)[...d.children].forEach(l=>l.classList.toggle('via',!l.firstChild.checked));f(tolti)};
+  const figli=dentro.map(x=>riga(corto(x),on,agg)),capo=riga(t,on,si=>{const tutte=si||meta;figli.forEach(l=>l.firstChild.checked=tutte);agg()},dx);d.append(capo,...figli);return d};
  if(v.d)c.append(h('p','',v.d+'.'));
  if(v.o){c.append(h('h3','',/sangue/i.test(v.o[0])?'Come la vuoi cotta?':'Quale preferisci?'));const b=h('div','base');for(const t of v.o){const l=h('label'),i=h('input');i.type='radio';i.name='opz';i.onchange=()=>{V.o=t;tasto()};l.append(i,h('span','',t));b.append(l)}c.append(b)}
  if(v.pz){
@@ -172,23 +208,27 @@ function apriVoce(v){
    for(const [t,on,f] of [['Rossa',rossa,()=>{V.via.delete('pomodoro');rossa||V.piu.add('pomodoro')}],['Bianca',!rossa,()=>{V.piu.delete('pomodoro');if(rossa)V.via.add('pomodoro')}]]){const l=h('label'),i=h('input');i.type='radio';i.name='base';i.checked=on;i.onchange=()=>{f();tasto()};l.append(i,h('span','',t));b.append(l)}
    c.append(b)}
   const doppie={};
-  c.append(h('h3','',v.tua?'Mozzarella':'Togli quello che non vuoi'));if(C.scala&&togli.some(valore))c.append(h('p','aiuto',`Se togli un ingrediente il prezzo scende. Una pizza parte da ${eur(C.minimo)}.`));for(const x of togli)c.append(riga(x,true,(on,l)=>{on?V.via.delete(x):V.via.add(x);l.classList.toggle('via',!on);const d=doppie[x];if(d){d.checked=false;d.disabled=!on;V.piu.delete(d.value);d.dispatchEvent(new Event('conta'))}}));
+  c.append(h('h3','',v.tua?'Mozzarella':'Togli quello che non vuoi'));c.append(h('p','nota',togli.some(valore)?'Il prezzo non cambia. Se al suo posto metti un ingrediente dello stesso valore, non paghi niente in più.':'Il prezzo non cambia.'));const insieme=Object.keys(MISTI).filter(m=>MISTI[m].every(x=>togli.includes(x)));
+  for(const x of togli){const m=insieme.find(m=>MISTI[m].includes(x));if(m){if(MISTI[m][0]===x)c.append(misto(nomeMisto(m),MISTI[m],true,t=>MISTI[m].forEach(y=>t.includes(y)?V.via.add(y):V.via.delete(y))));continue}c.append(riga(x,true,(on,l)=>{on?V.via.delete(x):V.via.add(x);l.classList.toggle('via',!on);const d=doppie[x];if(d){d.checked=false;d.disabled=!on;V.piu.delete(d.value);d.dispatchEvent(new Event('conta'))}}))}
   c.append(h('h3','','Aggiungi quello che vuoi'),h('p','nota','Una porzione per ingrediente.'));
   for(const g of [...new Set(agg.map(a=>a.g||'Altro'))]){
-   const L=agg.filter(a=>(a.g||'Altro')===g&&a.id!=='pomodoro'&&!(a.id==='impasto-al-grano-arso'&&v.i.some(x=>/grano arso/.test(x))));if(!L.length)continue;
+   const L=agg.filter(a=>(a.g||'Altro')===g&&a.id!=='pomodoro'&&!(a.id==='impasto-al-grano-arso'&&v.i.some(x=>/grano arso/.test(x)))&&!MISTI[a.id]?.some(x=>v.i.includes(x)));if(!L.length)continue;
    const d=h('details');d.open=!!v.tua;const s=h('summary'),n=h('b','','');s.append(h('span','',g==='Impasto e base'?'Impasto':g),n);d.append(s);const conta=()=>{const k=L.filter(a=>V.piu.has(a.id)).length;n.textContent=k?k+(k>1?' aggiunte':' aggiunta'):''};
-   for(const a of L){const gia=togli.find(x=>x===a.n.toLowerCase()),l=riga(a.n+(gia?', doppia porzione':''),false,on=>{on?V.piu.add(a.id):V.piu.delete(a.id);conta()},a.p?'+ '+eur(a.p):'gratis');const i=l.firstChild;i.value=a.id;i.addEventListener('conta',conta);if(gia)doppie[gia]=i;d.append(l)}
+   for(const a of L){const M=MISTI[a.id];if(M){d.append(misto(a.n,M,false,t=>{M.forEach(y=>V.via.delete(y));if(t.length===M.length)V.piu.delete(a.id);else{V.piu.add(a.id);t.forEach(y=>V.via.add(y))}conta()},a.p?'+ '+eur(a.p):'gratis'));continue}
+    const gia=togli.find(x=>x===a.n.toLowerCase()),l=riga(a.n+(gia?', doppia porzione':''),false,on=>{on?V.piu.add(a.id):V.piu.delete(a.id);conta()},a.p?'+ '+eur(a.p):'gratis');const i=l.firstChild;i.value=a.id;i.addEventListener('conta',conta);if(gia)doppie[gia]=i;d.append(l)}
    c.append(d)}
  }
  tasto();$('dV').showModal();c.scrollTop=0;
 }
 function rigaV(){return{id:V.v.id,q:V.q,via:[...V.via],piu:[...V.piu],...(V.o?{o:V.o}:{})}}
-function tasto(){const al=[...new Set([...V.v.a,...[...V.piu].flatMap(i=>C.agg.find(a=>a.id===i)?.a||[])])].sort((a,b)=>a-b);$('vA').textContent=V.v.pz||al.length?'Allergeni: '+al.map(x=>ALLERG[x]||x).join(', ')+'.'+(V.piu.size?' Le aggiunte possono contenerne altri: se hai un\'allergia chiamaci.':''):'';$('vQ').textContent=V.q;$('vM').disabled=V.q<=(V.v.m||1);const manca=V.v.o&&!V.o;$('vOk').disabled=!!manca;$('vP').disabled=V.q>=20;$('vOk').textContent=manca?'Scegli prima come la vuoi':'Aggiungi, '+eur(prezzo(rigaV()))}
+function tasto(){const al=[...new Set([...V.v.a,...[...V.piu].flatMap(i=>C.agg.find(a=>a.id===i)?.a||[])])].sort((a,b)=>a-b);$('vA').textContent=V.v.pz||al.length?'Allergeni: '+al.map(x=>ALLERG[x]||x).join(', ')+'.'+(V.piu.size?' Le aggiunte possono contenerne altri: se hai un\'allergia chiamaci.':''):'';const k=conto(V.v,[...V.via],[...V.piu]),t=k.come?`Così è la nostra ${k.come}: costa come sul menù.`:k.cambio?`Con il cambio risparmi ${eur(k.cambio)}.`:k.tolto?`Al posto di quello che hai tolto puoi mettere un ingrediente fino a ${eur(k.tolto)} senza pagare di più.`:'';$('vR').textContent=t;$('vR').hidden=!t;
+ $('vQ').textContent=V.q;$('vM').disabled=V.q<=(V.v.m||1);const manca=V.v.o&&!V.o;$('vOk').disabled=!!manca;$('vP').disabled=V.q>=20;$('vOk').textContent=manca?'Scegli prima come la vuoi':'Aggiungi, '+eur(prezzo(rigaV()))}
 $('vM').onclick=()=>{V.q--;tasto()};$('vP').onclick=()=>{V.q++;tasto()};
 $('vOk').onclick=()=>{const r=rigaV(),u=carrello.find(x=>x.id===r.id&&JSON.stringify([x.via,x.piu,x.o])===JSON.stringify([r.via,r.piu,r.o]));u?u.q+=r.q:carrello.push(r);$('dV').close();barra()};
 document.querySelectorAll('[data-chiudi]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
-const descr=r=>[...(r.o?[r.o.toLowerCase()]:[]),...r.via.map(x=>x==='pomodoro'?'bianca':'senza '+x),...r.piu.map(a=>'+ '+(C.agg.find(x=>x.id===a)?.n.toLowerCase()||a))].join(', ');
+const descr=r=>{const v=voci[r.id],solo=a=>{const m=(MISTI[a]||[]).filter(x=>!r.via.includes(x));return m.length<(MISTI[a]||[]).length?': solo '+lista(m.map(corto)):''},via=r.via.filter(x=>v.i.includes(x)),insieme=Object.keys(MISTI).filter(m=>MISTI[m].every(x=>via.includes(x)));
+ return[...(r.o?[r.o.toLowerCase()]:[]),...via.filter(x=>!insieme.some(m=>MISTI[m].includes(x))).map(x=>x==='pomodoro'?'bianca':'senza '+x),...insieme.map(m=>'senza '+nomeMisto(m)),...r.piu.map(a=>'+ '+(C.agg.find(x=>x.id===a)?.n.toLowerCase()||a)+solo(a))].join(', ')};
 let oraScelta='',codice='';
 function carrelloApri(){
  const R=$('oR');R.replaceChildren();
@@ -240,10 +280,10 @@ let orologio;
 async function segui(){clearTimeout(orologio);if(!ordine)return;let s={};try{s=(await leggi(['asportoStato/'+ordine.id]))['asportoStato/'+ordine.id]||{};esito(s)}catch(e){if(!chiave)esito({})}
  if(ordine)orologio=setTimeout(segui,s.stato?20000:adessoMs()-ordine.ms<300000?3000:10000)}
 async function stato(){const o=await leggi(['asportoPubblico/config','asportoPubblico/stato']);
- const c=json(o['asportoPubblico/config']?.json,null);if(c){C=c;voci={};for(const k of C.cat)for(const v of k.voci)voci[v.id]=v}
+ const c=json(o['asportoPubblico/config']?.json,null);if(c){C=c;voci={};for(const k of C.cat)for(const v of k.voci){v.i=(v.i||[]).flatMap(x=>x==='verdure grigliate'?MISTI['verdure-grigliate']:x);voci[v.id]=v}}
  const s=o['asportoPubblico/stato']||{};S={vivo:s.vivo||0,pausa:!!s.pausa,chiuso:!!s.chiuso,finiti:json(s.finiti,[]),liberi:json(s.liberi,{}),cucina:json(s.cucina,{})}}
 function pulisci(){for(const r of carrello)if(r&&voci[r.id]&&finita(voci[r.id]))tolte.push(voci[r.id].n.replace('*',''));
- carrello=carrello.filter(r=>r&&voci[r.id]&&!finita(voci[r.id])&&r.q>=(voci[r.id].m||1)&&(!voci[r.id].o||voci[r.id].o.includes(r.o))&&Array.isArray(r.via)&&Array.isArray(r.piu)).map(r=>({...r,piu:r.piu.filter(a=>C.agg.some(x=>x.id===a&&!aggFinita(x)))}));barra()}
+ carrello=carrello.filter(r=>r&&voci[r.id]&&!finita(voci[r.id])&&r.q>=(voci[r.id].m||1)&&(!voci[r.id].o||voci[r.id].o.includes(r.o))&&Array.isArray(r.via)&&Array.isArray(r.piu)).map(r=>{const piu=r.piu.filter(a=>C.agg.some(x=>x.id===a&&!aggFinita(x)));return{...r,piu,via:r.via.filter(x=>voci[r.id].i.includes(x)||piu.some(a=>MISTI[a]?.includes(x)))}});barra()}
 let firma='',tolte=[];
 async function aggiorna(){clearTimeout(orologio);
  try{await stato();if(!C)throw 0;pulisci();const f=JSON.stringify([C,S.pausa,S.finiti,chiuso(),orari(0)[0]]);if(f!==firma&&!document.querySelector('dialog[open]')){firma=f;const y=scrollY;menu();scrollTo(0,y)}}
