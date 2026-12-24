@@ -213,11 +213,11 @@ function menu(){
  const nav=$('nav').firstElementChild;nav.replaceChildren();if(occhio)occhio.disconnect();
  occhio='IntersectionObserver'in window?new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){occhio.unobserve(x.target);x.target.carica()}}),{rootMargin:'300px'}):null;
  const tua=Object.values(voci).find(v=>v.tua);
- if(tua){const b=h('button','tua');b.type='button';b.disabled=!!c||finita(tua);b.append(h('b','',Object.values(voci).some(tuaForma)?'Crea la tua pizza, il tuo calzone o il tuo panuozzo':'Crea la tua pizza'),h('span','',`Parti da ${eur(tua.p)}: impasto, base e ingredienti li scegli tu, un passo alla volta.`));b.onclick=()=>apriVoce(tua);m.append(b)}
+ if(tua){const b=h('button','tua');b.type='button';b.disabled=finita(tua);b.append(h('b','',Object.values(voci).some(tuaForma)?'Crea la tua pizza, il tuo calzone o il tuo panuozzo':'Crea la tua pizza'),h('span','',`Parti da ${eur(tua.p)}: impasto, base e ingredienti li scegli tu, un passo alla volta.`));b.onclick=()=>apriVoce(tua);m.append(b)}
  for(const k of C.cat){
   if(k.voci.every(v=>v.tua||cucinaVia(v)))continue;
   const s=h('section');s.id=k.n.toLowerCase().replace(/[^a-z]+/g,'-');const l=h('a','',k.n);l.href='#'+s.id;nav.append(l);s.append(h('h2','',k.n));
-  for(const v of k.voci){if(cucinaVia(v)||tuaForma(v))continue;const fin=finita(v),b=h('button','voce');b.type='button';b.disabled=!!c||fin;b.append(h('b','',v.n),h('span','p',fin?'finita':eur(v.p)));const de=v.d||elenco(v.i);if(de)b.append(h('small','',de));b.onclick=()=>apriVoce(v);
+  for(const v of k.voci){if(cucinaVia(v)||tuaForma(v))continue;const fin=finita(v),b=h('button','voce');b.type='button';b.disabled=fin;b.append(h('b','',v.n),h('span','p',fin?'finita':eur(v.p)));const de=v.d||elenco(v.i);if(de)b.append(h('small','',de));b.onclick=()=>apriVoce(v);
    if(!haFoto(v)){s.append(b);continue}
    const r=h('div','rv'),t=h('button','ft');t.type='button';t.setAttribute('aria-label','Guarda la foto: '+v.n.replace('*',''));
    t.carica=()=>foto(v).then(u=>{const i=h('img');i.alt='';i.onerror=()=>t.remove();i.src=u;t.append(i);t.onclick=()=>apriFoto(v,u)}).catch(()=>{t.remove()});
@@ -413,7 +413,7 @@ function apriVoce(v){
 }
 function rigaV(){return{id:V.v.id,q:V.q,via:[...V.via],piu:[...V.piu],...(V.o?{o:V.o}:{})}}
 function tasto(){const al=[...new Set([...V.v.a,...[...V.piu].flatMap(i=>C.agg.find(a=>a.id===i)?.a||[])])].sort((a,b)=>a-b);$('vA').textContent=V.v.pz||al.length?'Allergeni: '+al.map(x=>ALLERG[x]||x).join(', ')+'.'+(V.piu.size?' Le aggiunte possono contenerne altri: se hai un\'allergia chiamaci.':''):'';const k=conto(V.v,[...V.via],[...V.piu]),t=k.come?`Così è la nostra ${k.come}: costa come sul menù.`:k.cambio?`Con il cambio risparmi ${eur(k.cambio)}.`:k.tolto?`Al posto di quello che hai tolto puoi mettere un ingrediente fino a ${eur(k.tolto)} senza pagare di più.`:'';$('vR').textContent=t;$('vR').hidden=!t;
- $('vQ').textContent=V.q;$('vM').disabled=V.q<=(V.v.m||1);const manca=V.v.o&&!V.o;$('vOk').disabled=!!manca;$('vP').disabled=V.q>=20;const T=V.tua,metà=T&&!T.ultimo();document.querySelector('#dV .quanti').hidden=!!metà;$('vA').hidden=!!metà;$('vOk').textContent=metà?`Avanti: ${T.prossimo().toLowerCase()} · ${eur(prezzo(rigaV()))}`:manca?'Scegli prima come la vuoi':'Aggiungi, '+eur(prezzo(rigaV()))}
+ $('vQ').textContent=V.q;$('vM').disabled=V.q<=(V.v.m||1);const manca=V.v.o&&!V.o;$('vOk').disabled=!!manca;$('vP').disabled=V.q>=20;const T=V.tua,metà=T&&!T.ultimo();document.querySelector('#dV .quanti').hidden=!!metà;$('vA').hidden=!!metà;$('vOk').textContent=metà?`Avanti: ${T.prossimo().toLowerCase()} · ${eur(prezzo(rigaV()))}`:manca?'Scegli prima come la vuoi':'Aggiungi, '+eur(prezzo(rigaV()));if(!metà&&chiuso()){$('vOk').disabled=true;$('vOk').textContent='Adesso non si ordina · '+eur(prezzo(rigaV()))}}
 $('vM').onclick=()=>{V.q--;tasto()};$('vP').onclick=()=>{V.q++;tasto()};
 $('vOk').onclick=()=>{if(V.tua&&!V.tua.ultimo()){V.tua.avanti();return}const r=rigaV(),u=carrello.find(x=>x.id===r.id&&JSON.stringify([x.via,x.piu,x.o])===JSON.stringify([r.via,r.piu,r.o]));u?u.q+=r.q:carrello.push(r);$('dV').close();barra()};
 document.querySelectorAll('[data-chiudi]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
