@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://da-losco.github.io/anteprima.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2232%22 fill=%22%236E1C2A%22/%3E%3Ctext x=%2232%22 y=%2244%22 font-family=%22Georgia,serif%22 font-size=%2236%22 font-weight=%22700%22 fill=%22%23F6EEE0%22 text-anchor=%22middle%22%3ED%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="icona.png"><link rel="apple-touch-icon" href="icona.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Da Losco","address":{"@type":"PostalAddress","streetAddress":"Via Ugo Foscolo 35/37","addressLocality":"Piove di Sacco","postalCode":"35028","addressRegion":"PD","addressCountry":"IT"},"telephone":"+39 327 892 1023","servesCuisine":["Pizza","Cucina italiana"],"menu":"https://view.page/p/7JPNNv","acceptsReservations":"https://reservation.dish.co/widget/hydra-48353c01-1b2d-4d82-8bb3-ee720c3d3f51","url":"https://da-losco.github.io/","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Thursday","Friday","Saturday","Sunday"],"opens":"18:00","closes":"23:59"}],"sameAs":["https://www.instagram.com/da_losco/"]}</script>
@@ -52,7 +52,8 @@ a{color:inherit}
 <style>
 .hero{background:var(--hero);color:var(--crema)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:16px}
-.logo{font:700 30px/1 Fraunces,Lora,Georgia,serif;text-decoration:none;color:var(--crema)}
+.logo{font:700 30px/1 Fraunces,Lora,Georgia,serif;text-decoration:none;color:var(--crema);display:inline-flex;align-items:center;gap:12px;white-space:nowrap}
+@media(max-width:400px){.top .logo{font-size:25px;gap:8px}.top .logo img{width:58px;height:58px}}
 .nav{display:flex;gap:4px;align-items:center}
 .nav a.v{text-decoration:none;padding:10px 12px;border-radius:999px;font-weight:500;font-size:16px}
 .nav a.v:hover{background:rgba(246,238,224,.12)}
@@ -61,6 +62,8 @@ a{color:inherit}
 .hero h1{font-size:clamp(38px,5.2vw,52px);max-width:17ch;text-wrap:balance}
 .lead{font-size:18px;max-width:32em;margin:22px 0 30px;color:#F1E3D3}
 .light{background:var(--crema);color:#6E1C2A}
+.oro{background:var(--oro);color:#2A1F1A}
+#asporto[hidden]{display:none}
 .ghost{border-color:rgba(246,238,224,.55);color:var(--crema)}
 .ghost:hover{background:rgba(246,238,224,.1)}
 .note{margin:22px 0 0;font-size:15px;color:#E9D5C6}
@@ -69,7 +72,7 @@ a{color:inherit}
 </style>
 <header class="hero">
 <div class="w top">
-<a class="logo" href="#">Da Losco</a>
+<a class="logo" href="#"><img src="logo.webp" width="72" height="72" alt="">Da Losco</a>
 <nav class="nav" aria-label="Sezioni del sito">
 <a class="v" href="#menu">Menu</a><a class="v" href="#piatti">Piatti</a><a class="v" href="#grano">Grano arso</a><a class="v" href="#orari">Orari</a><a class="v" href="#dove">Dove siamo</a>
 <a class="btn light" href="https://reservation.dish.co/widget/hydra-48353c01-1b2d-4d82-8bb3-ee720c3d3f51" target="_blank" rel="noopener"><svg><use href="#i-cal"/></svg>Prenota</a>
@@ -80,6 +83,7 @@ a{color:inherit}
 <p class="kick">Ristorante a Piove di Sacco</p>
 <h1>Un’antica tradizione, un nuovo modo di gustarla.</h1>
 <p class="lead">Pizza e cucina, con le nostre specialità al grano arso. Ti aspettiamo in Via Ugo Foscolo 35/37.</p>
+<div class="row" id="asporto" hidden style="margin-bottom:12px"><a class="btn oro" href="ordina/#crea">Crea la tua pizza</a><a class="btn ghost" href="ordina/">Ordina da asporto</a></div>
 <div class="row">
 <a class="btn light" href="https://reservation.dish.co/widget/hydra-48353c01-1b2d-4d82-8bb3-ee720c3d3f51" target="_blank" rel="noopener"><svg><use href="#i-cal"/></svg>Prenota online</a>
 <a class="btn ghost" href="tel:+393278921023"><svg><use href="#i-tel"/></svg>Chiama 327 892 1023</a>
@@ -227,7 +231,7 @@ a{color:inherit}
 <footer class="foot">
 <div class="w">
 <div class="fgrid">
-<div><a class="logo" href="#">Da Losco</a><p>Un’antica tradizione, un nuovo modo di gustarla.</p></div>
+<div><a class="logo" href="#"><img src="logo.webp" width="110" height="110" alt="" loading="lazy">Da Losco</a><p>Un’antica tradizione, un nuovo modo di gustarla.</p></div>
 <div><p><strong>Dove</strong></p><p>Via Ugo Foscolo 35/37<br>35028 Piove di Sacco (PD)</p><p>Tutte le sere 18:00–24:00<br>Chiuso il mercoledì</p></div>
 <div><p><strong>Contatti</strong></p><p><a href="tel:+393278921023">327 892 1023</a>, anche su WhatsApp</p><p><a href="https://www.instagram.com/da_losco/" target="_blank" rel="noopener">@da_losco su Instagram</a></p></div>
 </div>
@@ -241,6 +245,9 @@ const d=new Date();
 if(d<new Date(2026,11,26)&&!document.querySelector('.avv')){const a=document.getElementById('avviso');if(a)a.hidden=false}
 const g=document.querySelectorAll('.days li')[(d.getDay()+6)%7];
 if(g){g.classList.add('oggi');g.setAttribute('aria-current','date');g.title='Oggi'}
+// i pulsanti dell'asporto si vedono solo se nel locale un telefono sta gestendo gli ordini (segnale nelle ultime 48 ore)
+fetch('https://firestore.googleapis.com/v1/projects/haccp-dalosco-1/databases/(default)/documents/locali/dalosco/asportoPubblico/stato').then(r=>r.json()).then(j=>{
+const v=Date.parse(j.fields?.vivo?.timestampValue||0);if(v&&Date.now()-v<1728e5)document.getElementById('asporto').hidden=false}).catch(()=>{});
 }
 </script>
 </body>
