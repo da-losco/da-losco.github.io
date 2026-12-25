@@ -294,6 +294,11 @@ const TUA_NOMI=[[/zucchin/,['zucchina','','',9]],[/peperon/,['peperone','','',9]
 const tuaD=id=>TUA_D[id]||(TUA_NOMI.find(([r])=>r.test(id))||[])[1];
 function tuaPezzo(id,x,y,rot,k){const d=tuaD(id);if(!d)return'';const f=TUA_F[d[0]]||TUA_F.briciola;return`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot|0}) scale(${((d[4]||1)*(/burrata|filo/.test(d[0])?1:1.5)).toFixed(2)})">${f(d[1],d[2],k)}</g>`}
 // calzone e panuozzo: si vedono chiusi, con il ripieno che spunta
+// SOLO IN ANTEPRIMA (pagina chiusa al pubblico): finché nel menù dell'app non ci sono «Il tuo calzone» e «Il tuo panuozzo»,
+// li aggiungo qui di prova per far vedere le forme. Prezzo di partenza = quello di «La tua pizza» (provvisorio: lo decide il titolare nell'app).
+// Quando le due voci vere esistono nel menù, queste di prova non compaiono più.
+const provaForme=c=>{if(PUBBLICA||!ANTEPRIMA)return;for(const k of c.cat){const t=k.voci.find(v=>v.tua==1&&!tuaForma(v));if(!t)continue;
+ for(const [f,n] of [['calzone','Il tuo calzone'],['panuozzo','Il tuo panuozzo']])if(!c.cat.some(x=>x.voci.some(v=>tuaForma(v)===f)))k.voci.push({...t,id:'prova-'+f,n,prova:1});return}};
 const tuaForma=v=>/^il tuo calzone/i.test(v.n)?'calzone':/^il tuo pan[uo]+zz?o/i.test(v.n)?'panuozzo':'';
 function tuaAltro(T,crosta,base){
  const tutti=[...(T.mozz?['fior-di-latte']:[]),...T.ing,...T.fin],cal=T.forma==='calzone',n1=x=>x.toFixed(1),mollica=T.arso?'#C2B8AE':'#F6E8C4',buco=T.arso?'#9D9288':'#DFC994';
@@ -476,7 +481,7 @@ let orologio;
 async function segui(){clearTimeout(orologio);if(!ordine)return;let s={};try{s=(await leggi(['asportoStato/'+ordine.id]))['asportoStato/'+ordine.id]||{};esito(s)}catch(e){if(!chiave)esito({})}
  if(ordine)orologio=setTimeout(segui,s.stato?20000:adessoMs()-ordine.ms<300000?3000:10000)}
 async function stato(){const o=await leggi(['asportoPubblico/config','asportoPubblico/stato']);
- const c=json(o['asportoPubblico/config']?.json,null);if(c){C=c;voci={};for(const k of C.cat)for(const v of k.voci){v.i=(v.i||[]).flatMap(x=>x==='verdure grigliate'?MISTI['verdure-grigliate']:x);voci[v.id]=v}}
+ const c=json(o['asportoPubblico/config']?.json,null);if(c){C=c;voci={};provaForme(C);for(const k of C.cat)for(const v of k.voci){v.i=(v.i||[]).flatMap(x=>x==='verdure grigliate'?MISTI['verdure-grigliate']:x);voci[v.id]=v}}
  const s=o['asportoPubblico/stato']||{};S={vivo:s.vivo||0,pausa:!!s.pausa,chiuso:!!s.chiuso,noCucina:!!s.cucinaChiusa&&s.cucinaChiusa===roma().giorno,finiti:json(s.finiti,[]),liberi:json(s.liberi,{}),cucina:json(s.cucina,{})}}
 const nonCe=v=>finita(v)||cucinaVia(v);
 function pulisci(){for(const r of carrello)if(r&&voci[r.id]&&nonCe(voci[r.id]))tolte.push(voci[r.id].n.replace('*',''));
