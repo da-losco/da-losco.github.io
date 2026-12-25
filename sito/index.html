@@ -90,11 +90,30 @@ a{color:inherit}
 <a class="btn ghost" href="https://wa.me/393278921023" target="_blank" rel="noopener"><svg><use href="#i-chat"/></svg>WhatsApp</a>
 <a class="btn ghost" href="https://view.page/p/7JPNNv" target="_blank" rel="noopener"><svg><use href="#i-menu"/></svg>Il menu</a>
 </div>
-<p class="note">Tutte le sere dalle 18:00 · chiuso il mercoledì</p>
+<p class="note">Tutte le sere dalle 18:00 · chiuso il mercoledì<br><a href="#bar" style="color:inherit"><strong id="notabar">Dal 4 gennaio anche bar e colazioni la mattina</strong></a></p>
 </div>
 <img class="art" src="piatti/tavola-q.jpg" width="1100" height="1100" alt="La tavola di Da Losco: pizze al grano arso e classiche, calzone fritto, parmigiana">
 </div>
 </header>
+
+<style>
+.barfas{padding-block:28px 0}
+.barcard{background:var(--oro);color:#2A1F1A;border-radius:28px;padding:28px 32px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:24px;align-items:center}
+.barcard svg{width:64px;height:64px;flex:none}
+.barcard .nov{font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 4px}
+.barcard h2{font:700 clamp(26px,3.6vw,38px)/1.1 Fraunces,Lora,Georgia,serif;margin:0;color:#2A1F1A}
+.barcard .quando{font-weight:600;font-size:clamp(17px,2vw,20px);margin:8px 0 0}
+.barcard .ora{font:700 clamp(30px,4.4vw,46px)/1 Fraunces,Lora,Georgia,serif;white-space:nowrap;text-align:right}
+.barcard .ora small{display:block;font:600 14px/1.3 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
+@media(max-width:700px){.barcard{grid-template-columns:auto minmax(0,1fr);padding:24px;gap:16px}.barcard svg{width:48px;height:48px}.barcard .ora{grid-column:1/-1;text-align:left}}
+</style>
+<section class="barfas" id="bar" aria-label="Novità: bar e colazioni la mattina">
+<div class="w"><div class="barcard">
+<svg viewBox="0 0 64 64" fill="none" stroke="#2A1F1A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 26h32v12a14 14 0 0 1-14 14h-4a14 14 0 0 1-14-14z"/><path d="M44 29h4a7 7 0 0 1 0 14h-5"/><path d="M8 57h40"/><path d="M22 18c-2-3 2-5 0-8M30 18c-2-3 2-5 0-8M38 18c-2-3 2-5 0-8"/></svg>
+<div><p class="nov">Novità dal 4 gennaio</p><h2>Apriamo anche la mattina: bar e colazioni</h2><p class="quando">Dal lunedì al venerdì</p></div>
+<p class="ora"><small>Orario</small>6:30 – 13:00</p>
+</div></div>
+</section>
 
 <style>
 .mp{padding-block:56px 0}
@@ -206,7 +225,7 @@ a{color:inherit}
 <ul class="days" aria-label="Giorni della settimana: chiuso il mercoledì"><li>Lun</li><li>Mar</li><li class="off">Mer</li><li>Gio</li><li>Ven</li><li>Sab</li><li>Dom</li></ul>
 <p class="ore">Tutte le sere dalle 18:00 a mezzanotte</p>
 <p>Il mercoledì siamo chiusi. <a href="https://reservation.dish.co/widget/hydra-48353c01-1b2d-4d82-8bb3-ee720c3d3f51" target="_blank" rel="noopener">Prenota online</a>, oppure chiama o scrivi al 327 892 1023.</p>
-<div class="bar" id="bar">
+<div class="bar">
 <p class="nov">Novità dal 4 gennaio</p>
 <p class="ore">Bar e colazioni la mattina</p>
 <p>Dal lunedì al venerdì, dalle 6:30 alle 13:00.</p>
@@ -273,7 +292,7 @@ const d=new Date();
  else if(d<new Date(2027,0,4)){a.innerHTML='Dal 4 gennaio apriamo anche la mattina: <a href="#bar" style="color:inherit">bar e colazioni</a>, dal lunedì al venerdì dalle 6:30 alle 13:00.';a.hidden=false}
  else if(d<new Date(2027,1,1)){a.innerHTML='Novità: siamo aperti anche la mattina. <a href="#bar" style="color:inherit">Bar e colazioni</a> dal lunedì al venerdì, dalle 6:30 alle 13:00.';a.hidden=false}
 }}
-if(d>=new Date(2027,0,4)){const n=document.querySelector('.bar .nov');if(n)n.textContent='Novità'}
+if(d>=new Date(2027,0,4)){document.querySelectorAll('.bar .nov,.barcard .nov').forEach(n=>n.textContent='Novità');const nb=document.getElementById('notabar');if(nb)nb.textContent='La mattina anche bar e colazioni';const h=document.querySelector('.barcard h2');if(h)h.textContent='Siamo aperti anche la mattina: bar e colazioni'}
 const g=document.querySelectorAll('.days li')[(d.getDay()+6)%7];
 if(g){g.classList.add('oggi');g.setAttribute('aria-current','date');g.title='Oggi'}
 // Ordini online chiusi al pubblico: i pulsanti dell'asporto li vede solo il telefono del titolare,
