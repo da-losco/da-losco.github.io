@@ -206,7 +206,9 @@ function chiuso(){
 }
 const telefono=()=>{document.querySelectorAll('a.tel').forEach(a=>a.href='tel:'+(C?.tel||''))};
 // finché PUBBLICA è false i clienti non entrano: vedono solo l'avviso. Con ?anteprima in fondo all'indirizzo si entra lo stesso, per provare.
-const PUBBLICA=false,ANTEPRIMA=/[?&]anteprima\b/.test(location.search);
+// l'anteprima resta ricordata su questo telefono: dopo la prima volta con ?anteprima basta l'indirizzo normale (?anteprima=no la toglie)
+let _ant=/[?&]anteprima\b/.test(location.search);try{if(/[?&]anteprima=no\b/.test(location.search)){localStorage.removeItem('anteprima');_ant=false}else if(_ant)localStorage.setItem('anteprima','1');else _ant=localStorage.getItem('anteprima')==='1'}catch(e){}
+const PUBBLICA=false,ANTEPRIMA=_ant;
 function menu(){
  if(!PUBBLICA&&!ANTEPRIMA){const m=$('main');m.replaceChildren();$('nav').hidden=true;$('barra').hidden=true;$('tit').textContent='Ordina da asporto';$('sotto').textContent='Arriva presto.';const a=h('div','avviso');a.append(h('h2','','Gli ordini online arrivano presto'),h('p','','Stiamo finendo di prepararli. Per ordinare da asporto adesso chiamaci: ti rispondiamo noi.'));const b=h('a','btn tel','Chiama il ristorante');b.style.marginTop='12px';const p=h('a','btn sec','Prenota un tavolo');p.href='https://reservation.dish.co/widget/hydra-48353c01-1b2d-4d82-8bb3-ee720c3d3f51';p.style.marginTop='10px';const g=h('a','btn sec','Guarda il menù');g.href='https://view.page/p/7JPNNv';g.style.marginTop='10px';const t=h('a','btn sec','Torna al sito');t.href='/';t.style.marginTop='10px';a.append(b,p,g,t);m.append(a);telefono();return}
  const m=$('main');m.replaceChildren();const c=chiuso();

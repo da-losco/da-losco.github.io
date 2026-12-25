@@ -263,9 +263,9 @@ const d=new Date();
 if(d<new Date(2026,11,26)&&!document.querySelector('.avv')){const a=document.getElementById('avviso');if(a)a.hidden=false}
 const g=document.querySelectorAll('.days li')[(d.getDay()+6)%7];
 if(g){g.classList.add('oggi');g.setAttribute('aria-current','date');g.title='Oggi'}
-// i pulsanti dell'asporto si vedono solo se nel locale un telefono sta gestendo gli ordini (segnale nelle ultime 48 ore)
-fetch('https://firestore.googleapis.com/v1/projects/haccp-dalosco-1/databases/(default)/documents/locali/dalosco/asportoPubblico/stato').then(r=>r.json()).then(j=>{
-const v=Date.parse(j.fields?.vivo?.timestampValue||0);if(v&&Date.now()-v<1728e5)document.getElementById('asporto').hidden=false}).catch(()=>{});
+// Ordini online chiusi al pubblico: i pulsanti dell'asporto li vede solo il telefono del titolare,
+// cioè quello che ha aperto una volta la pagina degli ordini con ?anteprima (resta ricordato su quel telefono).
+try{if(localStorage.getItem('anteprima')==='1'){const a=document.getElementById('asporto');a.hidden=false;a.querySelectorAll('a').forEach(x=>{x.href=x.getAttribute('href').replace('ordina/','ordina/?anteprima')})}}catch(e){}
 }
 </script>
 </body>
