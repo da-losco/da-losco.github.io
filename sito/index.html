@@ -14,10 +14,11 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <link rel="icon" type="image/png" href="icona.png"><link rel="apple-touch-icon" href="icona.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Da Losco","address":{"@type":"PostalAddress","streetAddress":"Via Ugo Foscolo 35/37","addressLocality":"Piove di Sacco","postalCode":"35028","addressRegion":"PD","addressCountry":"IT"},"telephone":"+39 327 892 1023","servesCuisine":["Pizza","Cucina italiana"],"menu":"https://view.page/p/7JPNNv","acceptsReservations":"https://reservation.dish.co/widget/hydra-48353c01-1b2d-4d82-8bb3-ee720c3d3f51","url":"https://da-losco.github.io/","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Thursday","Friday","Saturday","Sunday"],"opens":"18:00","closes":"23:59"}],"sameAs":["https://www.instagram.com/da_losco/"]}</script>
 <style>
+/* i caratteri stanno dentro al sito (cartella caratteri): prima arrivavano dai server di Google Fonts. Sono gli stessi, fatti con script/caratteri_sito.py */
+@font-face{font-family:Fraunces;src:url(caratteri/fraunces.woff) format("woff");font-weight:600 700;font-display:swap}
+@font-face{font-family:Inter;src:url(caratteri/inter.woff) format("woff");font-weight:400 600;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#F6EEE0,#1B1411);--ink:light-dark(#2A1F1A,#F3E9DA);--mut:light-dark(#6B4F45,#CBB7A5);--acc:light-dark(#6E1C2A,#E0B65E);--on:light-dark(#F6EEE0,#1B1411);--soft:light-dark(#EADDC8,#261C17);--line:light-dark(#BFA88A,#5A4636);--hero:light-dark(#6E1C2A,#58161F);--oro:#E0B65E;--crema:#F6EEE0}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
