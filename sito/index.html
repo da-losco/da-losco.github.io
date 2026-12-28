@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" class="incima">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,28 +14,149 @@
 <meta property="og:image" content="https://da-losco.github.io/anteprima.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta name="theme-color" content="#6E1C2A">
 <link rel="icon" type="image/png" href="icona.png"><link rel="apple-touch-icon" href="icona.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Da Losco","image":["https://da-losco.github.io/anteprima.jpg"],"logo":"https://da-losco.github.io/logo.webp","address":{"@type":"PostalAddress","streetAddress":"Via Ugo Foscolo 35/37","addressLocality":"Piove di Sacco","postalCode":"35028","addressRegion":"PD","addressCountry":"IT"},"hasMap":"https://www.google.com/maps/search/?api=1&query=Da%20Losco%2C%20Via%20Ugo%20Foscolo%2035%2C%2035028%20Piove%20di%20Sacco%20PD","telephone":"+39 327 892 1023","priceRange":"€€","servesCuisine":["Pizza","Cucina italiana"],"menu":"https://view.page/p/7JPNNv","acceptsReservations":"https://reservation.dish.co/widget/hydra-48353c01-1b2d-4d82-8bb3-ee720c3d3f51","url":"https://da-losco.github.io/","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Thursday","Friday","Saturday","Sunday"],"opens":"18:00","closes":"23:59"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"06:30","closes":"13:00","validFrom":"2027-01-04"}],"sameAs":["https://www.instagram.com/da_losco/"]}</script>
 <style>
 /* i caratteri stanno dentro al sito (cartella caratteri): prima arrivavano dai server di Google Fonts. Sono gli stessi, fatti con script/caratteri_sito.py */
 @font-face{font-family:Fraunces;src:url(caratteri/fraunces.woff) format("woff");font-weight:600 700;font-display:swap}
 @font-face{font-family:Inter;src:url(caratteri/inter.woff) format("woff");font-weight:400 600;font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#F6EEE0,#1B1411);--ink:light-dark(#2A1F1A,#F3E9DA);--mut:light-dark(#6B4F45,#CBB7A5);--acc:light-dark(#6E1C2A,#E0B65E);--on:light-dark(#F6EEE0,#1B1411);--soft:light-dark(#EADDC8,#261C17);--line:light-dark(#BFA88A,#5A4636);--hero:light-dark(#6E1C2A,#58161F);--oro:#E0B65E;--crema:#F6EEE0}
+:root{color-scheme:light dark;--bg:light-dark(#F6EEE0,#1B1411);--ink:light-dark(#2A1F1A,#F3E9DA);--mut:light-dark(#6B4F45,#CBB7A5);--acc:light-dark(#6E1C2A,#E0B65E);--on:light-dark(#F6EEE0,#1B1411);--soft:light-dark(#EADDC8,#261C17);--line:light-dark(#D3BF9F,#4A392C);--hero:light-dark(#6E1C2A,#58161F);--oro:#E0B65E;--crema:#F6EEE0;--scuro:#2A1F1A;--tit:Fraunces,Lora,Georgia,serif;--lato:20px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:16px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Fraunces,Lora,Georgia,serif;font-weight:700;line-height:1.05;margin:0}
-h2{font-size:clamp(32px,4.6vw,48px)}
+html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--tit);font-weight:700;line-height:1.08;margin:0}
+h2{font-size:clamp(26px,3vw,34px)}
+p{margin:0}
 a{color:inherit}
-.w{max-width:1240px;margin:0 auto;padding-inline:20px}
-.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:16px;text-decoration:none;border:1.5px solid transparent;white-space:nowrap}
+[hidden]{display:none!important}
+.w{max-width:1160px;margin:0 auto;padding-inline:var(--lato)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 18px;border-radius:12px;font-weight:600;font-size:16px;text-decoration:none;border:1.5px solid transparent;white-space:nowrap}
 .btn svg{width:20px;height:20px;flex:none}
-.btn:focus-visible,.nav a:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible,.striscia:focus-visible,figure img:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
 .pri{background:var(--acc);color:var(--on)}
 .sec{border-color:var(--acc);color:var(--acc)}
-.row{display:flex;gap:12px;flex-wrap:wrap}
+.light{background:var(--crema);color:#6E1C2A}
+.oro{background:var(--oro);color:var(--scuro)}
+.ghost{border-color:rgba(246,238,224,.5);color:var(--crema)}
+.ghost:hover{background:rgba(246,238,224,.1)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+
+/* testata: resta in alto; «Prenota» compare quando quello grande è uscito dallo schermo */
+.top{position:sticky;top:0;z-index:5;background:var(--hero);color:var(--crema)}
+.top .w{display:flex;align-items:center;gap:12px;min-height:64px}
+.logo{font:700 25px/1 var(--tit);text-decoration:none;display:inline-flex;align-items:center;gap:9px;white-space:nowrap;margin-right:auto}
+.logo img{width:50px;height:50px}
+.top .chi{font-size:13px;line-height:1.3;font-weight:500;color:var(--oro);text-align:right}
+.nav{display:flex;gap:2px}
+.nav a{text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500}
+.nav a:hover{background:rgba(246,238,224,.12)}
+.top .btn{min-height:44px}
+.incima .top .btn{display:none}
+html:not(.incima) .top .chi{display:none}
+@media(max-width:859px){.nav{display:none}}
+@media(min-width:860px){.top .chi{display:none}.top .w{min-height:72px}.logo{font-size:28px}}
+
+/* avviso: grande, con la data come un foglio di calendario */
+#avviso{background:var(--oro);color:var(--scuro)}
+.av{padding-block:14px;display:grid;gap:10px}
+.av p{display:flex;align-items:center;gap:14px;font:700 clamp(18px,5.85vw,26px)/1.12 var(--tit)}
+.av small{display:block;font:500 16px/1.4 Inter,system-ui,sans-serif;margin-top:4px}
+.foglio{flex:none;width:62px;border-radius:9px;overflow:hidden;background:#FFFAF0;color:#6E1C2A;font:700 34px/1 var(--tit);text-align:center;padding-bottom:7px;box-shadow:0 3px 0 rgba(42,31,26,.28)}
+.foglio b{display:block;font:600 12px/19px Inter,system-ui,sans-serif;background:#2C6E3F;color:#fff;margin-bottom:4px}
+.foglio.no b{background:#B3261E}
+.av .tazza{flex:none;width:56px;height:56px}
+@media(min-width:620px){.av{grid-auto-flow:column;grid-auto-columns:1fr;gap:24px}}
+@media(min-width:860px){.av{gap:40px;padding-block:17px}.av p{font-size:32px;gap:18px}}
+
+/* apertura: il ritratto, il simbolo e il grano arso. Il fondo è lo stesso marrone in cui finisce la foto */
+.hero{background:#1E1512;color:var(--crema);overflow:clip}
+.hgrid{position:relative;display:grid;padding-block:0 24px}
+.ritratto{display:block;width:calc(100% + var(--lato)*2);max-width:none;margin-inline:calc(var(--lato)*-1);height:auto;-webkit-mask:linear-gradient(#000 72%,transparent);mask:linear-gradient(#000 72%,transparent)}
+.simbolo{position:absolute;right:12px;top:calc(100vw*2/3 - 156px);width:min(32vw,132px);height:auto}
+.blocco{position:relative;margin-top:-26px}
+.hero h1{font-size:clamp(40px,12.4vw,56px);line-height:1;letter-spacing:-.01em}
+.hero h1 span{display:block;font-size:clamp(19px,5.5vw,24px);line-height:1.2;letter-spacing:0;color:var(--oro);margin-top:8px;text-wrap:balance}
+.lead{margin-top:8px;color:#E9DBC9;text-wrap:balance}
+.azioni{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.azioni .light{grid-column:1/-1;min-height:54px;font-size:18px}
+.azioni .ghost{flex-direction:column;gap:5px;min-height:64px;padding:0 6px;font-size:15px}
+.azioni .ghost svg{width:22px;height:22px}
+#asporto{margin-top:10px}
+#asporto .btn{flex:1 1 0;padding:0 8px;font-size:15px}
+.storia{margin-top:8px}
+.storia summary{cursor:pointer;font-weight:600;color:var(--oro);min-height:44px;display:inline-flex;align-items:center;list-style:none;text-decoration:underline;text-underline-offset:4px}
+.storia summary::-webkit-details-marker{display:none}
+.storia p{color:#E2D2BF}.storia p+p{margin-top:8px}
+@media(min-width:620px) and (max-width:859px){.ritratto{width:min(100%,640px);margin-inline:auto}.simbolo{width:170px;height:170px;top:200px;right:40px}}
+@media(min-width:860px){
+.hgrid{--col:clamp(370px,36vw,430px);grid-template-columns:minmax(0,1fr) var(--col);align-items:center;min-height:clamp(470px,38vw,560px);padding-block:26px}
+.ritratto{position:absolute;left:clamp(-84px,calc(11vw - 183px),-42px);bottom:0;width:auto;height:100%;aspect-ratio:3/2;object-fit:cover;object-position:0 0;margin:0;-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}
+.simbolo{right:calc(var(--lato) + var(--col) + 22px);top:50%;translate:0 -50%;width:clamp(128px,15.6vw,204px);height:auto}
+.blocco{grid-column:2;margin:0}
+.hero h1{font-size:clamp(54px,5.2vw,68px)}
+.hero h1 span{font-size:25px;margin-top:12px}
+.lead{font-size:18px;margin-top:12px}
+.azioni{margin-top:20px}
+.azioni .ghost{flex-direction:row;gap:clamp(6px,.7vw,9px);min-height:50px;font-size:clamp(15px,1.3vw,16px)}
+.azioni .ghost svg{width:20px;height:20px}
+#asporto .btn{padding:0 14px}
+}
+
+/* orari e indirizzo */
+.igrid{display:grid;gap:26px;padding-block:26px 30px}
+.turni{display:grid;gap:18px;margin-top:14px}
+.turno h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:20px;margin-bottom:8px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:0;padding:0;list-style:none}
+.days li{height:36px;border-radius:8px;display:grid;place-items:center;font-weight:600;font-size:14px;background:var(--acc);color:var(--on)}
+.days li.off{background:none;color:var(--mut);border:1.5px dashed var(--line);text-decoration:line-through}
+.days.presto li:not(.off){background:none;color:var(--acc);border:1.5px solid var(--acc)}
+.days li.oggi{outline:3px solid var(--oro);outline-offset:2px}
+@media(min-width:620px){.turni{grid-template-columns:1fr 1fr;gap:32px}}
+.nota{margin-top:7px;color:var(--mut);font-size:15px}
+#dove{border-top:1px solid var(--line);padding-top:24px}
+.addr{font:700 21px/1.25 var(--tit);margin-top:10px}
+.num{display:inline-block;font:700 21px/1.25 var(--tit);color:var(--acc);margin:6px 0 14px}
+#dove .row .btn{flex:1 1 auto}
+@media(min-width:1080px){
+.igrid{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:0;padding-block:34px 36px}
+#orari{padding-right:44px}
+#dove{border-top:0;border-left:1px solid var(--line);padding:0 0 0 44px}
+#dove .row .btn{flex:none}
+}
+
+/* piatti: una striscia che scorre di lato, non una colonna lunga */
+.piatti{border-top:1px solid var(--line);padding-block:24px 28px}
+.ptesta{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-bottom:14px}
+.scelte{display:flex;gap:6px}
+.scelte button,.passi button{font:600 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.scelte button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.passi{display:none;gap:6px;margin-left:auto}
+.passi button{width:44px;padding:0;font-size:22px}
+.striscia{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:158px;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;margin-inline:calc(var(--lato)*-1);padding-inline:var(--lato);scroll-padding-inline:var(--lato);scrollbar-width:none}
+.striscia::-webkit-scrollbar{display:none}
+.striscia figure{margin:0;position:relative;border-radius:12px;overflow:hidden;scroll-snap-align:start;height:176px;background:var(--soft)}
+.striscia .largo{grid-column:span 2}
+.striscia img{display:block;width:100%;height:100%;object-fit:cover}
+.striscia img:focus-visible{outline-offset:-5px}
+.striscia figcaption{position:absolute;inset:auto 0 0 0;padding:30px 12px 10px;color:#fff;font-weight:600;font-size:15px;line-height:1.25;background:linear-gradient(transparent,rgba(0,0,0,.68))}
+@media(min-width:860px){.piatti{padding-block:30px 34px}.passi{display:flex}.striscia{grid-auto-columns:216px;margin-inline:0;padding-inline:0;scroll-padding-inline:0;border-radius:12px}.striscia figure{height:216px}}
+
+.foot{background:var(--hero);color:#EBDACB;font-size:15px;padding-block:20px 22px}
+.foot strong,.foot .lav a{color:var(--crema)}
+.foot .lav a{font-weight:600}
+.legal{border-top:1px solid rgba(246,238,224,.22);margin-top:16px;padding-top:14px;font-size:13px;color:#D9C3B3}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* foto ingrandita */
+figure img{cursor:zoom-in}
+#zoom{border:0;padding:0;background:#1B0408;color:#F6EEE0;max-width:min(96vw,900px);max-height:94dvh;border-radius:18px;overflow:hidden}
+#zoom::backdrop{background:rgba(27,4,8,.82)}
+#zoom img{display:block;width:100%;max-height:82dvh;object-fit:contain}
+#zoom p{padding:12px 16px 14px;font-weight:600;text-align:center}
+#zoom button{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(246,238,224,.92);color:#3B0B14;font-size:24px;line-height:1;cursor:pointer}
 </style>
 </head>
 <body>
@@ -47,264 +168,149 @@ a{color:inherit}
 <symbol id="i-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></g></symbol>
 </svg>
 
-<style>#avviso{background:var(--oro);color:#2A1F1A;text-align:center;font-weight:600;font-size:15px;padding:9px 16px;text-wrap:balance}</style>
-<div id="avviso" hidden>Mercoledì 30 dicembre siamo aperti, venerdì 1° gennaio siamo chiusi.</div>
+<header class="top"><div class="w">
+<a class="logo" href="#"><img src="logo.webp" width="72" height="72" alt="">Da Losco</a>
+<p class="chi">Ristorante pizzeria<br>a Piove di Sacco</p>
+<nav class="nav" aria-label="Sezioni del sito"><a href="https://view.page/p/7JPNNv" target="_blank" rel="noopener">Menu</a><a href="#orari">Orari</a><a href="#dove">Dove siamo</a><a href="#piatti">Piatti</a></nav>
+<a class="btn light" href="https://reservation.dish.co/widget/hydra-48353c01-1b2d-4d82-8bb3-ee720c3d3f51" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-cal"/></svg>Prenota</a>
+</div></header>
+
+<!-- Avvisi con le date: per metterne uno nuovo si copia un blocco e si cambiano «da», «fino» e il testo. La fascetta del foglio è verde; con class="foglio no" è rossa (chiusi). -->
+<div id="avviso" role="region" aria-label="Avviso" hidden>
+<div class="w av" data-fino="2026-12-31">
+<p><span class="foglio" aria-hidden="true"><b>dicembre</b>30</span><span>Mercoledì <span class="sr">30 dicembre</span> siamo aperti</span></p>
+<p><span class="foglio no" aria-hidden="true"><b>gennaio</b>1</span><span>Venerdì <span class="sr">1° gennaio</span> siamo chiusi</span></p>
+</div>
+<div class="w av" data-da="2026-12-31" data-fino="2027-01-02">
+<p><span class="foglio no" aria-hidden="true"><b>gennaio</b>1</span><span>Venerdì <span class="sr">1° gennaio</span> siamo chiusi<small>Buon anno da tutti noi!</small></span></p>
+</div>
+<div class="w av" data-da="2027-01-02" data-fino="2027-01-04">
+<p><span class="foglio" aria-hidden="true"><b>gennaio</b>4</span><span><span class="sr">Dal 4 gennaio </span>Apriamo anche la mattina: bar e colazioni<small>Da lunedì a venerdì, 6:30 – 13:00</small></span></p>
+</div>
+<div class="w av" data-da="2027-01-04" data-fino="2027-02-01">
+<p><svg class="tazza" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 26h32v12a14 14 0 0 1-14 14h-4a14 14 0 0 1-14-14z"/><path d="M44 29h4a7 7 0 0 1 0 14h-5"/><path d="M8 57h40"/><path d="M22 18c-2-3 2-5 0-8M30 18c-2-3 2-5 0-8M38 18c-2-3 2-5 0-8"/></svg><span>Siamo aperti anche la mattina: bar e colazioni<small>Da lunedì a venerdì, 6:30 – 13:00</small></span></p>
+</div>
+</div>
 <!-- AVVISI:INIZIO --><!-- AVVISI:FINE -->
 
-<style>
-.hero{background:var(--hero);color:var(--crema)}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:16px}
-.logo{font:700 30px/1 Fraunces,Lora,Georgia,serif;text-decoration:none;color:var(--crema);display:inline-flex;align-items:center;gap:12px;white-space:nowrap}
-@media(max-width:400px){.top .logo{font-size:25px;gap:8px}.top .logo img{width:58px;height:58px}}
-.nav{display:flex;gap:4px;align-items:center}
-.nav a.v{text-decoration:none;padding:10px 12px;border-radius:999px;font-weight:500;font-size:16px}
-.nav a.v:hover{background:rgba(246,238,224,.12)}
-.hgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center;padding-block:24px 72px}
-.kick{font-weight:600;color:var(--oro);margin:0 0 16px}
-.hero h1{font-size:clamp(38px,5.2vw,52px);max-width:17ch;text-wrap:balance}
-.lead{font-size:18px;max-width:32em;margin:22px 0 30px;color:#F1E3D3}
-.light{background:var(--crema);color:#6E1C2A}
-.oro{background:var(--oro);color:#2A1F1A}
-#asporto[hidden]{display:none}
-.ghost{border-color:rgba(246,238,224,.55);color:var(--crema)}
-.ghost:hover{background:rgba(246,238,224,.1)}
-.note{margin:22px 0 0;font-size:15px;color:#E9D5C6}
-.art{width:100%;max-width:520px;height:auto;justify-self:center;display:block;border-radius:32px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
-@media(max-width:860px){.nav a.v{display:none}.hgrid{grid-template-columns:minmax(0,1fr);gap:24px;padding-block:8px 56px}.art{max-width:380px}}
-</style>
-<header class="hero">
-<div class="w top">
-<a class="logo" href="#"><img src="logo.webp" width="72" height="72" alt="">Da Losco</a>
-<nav class="nav" aria-label="Sezioni del sito">
-<a class="v" href="#menu">Menu</a><a class="v" href="#piatti">Piatti</a><a class="v" href="#grano">Grano arso</a><a class="v" href="#orari">Orari</a><a class="v" href="#dove">Dove siamo</a>
-<a class="btn light" href="https://reservation.dish.co/widget/hydra-48353c01-1b2d-4d82-8bb3-ee720c3d3f51" target="_blank" rel="noopener"><svg><use href="#i-cal"/></svg>Prenota</a>
-</nav>
+<section class="hero" id="grano"><div class="w hgrid">
+<img class="ritratto" src="alessio-900.jpg" srcset="alessio-900.jpg 900w, alessio.jpg 1620w" sizes="(min-width:860px) 800px, 100vw" width="1620" height="1080" fetchpriority="high" alt="Alessio, il pizzaiolo di Da Losco, con la giacca bianca da cuoco">
+<img class="simbolo" src="logo.webp" width="400" height="400" alt="Il simbolo di Da Losco: una pizza al grano arso tra due spighe, una chiara e una scura">
+<div class="blocco">
+<h1>Il grano arso <span>Un’antica tradizione, un nuovo modo di gustarla.</span></h1>
+<p class="lead">Pizza e cucina, con le nostre specialità al grano arso.</p>
+<div class="azioni">
+<a class="btn light" id="prenota" href="https://reservation.dish.co/widget/hydra-48353c01-1b2d-4d82-8bb3-ee720c3d3f51" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-cal"/></svg>Prenota un tavolo</a>
+<a class="btn ghost" id="menu" href="https://view.page/p/7JPNNv" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-menu"/></svg>Menu</a>
+<a class="btn ghost" href="tel:+393278921023"><svg aria-hidden="true"><use href="#i-tel"/></svg>Chiama</a>
+<a class="btn ghost" href="https://wa.me/393278921023" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-chat"/></svg>WhatsApp</a>
 </div>
-<div class="w hgrid">
-<div>
-<p class="kick">Ristorante a Piove di Sacco</p>
-<h1>Un’antica tradizione, un nuovo modo di gustarla.</h1>
-<p class="lead">Pizza e cucina, con le nostre specialità al grano arso. Ti aspettiamo in Via Ugo Foscolo 35/37.</p>
-<div class="row" id="asporto" hidden style="margin-bottom:12px"><a class="btn oro" href="ordina/#crea">Crea la tua pizza</a><a class="btn ghost" href="ordina/">Ordina da asporto</a></div>
-<div class="row">
-<a class="btn light" href="https://reservation.dish.co/widget/hydra-48353c01-1b2d-4d82-8bb3-ee720c3d3f51" target="_blank" rel="noopener"><svg><use href="#i-cal"/></svg>Prenota online</a>
-<a class="btn ghost" href="tel:+393278921023"><svg><use href="#i-tel"/></svg>Chiama 327 892 1023</a>
-<a class="btn ghost" href="https://wa.me/393278921023" target="_blank" rel="noopener"><svg><use href="#i-chat"/></svg>WhatsApp</a>
-<a class="btn ghost" href="https://view.page/p/7JPNNv" target="_blank" rel="noopener"><svg><use href="#i-menu"/></svg>Il menu</a>
+<div class="row" id="asporto" hidden><a class="btn oro" href="ordina/#crea">Crea la tua pizza</a><a class="btn ghost" href="ordina/">Ordina da asporto</a></div>
+<details class="storia"><summary>Cos’è il grano arso</summary><p>Chicchi tostati con cura: colore bruno, profumo di tostato e un gusto deciso che ricorda il fuoco.</p><p>Nasce nelle campagne del Sud, soprattutto in Puglia. Dopo la mietitura si bruciavano le stoppie, e i braccianti raccoglievano i chicchi rimasti a terra, abbrustoliti dal fuoco: ne veniva una farina scura, povera e preziosa.</p></details>
 </div>
-<p class="note">Tutte le sere dalle 18:00 · <span data-capodanno="questa settimana chiuso venerdì 1° gennaio, non mercoledì">chiuso il mercoledì</span><br><a href="#bar" style="color:inherit"><strong id="notabar">Dal 4 gennaio anche bar e colazioni la mattina</strong></a></p>
-</div>
-<img class="art" src="piatti/tavola-q.jpg" width="1100" height="1100" alt="La tavola di Da Losco: pizze al grano arso e classiche, calzone fritto, parmigiana">
-</div>
-</header>
+</div></section>
 
-<style>
-.barfas{padding-block:28px 0}
-.barcard{background:var(--oro);color:#2A1F1A;border-radius:28px;padding:28px 32px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:24px;align-items:center}
-.barcard svg{width:64px;height:64px;flex:none}
-.barcard .nov{font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 4px}
-.barcard h2{font:700 clamp(26px,3.6vw,38px)/1.1 Fraunces,Lora,Georgia,serif;margin:0;color:#2A1F1A}
-.barcard .quando{font-weight:600;font-size:clamp(17px,2vw,20px);margin:8px 0 0}
-.barcard .ora{font:700 clamp(30px,4.4vw,46px)/1 Fraunces,Lora,Georgia,serif;white-space:nowrap;text-align:right}
-.barcard .ora small{display:block;font:600 14px/1.3 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
-@media(max-width:700px){.barcard{grid-template-columns:auto minmax(0,1fr);padding:24px;gap:16px}.barcard svg{width:48px;height:48px}.barcard .ora{grid-column:1/-1;text-align:left}}
-</style>
-<section class="barfas" id="bar" aria-label="Novità: bar e colazioni la mattina">
-<div class="w"><div class="barcard">
-<svg viewBox="0 0 64 64" fill="none" stroke="#2A1F1A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 26h32v12a14 14 0 0 1-14 14h-4a14 14 0 0 1-14-14z"/><path d="M44 29h4a7 7 0 0 1 0 14h-5"/><path d="M8 57h40"/><path d="M22 18c-2-3 2-5 0-8M30 18c-2-3 2-5 0-8M38 18c-2-3 2-5 0-8"/></svg>
-<div><p class="nov">Novità dal 4 gennaio</p><h2>Apriamo anche la mattina: bar e colazioni</h2><p class="quando">Dal lunedì al venerdì</p></div>
-<p class="ora"><small>Orario</small>6:30 – 13:00</p>
+<section><div class="w igrid">
+<div id="orari"><h2>Orari</h2><div class="turni">
+<div class="turno" id="sera"><h3><span>La sera</span><span>18:00 – 24:00</span></h3>
+<ul class="days" aria-label="Sera: aperti tutti i giorni tranne il mercoledì"><li>Lun</li><li>Mar</li><li class="off">Mer</li><li>Gio</li><li>Ven</li><li>Sab</li><li>Dom</li></ul>
+<p class="nota" data-capodanno="Questa settimana aperti mercoledì 30 e chiusi venerdì 1° gennaio.">Il mercoledì siamo chiusi.</p></div>
+<div class="turno" id="bar"><h3><span>La mattina</span><span>6:30 – 13:00</span></h3>
+<ul class="days presto" aria-label="Mattina, bar e colazioni: dal lunedì al venerdì"><li>Lun</li><li>Mar</li><li>Mer</li><li>Gio</li><li>Ven</li><li class="off">Sab</li><li class="off">Dom</li></ul>
+<p class="nota">Bar e colazioni, dal 4 gennaio.</p></div>
 </div></div>
-</section>
-
-<style>
-.mp{padding-block:56px 0}
-.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
-.box{background:var(--soft);border-radius:28px;padding:36px;display:flex;flex-direction:column;gap:16px;align-items:flex-start}
-.box p{margin:0;color:var(--mut);max-width:30em}
-.box .row{margin-top:auto;padding-top:8px}
-.num{font:700 clamp(34px,4.6vw,48px)/1 Fraunces,Lora,Georgia,serif;color:var(--acc);text-decoration:none}
-@media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}.mp{padding-block:64px 16px}.box{padding:28px 24px}}
-</style>
-<section class="mp">
-<div class="w duo">
-<div class="box" id="menu">
-<h2>Il menu</h2>
-<p>Le pizze, i piatti della cucina e le specialità al grano arso. Il menu completo lo trovi online.</p>
-<div class="row"><a class="btn pri" href="https://view.page/p/7JPNNv" target="_blank" rel="noopener"><svg><use href="#i-menu"/></svg>Apri il menu</a></div>
-</div>
-<div class="box" id="prenota">
-<h2>Prenota un tavolo</h2>
-<p>Online scegli giorno, ora e persone: la conferma ti arriva per email. Oppure chiamaci o scrivici su WhatsApp.</p>
-<div class="row" style="margin-top:0;padding-top:0"><a class="btn pri" href="https://reservation.dish.co/widget/hydra-48353c01-1b2d-4d82-8bb3-ee720c3d3f51" target="_blank" rel="noopener"><svg><use href="#i-cal"/></svg>Prenota online</a></div>
+<div id="dove"><h2>Dove siamo</h2>
+<p class="addr">Via Ugo Foscolo 35/37<br>35028 Piove di Sacco (PD)</p>
 <a class="num" href="tel:+393278921023">327 892 1023</a>
-<div class="row"><a class="btn sec" href="tel:+393278921023"><svg><use href="#i-tel"/></svg>Chiama</a><a class="btn sec" href="https://wa.me/393278921023?text=Ciao%2C%20vorrei%20prenotare%20un%20tavolo" target="_blank" rel="noopener"><svg><use href="#i-chat"/></svg>Scrivi su WhatsApp</a></div>
-</div>
-</div>
-</section>
+<div class="row"><a class="btn pri" href="https://www.google.com/maps/search/?api=1&amp;query=Da%20Losco%2C%20Via%20Ugo%20Foscolo%2035%2C%2035028%20Piove%20di%20Sacco%20PD" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pin"/></svg>Google Maps</a><a class="btn sec" href="https://www.instagram.com/da_losco/" target="_blank" rel="noopener">Instagram</a></div></div>
+</div></section>
 
-<style>
-.piatti{padding-block:72px 8px}
-.piatti .p-sub{color:var(--mut);margin:12px 0 24px;max-width:34em}
-.piatti h3{font:700 24px/1.2 Fraunces,Lora,Georgia,serif;margin:28px 0 14px;color:var(--acc)}
-.p-gr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.p-gr figure{margin:0;position:relative}
-.p-gr img{display:block;width:100%;height:100%;aspect-ratio:1;object-fit:cover;border-radius:18px;background:var(--soft)}
-.p-gr figcaption{font-weight:600;font-size:15px;margin-top:8px}
-.p-ev figure{border-radius:18px;overflow:hidden}
-.p-ev figcaption{position:absolute;inset:auto 0 0 0;margin:0;padding:28px 14px 12px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.62))}
-.p-ev .big{grid-column:span 2;grid-row:span 2}
-.p-ev .big figcaption{font:700 26px/1.2 Fraunces,Lora,Georgia,serif;padding:48px 20px 18px}
-.p-ev .big figcaption small{display:block;font:500 15px/1.3 Inter,sans-serif;opacity:.9;margin-top:4px}
-.p-tav{margin:16px 0 0;position:relative;border-radius:18px;overflow:hidden}
-.p-tav img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;object-position:50% 45%}
-.p-tav figcaption{position:absolute;inset:auto 0 0 0;padding:56px 20px 18px;color:#fff;font:700 26px/1.2 Fraunces,Lora,Georgia,serif;background:linear-gradient(transparent,rgba(0,0,0,.66))}
-.p-tav small{display:block;font:500 15px/1.3 Inter,sans-serif;margin-top:4px}
-@media(max-width:700px){.p-tav img{aspect-ratio:4/3}.p-tav{margin-top:10px}}
-.p-tutti{margin-top:28px}
-.p-tutti summary{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;border:1.5px solid var(--acc);color:var(--acc);font-weight:600;cursor:pointer;list-style:none}
-.p-tutti summary::-webkit-details-marker{display:none}
-.p-tutti[open] summary{background:var(--acc);color:var(--on)}
-@media(max-width:700px){.p-gr{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.piatti{padding-block:56px 0}.p-ev .big figcaption{font-size:22px}}
-</style>
-<section class="piatti" id="piatti">
-<div class="w">
-<h2>I nostri piatti</h2>
-<p class="p-sub">Pizza, cucina e dolci, come arrivano in tavola.</p>
-<div class="p-gr p-ev">
-<figure class="big"><img src="piatti/alessio-1100.jpg" width="1100" height="1100" loading="lazy" alt="Pizza Alessio, con impasto al grano arso"><figcaption>Alessio<small>Con il nostro impasto al grano arso</small></figcaption></figure><figure><img src="piatti/margherita.jpg" width="720" height="720" loading="lazy" alt="Margherita"><figcaption>Margherita</figcaption></figure><figure><img src="piatti/diavola.jpg" width="720" height="720" loading="lazy" alt="Diavola"><figcaption>Diavola</figcaption></figure><figure><img src="piatti/la-fresca.jpg" width="720" height="720" loading="lazy" alt="La Fresca"><figcaption>La Fresca</figcaption></figure><figure><img src="piatti/tagliata.jpg" width="720" height="720" loading="lazy" alt="Tagliata"><figcaption>Tagliata</figcaption></figure><figure><img src="piatti/arrosticini-di-black-angus.jpg" width="720" height="720" loading="lazy" alt="Arrosticini di Black Angus"><figcaption>Arrosticini di Black Angus</figcaption></figure><figure><img src="piatti/bigoli-al-ragu-d-anatra.jpg" width="720" height="720" loading="lazy" alt="Bigoli al ragù d&#x27;anatra"><figcaption>Bigoli al ragù d&#x27;anatra</figcaption></figure><figure><img src="piatti/tiramisu.jpg" width="720" height="720" loading="lazy" alt="Tiramisù"><figcaption>Tiramisù</figcaption></figure><figure><img src="piatti/pannacotta.jpg" width="720" height="720" loading="lazy" alt="Pannacotta"><figcaption>Pannacotta</figcaption></figure>
+<section class="piatti" id="piatti"><div class="w">
+<div class="ptesta"><h2>I nostri piatti</h2>
+<div class="passi"><button type="button" data-passo="-1" aria-label="Indietro">‹</button><button type="button" data-passo="1" aria-label="Avanti">›</button></div>
+<div class="scelte"><button type="button" data-vai="p-pizze" aria-pressed="true">Pizze</button><button type="button" data-vai="p-cucina" aria-pressed="false">Cucina</button><button type="button" data-vai="p-dolci" aria-pressed="false">Dolci</button></div></div>
+<div class="striscia" role="group" aria-label="Foto dei piatti: scorri di lato">
+<figure id="p-pizze"><img src="piatti/alessio.jpg" width="720" height="720" loading="lazy" alt="Pizza Alessio, con impasto al grano arso"><figcaption>Alessio</figcaption></figure>
+<figure><img src="piatti/margherita.jpg" width="720" height="720" loading="lazy" alt="Margherita"><figcaption>Margherita</figcaption></figure>
+<figure><img src="piatti/diavola.jpg" width="720" height="720" loading="lazy" alt="Diavola"><figcaption>Diavola</figcaption></figure>
+<figure><img src="piatti/la-fresca.jpg" width="720" height="720" loading="lazy" alt="La Fresca"><figcaption>La Fresca</figcaption></figure>
+<figure><img src="piatti/la-da-losco-900.jpg" width="900" height="900" loading="lazy" alt="La pizza La Da Losco, con il cornicione scuro"><figcaption>La Da Losco</figcaption></figure>
+<figure><img src="piatti/capricciosa.jpg" width="720" height="720" loading="lazy" alt="Capricciosa"><figcaption>Capricciosa</figcaption></figure>
+<figure><img src="piatti/prosciutto-e-funghi.jpg" width="720" height="720" loading="lazy" alt="Prosciutto e funghi"><figcaption>Prosciutto e funghi</figcaption></figure>
+<figure><img src="piatti/vegetariana.jpg" width="720" height="720" loading="lazy" alt="Vegetariana"><figcaption>Vegetariana</figcaption></figure>
+<figure><img src="piatti/viennese.jpg" width="720" height="720" loading="lazy" alt="Viennese"><figcaption>Viennese</figcaption></figure>
+<figure><img src="piatti/parmigiana.jpg" width="720" height="720" loading="lazy" alt="Parmigiana"><figcaption>Parmigiana</figcaption></figure>
+<figure><img src="piatti/bresaolina.jpg" width="720" height="720" loading="lazy" alt="Bresaolina"><figcaption>Bresaolina</figcaption></figure>
+<figure><img src="piatti/la-contadina-affumicata.jpg" width="720" height="720" loading="lazy" alt="La contadina affumicata"><figcaption>La contadina affumicata</figcaption></figure>
+<figure><img src="piatti/pasagosa.jpg" width="720" height="720" loading="lazy" alt="Pasagosa"><figcaption>Pasagosa</figcaption></figure>
+<figure><img src="piatti/calzone-classico.jpg" width="720" height="720" loading="lazy" alt="Calzone classico"><figcaption>Calzone classico</figcaption></figure>
+<figure><img src="piatti/calzone-fritto.jpg" width="720" height="720" loading="lazy" alt="Calzone fritto"><figcaption>Calzone fritto</figcaption></figure>
+<figure><img src="piatti/panuozzo-mortadella-e-pistacchio.jpg" width="720" height="720" loading="lazy" alt="Panuozzo mortadella e pistacchio"><figcaption>Panuozzo mortadella e pistacchio</figcaption></figure>
+<figure id="p-cucina" class="largo"><img src="piatti/tavola-cucina.jpg" width="1500" height="1000" loading="lazy" alt="I piatti della cucina: tagliata, costata, cotoletta, gnocchetti, bigoli e arrosticini"><figcaption>I piatti della cucina</figcaption></figure>
+<figure><img src="piatti/tagliata.jpg" width="720" height="720" loading="lazy" alt="Tagliata"><figcaption>Tagliata</figcaption></figure>
+<figure><img src="piatti/costata.jpg" width="720" height="720" loading="lazy" alt="Costata"><figcaption>Costata</figcaption></figure>
+<figure><img src="piatti/arrosticini-di-black-angus.jpg" width="720" height="720" loading="lazy" alt="Arrosticini di Black Angus"><figcaption>Arrosticini di Black Angus</figcaption></figure>
+<figure><img src="piatti/cotoletta.jpg" width="720" height="720" loading="lazy" alt="Cotoletta"><figcaption>Cotoletta</figcaption></figure>
+<figure><img src="piatti/bigoli-al-ragu-d-anatra.jpg" width="720" height="720" loading="lazy" alt="Bigoli al ragù d&#x27;anatra"><figcaption>Bigoli al ragù d&#x27;anatra</figcaption></figure>
+<figure><img src="piatti/gnocchetti-zucca-e-gorgonzola.jpg" width="720" height="720" loading="lazy" alt="Gnocchetti zucca e gorgonzola"><figcaption>Gnocchetti zucca e gorgonzola</figcaption></figure>
+<figure id="p-dolci"><img src="piatti/tiramisu.jpg" width="720" height="720" loading="lazy" alt="Tiramisù"><figcaption>Tiramisù</figcaption></figure>
+<figure><img src="piatti/pannacotta.jpg" width="720" height="720" loading="lazy" alt="Pannacotta"><figcaption>Pannacotta</figcaption></figure>
 </div>
-<figure class="p-tav"><img src="piatti/tavola-cucina.jpg" width="1500" height="1000" loading="lazy" alt="I piatti della cucina: tagliata, costata, cotoletta, gnocchetti, bigoli e arrosticini"><figcaption>Non solo pizza<small>Primi piatti e carne alla brace</small></figcaption></figure>
-<details class="p-tutti"><summary>Vedi tutti i piatti</summary>
-<h3>Le altre pizze</h3>
-<div class="p-gr"><figure><img src="piatti/la-da-losco.jpg" width="720" height="720" loading="lazy" alt="La Da Losco"><figcaption>La Da Losco</figcaption></figure><figure><img src="piatti/capricciosa.jpg" width="720" height="720" loading="lazy" alt="Capricciosa"><figcaption>Capricciosa</figcaption></figure><figure><img src="piatti/prosciutto-e-funghi.jpg" width="720" height="720" loading="lazy" alt="Prosciutto e funghi"><figcaption>Prosciutto e funghi</figcaption></figure><figure><img src="piatti/vegetariana.jpg" width="720" height="720" loading="lazy" alt="Vegetariana"><figcaption>Vegetariana</figcaption></figure><figure><img src="piatti/viennese.jpg" width="720" height="720" loading="lazy" alt="Viennese"><figcaption>Viennese</figcaption></figure><figure><img src="piatti/parmigiana.jpg" width="720" height="720" loading="lazy" alt="Parmigiana"><figcaption>Parmigiana</figcaption></figure><figure><img src="piatti/bresaolina.jpg" width="720" height="720" loading="lazy" alt="Bresaolina"><figcaption>Bresaolina</figcaption></figure><figure><img src="piatti/la-contadina-affumicata.jpg" width="720" height="720" loading="lazy" alt="La contadina affumicata"><figcaption>La contadina affumicata</figcaption></figure><figure><img src="piatti/pasagosa.jpg" width="720" height="720" loading="lazy" alt="Pasagosa"><figcaption>Pasagosa</figcaption></figure><figure><img src="piatti/calzone-classico.jpg" width="720" height="720" loading="lazy" alt="Calzone classico"><figcaption>Calzone classico</figcaption></figure><figure><img src="piatti/calzone-fritto.jpg" width="720" height="720" loading="lazy" alt="Calzone fritto"><figcaption>Calzone fritto</figcaption></figure><figure><img src="piatti/panuozzo-mortadella-e-pistacchio.jpg" width="720" height="720" loading="lazy" alt="Panuozzo mortadella e pistacchio"><figcaption>Panuozzo mortadella e pistacchio</figcaption></figure></div>
-<h3>Dalla cucina</h3>
-<div class="p-gr"><figure><img src="piatti/costata.jpg" width="720" height="720" loading="lazy" alt="Costata"><figcaption>Costata</figcaption></figure><figure><img src="piatti/cotoletta.jpg" width="720" height="720" loading="lazy" alt="Cotoletta"><figcaption>Cotoletta</figcaption></figure><figure><img src="piatti/gnocchetti-zucca-e-gorgonzola.jpg" width="720" height="720" loading="lazy" alt="Gnocchetti zucca e gorgonzola"><figcaption>Gnocchetti zucca e gorgonzola</figcaption></figure></div>
-</details>
-</div>
-</section>
-
-<style>
-.grano{background:light-dark(#1E1512,#110B09);color:#F3E9DA}
-.ggrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;padding-block:88px}
-.grano h2{margin-bottom:22px}
-.grano p{color:#E2D2BF;max-width:33em;margin:0 0 16px}
-.grano .big{font:700 clamp(24px,3vw,30px)/1.2 Fraunces,Lora,Georgia,serif;color:var(--oro);margin-top:26px}
-.gfoto{margin:0;width:100%;max-width:480px;justify-self:center}.gfoto img{display:block;width:100%;height:auto;border-radius:28px}.gfoto figcaption{margin-top:12px;color:#E2D2BF;font-weight:600}
-@media(max-width:860px){.ggrid{grid-template-columns:minmax(0,1fr);gap:36px;padding-block:64px}.gfoto{max-width:420px}}
-</style>
-<section class="grano" id="grano">
-<div class="w ggrid">
-<div>
-<h2>Il grano arso</h2>
-<p>Nasce nelle campagne del Sud, soprattutto in Puglia. Dopo la mietitura si bruciavano le stoppie, e i braccianti raccoglievano i chicchi rimasti a terra, abbrustoliti dal fuoco: ne veniva una farina scura, povera e preziosa.</p>
-<p>Oggi i chicchi si tostano con cura, ma il carattere è lo stesso: colore bruno, profumo di tostato e un gusto deciso che ricorda il fuoco.</p>
-<p class="big">Da noi è la specialità della casa.</p>
-</div>
-<figure class="gfoto"><img src="piatti/la-da-losco-900.jpg" width="900" height="900" loading="lazy" alt="La pizza La Da Losco, con il cornicione scuro"><figcaption>La Da Losco</figcaption></figure>
-</div>
-</section>
+</div></section>
 
 <!-- GALLERIA:INIZIO --><!-- GALLERIA:FINE -->
 
-<style>
-.od{padding-block:56px 56px}
-.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:6px 0 0;padding:0;list-style:none;width:100%;max-width:460px}
-.days li{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:15px;background:var(--acc);color:var(--on)}
-.days li.off{background:transparent;color:var(--mut);border:1.5px dashed var(--line);text-decoration:line-through}
-.days li.oggi{outline:3px solid var(--oro);outline-offset:3px}
-.box .ore{font:700 clamp(24px,3vw,30px)/1.2 Fraunces,Lora,Georgia,serif;color:var(--acc);margin:6px 0 0}
-.box .addr{font:700 clamp(26px,3.2vw,34px)/1.15 Fraunces,Lora,Georgia,serif;color:var(--ink);margin:4px 0 0}
-@media(max-width:860px){.od{padding-block:40px 40px}}
-.bar{width:100%;border-top:1.5px dashed var(--line);padding-top:18px;margin-top:4px;display:flex;flex-direction:column;gap:6px}
-.bar .nov{display:inline-block;align-self:flex-start;background:var(--oro);color:#2A1F1A;font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;padding:4px 12px;border-radius:999px;margin:0}
-.bar p{margin:0}
-</style>
-<section class="od">
-<div class="w duo">
-<div class="box" id="orari">
-<h2>Orari</h2>
-<ul class="days" aria-label="Giorni della settimana: chiuso il mercoledì"><li>Lun</li><li>Mar</li><li class="off">Mer</li><li>Gio</li><li>Ven</li><li>Sab</li><li>Dom</li></ul>
-<p class="ore">Tutte le sere dalle 18:00 a mezzanotte</p>
-<p><span data-capodanno="Questa settimana siamo aperti mercoledì 30 dicembre e chiusi venerdì 1° gennaio.">Il mercoledì siamo chiusi.</span> <a href="https://reservation.dish.co/widget/hydra-48353c01-1b2d-4d82-8bb3-ee720c3d3f51" target="_blank" rel="noopener">Prenota online</a>, oppure chiama o scrivi al 327 892 1023.</p>
-<div class="bar">
-<p class="nov">Novità dal 4 gennaio</p>
-<p class="ore">Bar e colazioni la mattina</p>
-<p>Dal lunedì al venerdì, dalle 6:30 alle 13:00.</p>
-</div>
-</div>
-<div class="box" id="dove">
-<h2>Dove siamo</h2>
-<p class="addr">Via Ugo Foscolo 35/37<br>35028 Piove di Sacco (PD)</p>
-<div class="row"><a class="btn pri" href="https://www.google.com/maps/search/?api=1&amp;query=Da%20Losco%2C%20Via%20Ugo%20Foscolo%2035%2C%2035028%20Piove%20di%20Sacco%20PD" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg>Apri in Google Maps</a><a class="btn sec" href="https://www.instagram.com/da_losco/" target="_blank" rel="noopener">@da_losco su Instagram</a></div>
-</div>
-</div>
-</section>
-
-<style>
-.lav{border-top:1px solid var(--line)}
-.lav p{margin:0;padding-block:22px;color:var(--mut);font-size:15px}
-.lav a{color:var(--acc);font-weight:600}
-</style>
-<section class="lav" id="lavora"><div class="w"><p><strong>Lavora con noi.</strong> Cerchiamo un aiuto cameriere/a con contratto a chiamata, soprattutto nel weekend. <a href="https://wa.me/393278921023?text=Ciao%2C%20vorrei%20candidarmi%20come%20aiuto%20cameriere%2Fa" target="_blank" rel="noopener">Candidati su WhatsApp</a></p></div></section>
-
-<style>
-.foot{background:var(--hero);color:#EBDACB;padding-block:56px 36px;font-size:15px}
-.fgrid{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:28px}
-.foot .logo{font-size:36px}
-.foot p{margin:8px 0}
-.foot strong{color:var(--crema)}
-.legal{border-top:1px solid rgba(246,238,224,.22);margin-top:36px;padding-top:20px;font-size:13px;color:#D9C3B3}
-@media(max-width:760px){.fgrid{grid-template-columns:minmax(0,1fr)}}
-</style>
-<footer class="foot">
-<div class="w">
-<div class="fgrid">
-<div><a class="logo" href="#"><img src="logo.webp" width="110" height="110" alt="" loading="lazy">Da Losco</a><p>Un’antica tradizione, un nuovo modo di gustarla.</p></div>
-<div><p><strong>Dove</strong></p><p>Via Ugo Foscolo 35/37<br>35028 Piove di Sacco (PD)</p><p>Tutte le sere 18:00–24:00<br><span data-capodanno="Questa settimana chiuso venerdì 1° gennaio, non mercoledì">Chiuso il mercoledì</span></p></div>
-<div><p><strong>Contatti</strong></p><p><a href="tel:+393278921023">327 892 1023</a>, anche su WhatsApp</p><p><a href="https://www.instagram.com/da_losco/" target="_blank" rel="noopener">@da_losco su Instagram</a></p></div>
-</div>
-<p class="legal">© 2026 DaLosco S.r.l.s. · Sede legale: Via Paolo Borsellino 3, 35020 Saonara (PD) · P.IVA e C.F. 05813370284 · REA PD-494465 · <a href="privacy/" style="color:inherit">Privacy</a></p>
-</div>
-</footer>
+<footer class="foot"><div class="w">
+<p class="lav" id="lavora"><strong>Lavora con noi.</strong> Cerchiamo un aiuto cameriere/a con contratto a chiamata, soprattutto nel weekend. <a href="https://wa.me/393278921023?text=Ciao%2C%20vorrei%20candidarmi%20come%20aiuto%20cameriere%2Fa" target="_blank" rel="noopener">Candidati su WhatsApp</a></p>
+<p class="legal">© 2026 DaLosco S.r.l.s. · Sede legale: Via Paolo Borsellino 3, 35020 Saonara (PD) · P.IVA e C.F. 05813370284 · REA PD-494465 · <a href="privacy/">Privacy</a></p>
+</div></footer>
 
 <dialog id="zoom" aria-label="Foto ingrandita"><button type="button" aria-label="Chiudi">×</button><img alt=""><p></p></dialog>
-<style>
-figure img{cursor:zoom-in}
-#zoom{border:0;padding:0;background:#1B0408;color:#F6EEE0;max-width:min(96vw,900px);max-height:94dvh;border-radius:18px;overflow:hidden}
-#zoom::backdrop{background:rgba(27,4,8,.82)}
-#zoom img{display:block;width:100%;max-height:82dvh;object-fit:contain}
-#zoom p{margin:0;padding:12px 16px 14px;font-weight:600;text-align:center}
-#zoom button{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(246,238,224,.92);color:#3B0B14;font-size:24px;line-height:1;cursor:pointer}
-</style>
 <script>
 {
 // tocchi una foto e la vedi grande; si chiude con la ×, toccando fuori o con Esc
 const z=document.getElementById('zoom');
 if(z&&z.showModal){
- const apri=i=>{z.querySelector('img').src=i.currentSrc||i.src;z.querySelector('img').alt=i.alt;z.querySelector('p').textContent=i.closest('figure')?.querySelector('figcaption')?.firstChild?.textContent?.trim()||i.alt;z.showModal()};
+ const apri=i=>{z.querySelector('img').src=i.src;z.querySelector('img').alt=i.alt;z.querySelector('p').textContent=i.closest('figure')?.querySelector('figcaption')?.firstChild?.textContent?.trim()||i.alt;z.showModal()};
  document.addEventListener('click',e=>{const i=e.target.closest('figure img');if(i&&!i.closest('a')){apri(i);return}if(e.target===z||e.target.closest('#zoom button'))z.close()});
  document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('figure img')){e.preventDefault();apri(e.target)}});
- const pronte=()=>document.querySelectorAll('figure img').forEach(i=>{if(!i.closest('a')){i.tabIndex=0;i.setAttribute('role','button');i.setAttribute('aria-label','Ingrandisci la foto: '+i.alt)}});pronte();
- document.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',pronte));
+ document.querySelectorAll('figure img').forEach(i=>{if(!i.closest('a')){i.tabIndex=0;i.setAttribute('role','button');i.setAttribute('aria-label','Ingrandisci la foto: '+i.alt)}});
 }
 const d=new Date();
 // Settimana di Capodanno: aperti mercoledì 30 dicembre, chiusi venerdì 1° gennaio. Dal 2 gennaio torna tutto come sempre, da solo.
 const capodanno=d<new Date(2027,0,2);
 if(capodanno){
  document.querySelectorAll('[data-capodanno]').forEach(n=>n.textContent=n.dataset.capodanno);
- const gg=document.querySelector('.days');
- if(gg){gg.children[2].classList.remove('off');gg.children[4].classList.add('off');gg.setAttribute('aria-label','Giorni di questa settimana: aperti mercoledì 30 dicembre, chiusi venerdì 1° gennaio')}
+ const gg=document.querySelector('#sera .days');
+ if(gg){gg.children[2].classList.remove('off');gg.children[4].classList.add('off');gg.setAttribute('aria-label','Sera, giorni di questa settimana: aperti mercoledì 30 dicembre, chiusi venerdì 1° gennaio')}
 }
-{const a=document.getElementById('avviso');if(a&&(capodanno||!document.querySelector('.avv'))){
- if(d<new Date(2026,11,31))a.hidden=false;
- else if(capodanno){a.textContent='Venerdì 1° gennaio siamo chiusi. Buon anno da tutti noi!';a.hidden=false}
- else if(d<new Date(2027,0,4)){a.innerHTML='Dal 4 gennaio apriamo anche la mattina: <a href="#bar" style="color:inherit">bar e colazioni</a>, dal lunedì al venerdì dalle 6:30 alle 13:00.';a.hidden=false}
- else if(d<new Date(2027,1,1)){a.innerHTML='Novità: siamo aperti anche la mattina. <a href="#bar" style="color:inherit">Bar e colazioni</a> dal lunedì al venerdì, dalle 6:30 alle 13:00.';a.hidden=false}
-}}
-if(d>=new Date(2027,0,4)){document.querySelectorAll('.bar .nov,.barcard .nov').forEach(n=>n.textContent='Novità');const nb=document.getElementById('notabar');if(nb)nb.textContent='La mattina anche bar e colazioni';const h=document.querySelector('.barcard h2');if(h)h.textContent='Siamo aperti anche la mattina: bar e colazioni'}
-const g=document.querySelectorAll('.days li')[(d.getDay()+6)%7];
-if(g){g.classList.add('oggi');g.setAttribute('aria-current','date');g.title='Oggi'}
+// Avvisi in alto: ognuno ha le sue date. Compare il giorno «da» e sparisce il giorno «fino» (quel giorno non si vede più).
+// Un avviso arrivato da Instagram prende il posto dei nostri, tranne nella settimana di Capodanno.
+const a=document.getElementById('avviso');
+if(a){
+ const g=t=>{const [x,m,y]=t.split('-');return new Date(x,m-1,y)};
+ let uno=false;
+ [...a.children].forEach(n=>{n.hidden=!((!n.dataset.da||d>=g(n.dataset.da))&&(!n.dataset.fino||d<g(n.dataset.fino)));uno=uno||!n.hidden});
+ a.hidden=!uno||(!capodanno&&!!document.querySelector('.avv'));
+}
+// Dal 4 gennaio la mattina è aperta davvero: i giorni si riempiono e la nota perde la data
+const mattina=d>=new Date(2027,0,4);
+if(mattina){document.querySelector('#bar .days').classList.remove('presto');document.querySelector('#bar .nota').textContent='Bar e colazioni.'}
+document.querySelectorAll(mattina?'.days':'#sera .days').forEach(u=>{const g=u.children[(d.getDay()+6)%7];g.classList.add('oggi');g.setAttribute('aria-current','date');g.title='Oggi'});
+// «Prenota» nella testata: solo quando il pulsante grande non si vede più
+const p=document.getElementById('prenota');
+if(p&&'IntersectionObserver' in window)new IntersectionObserver(([e])=>document.documentElement.classList.toggle('incima',e.isIntersecting||e.boundingClientRect.top>0)).observe(p);
+// Striscia dei piatti: Pizze, Cucina e Dolci portano al primo di ogni gruppo; le frecce (computer) vanno avanti e indietro
+const s=document.querySelector('.striscia');
+if(s){
+ const vai=x=>s.scrollTo({left:x,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+ const inizio=s.firstElementChild.offsetLeft,scelte=[...document.querySelectorAll('[data-vai]')],primo=b=>document.getElementById(b.dataset.vai).offsetLeft-inizio;
+ scelte.forEach(b=>b.addEventListener('click',()=>vai(primo(b))));
+ document.querySelectorAll('[data-passo]').forEach(b=>b.addEventListener('click',()=>vai(s.scrollLeft+b.dataset.passo*s.clientWidth*.8)));
+ const segna=()=>{let q=scelte[0];scelte.forEach(b=>{if(primo(b)<=s.scrollLeft+60)q=b});if(s.scrollLeft+s.clientWidth>=s.scrollWidth-4)q=scelte[scelte.length-1];scelte.forEach(b=>b.setAttribute('aria-pressed',b===q))};
+ s.addEventListener('scroll',()=>requestAnimationFrame(segna),{passive:true});segna();
+}
+// Al computer c'è posto: la storia del grano arso si vede già aperta
 // Ordini online chiusi al pubblico: i pulsanti dell'asporto li vede solo il telefono del titolare,
 // cioè quello che ha aperto una volta la pagina degli ordini con ?anteprima (resta ricordato su quel telefono).
 try{if(localStorage.getItem('anteprima')==='1'){const a=document.getElementById('asporto');a.hidden=false;a.querySelectorAll('a').forEach(x=>{x.href=x.getAttribute('href').replace('ordina/','ordina/?anteprima')})}}catch(e){}
