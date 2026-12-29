@@ -112,6 +112,7 @@
 #dT .tx-x button{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid #6E1C2A;color:#6E1C2A;font-size:22px;line-height:1}
 .tx-nome{display:block;font-weight:600;margin-top:12px}.tx-nome input{display:block;width:100%;min-height:50px;margin-top:5px;border:1.5px solid #B79F7A;border-radius:12px;background:#fff;padding:10px 13px;font-size:17px;font-weight:400}
 .tx-err{color:#A31C1F;font-weight:600;padding-top:8px}.tx-foglio .tx-l{padding-top:10px;font-size:14px}
+.tx-piu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.tx-piu .tx-k{margin:0!important;min-height:46px!important;padding:0 6px!important;font-size:15.5px}
 .tx-tot{display:flex;justify-content:space-between;font:700 24px/1 Titoli,Georgia,serif;padding:14px 0 8px;color:#6E1C2A}
 .tx-o{display:flex;gap:7px;overflow-x:auto;margin:6px -18px 4px;padding:3px 18px;scrollbar-width:none}
 #dT .tx-o button{flex:none;min-height:44px;padding:0 15px;border-radius:12px;background:#EADDC8;font-weight:600}#dT .tx-o button[aria-pressed=true]{background:#6E1C2A;color:#fff}
