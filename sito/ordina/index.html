@@ -69,6 +69,7 @@ dialog::backdrop{background:rgba(27,4,8,.6)}
 .ore input:checked+span{background:#6E1C2A;border-color:#6E1C2A;color:#fff}.ore input:focus-visible+span{outline:3px solid #A8701E;outline-offset:2px}
 .campo{display:block;margin:12px 0 0;font-weight:600}.campo input,.campo textarea{display:block;width:100%;min-height:50px;margin-top:5px;border:1.5px solid #B79F7A;border-radius:12px;background:#fff;padding:11px 13px;font-weight:400;font-size:17px}
 .campo small{font-weight:400;color:#6B4F45}
+.btn.wa{background:#1C7A4B;border-color:#1C7A4B}
 .tot{display:flex;justify-content:space-between;font-size:20px;font-weight:700;margin-top:14px}
 .nota{color:#6B4F45;font-size:15.5px}.err{color:#A31C1F;font-weight:600;margin:10px 0 0}
 .esito{text-align:center;padding:36px 0}.esito h2{font-size:32px;margin:0 0 8px}.esito .ora{font:700 58px/1.1 Titoli,Georgia,serif;color:#6E1C2A;margin:10px 0}
@@ -88,6 +89,7 @@ dialog::backdrop{background:rgba(27,4,8,.6)}
 .tuaN{margin:10px 0 0}.tuaR{margin:10px 0;padding-left:20px}.tuaR li{padding:3px 0}.tuaR li::first-letter{text-transform:uppercase}
 footer{padding:26px 0;color:#6B4F45;font-size:15.5px}footer p{margin:0 0 8px}
 </style>
+<link rel="stylesheet" href="tua.css?v=1">
 </head>
 <body>
 <header><div class="w"><a href="/" aria-label="DaLosco: torna alla pagina principale"><img src="dalosco.webp" width="840" height="143" alt="DaLosco"></a><h1 id="tit">Ordina da asporto</h1><p id="sotto">Un momento…</p></div></header>
@@ -105,15 +107,16 @@ footer{padding:26px 0;color:#6B4F45;font-size:15.5px}footer p{margin:0 0 8px}
 <dialog id="dO" aria-labelledby="oT"><div class="testa"><h2 id="oT">Il tuo ordine</h2><button class="x" type="button" data-chiudi aria-label="Chiudi">×</button></div>
 <form class="corpo" id="oC" novalidate>
 <div id="oR"></div><div class="tot"><span>Totale</span><span id="oTot"></span></div><p class="nota" style="margin:2px 0 0">Paghi al ritiro, in Via Ugo Foscolo 35/37.</p>
-<h3>A che ora passi?</h3><div class="ore" id="oO"></div><p class="nota" id="oG" hidden></p>
+<h3 id="oQ">A che ora passi?</h3><div class="ore" id="oO"></div><p class="nota" id="oG" hidden></p>
 <label class="campo">Nome<input id="fN" autocomplete="name" maxlength="40" required></label>
-<label class="campo">Telefono <small>ti chiamiamo solo se serve</small><input id="fT" type="tel" autocomplete="tel" inputmode="tel" maxlength="16" required></label>
-<label class="campo">Nota <small>facoltativa: se la scrivi, l'ordine lo confermiamo a mano</small><textarea id="fA" rows="2" maxlength="200"></textarea></label>
+<label class="campo" id="oL">Telefono <small>ti chiamiamo solo se serve</small><input id="fT" type="tel" autocomplete="tel" inputmode="tel" maxlength="16" required></label>
+<label class="campo">Nota <small id="oN">facoltativa: se la scrivi, l'ordine lo confermiamo a mano</small><textarea id="fA" rows="2" maxlength="200"></textarea></label>
 <p class="nota">Hai un'allergia? Non scriverla qui: <a class="tel">chiamaci</a>, così ne parliamo bene.</p>
 <p class="err" id="oE" role="alert" hidden></p>
 <button class="btn" id="oOk" style="margin-top:14px">Manda l'ordine</button>
-<p class="nota">Nome e telefono servono solo per questo ordine: li cancelliamo dopo 30 giorni. <a href="../privacy/" target="_blank" rel="noopener" style="color:inherit">Come trattiamo i dati</a></p>
-</form></dialog>
+<p class="nota"><span id="oZ">Nome e telefono servono solo per questo ordine: li cancelliamo dopo 30 giorni.</span> <a href="../privacy/" target="_blank" rel="noopener" style="color:inherit">Come trattiamo i dati</a></p>
+</form>
+<div class="corpo" id="oM" hidden><p style="margin:0 0 16px">L'ordine parte solo se premi invio su WhatsApp. Poi ti rispondiamo lì per confermare.</p><button class="btn" type="button" id="oSi">Sì, mandato</button><button class="btn sec" type="button" id="oNo" style="margin-top:10px">No, torna all'ordine</button></div></dialog>
 <script>
 'use strict';
 const DB='projects/haccp-dalosco-1/databases/(default)/documents',API='https://firestore.googleapis.com/v1/'+DB,L=DB+'/locali/dalosco/';
@@ -195,6 +198,7 @@ function orari(n,c=0){
  return l;
 }
 function chiuso(){
+ if(SU_WA)return ritiro()?null:['Adesso non prendiamo ordini','Chiamaci e troviamo una soluzione.'];
  const o=roma();
  const vivo=adessoMs()-S.vivo<240000;
  if(vivo&&S.chiuso)return['Oggi siamo chiusi','Torna a trovarci domani.'];
@@ -209,16 +213,30 @@ const telefono=()=>{document.querySelectorAll('a.tel').forEach(a=>a.href='tel:'+
 // l'anteprima resta ricordata su questo telefono: dopo la prima volta con ?anteprima basta l'indirizzo normale (?anteprima=no la toglie)
 let _ant=/[?&]anteprima\b/.test(location.search);try{if(/[?&]anteprima=no\b/.test(location.search)){localStorage.removeItem('anteprima');_ant=false}else if(_ant)localStorage.setItem('anteprima','1');else _ant=localStorage.getItem('anteprima')==='1'}catch(e){}
 const PUBBLICA=false,ANTEPRIMA=_ant;
+// Gli ordini arrivano su WhatsApp (Alessio, 29/12/2026): il cliente manda al ristorante il messaggio già scritto, la risposta è la conferma.
+// Con false tornano a passare dall'app, con gli orari liberi e la conferma da sola.
+const SU_WA=true;
+// chiusi il mercoledì sera; giorni diversi dal solito come nella pagina principale: aperti il 30/12, chiusi a Capodanno
+const DIVERSI={'2026-12-30':true,'2027-01-01':false};
+// la prima sera in cui si può ritirare, con gli orari ogni quarto d'ora
+function ritiro(){for(let g=0;g<9;g++){const o=roma(adessoMs()+g*864e5),data=new Date(o.giorno+'T12:00:00Z');if(!(DIVERSI[o.giorno]??data.getUTCDay()!==3))continue;
+  if(!g&&adessoMs()-S.vivo<240000&&(S.pausa||(S.chiuso&&!DIVERSI[o.giorno])))continue;
+  const l=[];for(let m=min(C.da);m<=min(C.a);m+=15)if(g||m>=o.min+C.anticipo)l.push(hhmm(m));if(!l.length)continue;const f=x=>data.toLocaleDateString('it-IT',{timeZone:'UTC',...x});
+  return{l,quando:g===0?'stasera':g===1?'domani':f({weekday:'long'}),data:f({weekday:'long',day:'numeric',month:'long'})}}}
+const indirizzoWA=t=>`https://wa.me/${(C.tel||'+393278921023').replace(/\D/g,'')}?text=${encodeURIComponent(t)}`;
+const testoWA=(ora,nome,nota='')=>`Ciao, vorrei ordinare da asporto.\n\n*Ritiro: ${ritiro().data} alle ${ora}*\n*Nome: ${nome}*\n\n${carrello.map(r=>`${r.q} x ${voci[r.id].n.replace('*','')}, ${eur(prezzo(r))}${descr(r)?'\n   '+descr(r).split(', ').join('\n   '):''}`).join('\n')}\n\n*Totale ${eur(totale())}*${nota?'\nNota: '+nota:''}`;
+const tastoTua=v=>{const b=h('button','tua');b.type='button';b.disabled=finita(v);b.append(h('b','',Object.values(voci).some(tuaForma)?'Crea la tua pizza, il tuo calzone o il tuo panuozzo':'Crea la tua pizza'),h('span','',`Parti da ${eur(v.p)}: impasto, base e ingredienti li scegli tu.`));b.onclick=()=>apriVoce(v);return b};
 function menu(){
  if(!PUBBLICA&&!ANTEPRIMA){const m=$('main');m.replaceChildren();$('nav').hidden=true;$('barra').hidden=true;$('tit').textContent='Ordina da asporto';$('sotto').textContent='Arriva presto.';const a=h('div','avviso');a.append(h('h2','','Gli ordini online arrivano presto'),h('p','','Stiamo finendo di prepararli. Per ordinare da asporto adesso chiamaci: ti rispondiamo noi.'));const b=h('a','btn tel','Chiama il ristorante');b.style.marginTop='12px';const p=h('a','btn sec','Prenota un tavolo');p.href='https://reservation.dish.co/widget/hydra-48353c01-1b2d-4d82-8bb3-ee720c3d3f51';p.style.marginTop='10px';const g=h('a','btn sec','Guarda il menù');g.href='https://view.page/p/7JPNNv';g.style.marginTop='10px';const t=h('a','btn sec','Torna al sito');t.href='/';t.style.marginTop='10px';a.append(b,p,g,t);m.append(a);telefono();return}
  const m=$('main');m.replaceChildren();const c=chiuso();
- $('tit').textContent='Ordina da asporto';$('sotto').textContent=c?c[0]+'.':`Scegli, ordina e passa a ritirare. Primo orario libero: ${orari(1)[0]||orari(0)[0]}.`;
+ $('tit').textContent='Ordina da asporto';$('sotto').textContent=c?c[0]+'.':SU_WA?`Scegli e mandaci l'ordine su WhatsApp. Ritiri ${ritiro().quando} dalle ${ritiro().l[0]}.`:`Scegli, ordina e passa a ritirare. Primo orario libero: ${orari(1)[0]||orari(0)[0]}.`;
  if(c){const a=h('div','avviso');a.append(h('h2','',c[0]),h('p','',c[1]));const b=h('a','btn sec tel','Chiama il ristorante');b.style.marginTop='12px';a.append(b);m.append(a)}
+ if(grazie){const a=h('div','avviso');a.append(h('h2','','Grazie!'),h('p','','Ti rispondiamo su WhatsApp per confermare. Se non ci senti, chiamaci.'));const b=h('a','btn sec','Apri la tessera a timbri');b.href='../tessera/?t=pizzeria';b.style.marginTop='12px';a.append(b);m.append(a)}
  if(!c&&S.noCucina){const a=h('div','avviso');a.append(h('h2','','Stasera la cucina è chiusa'),h('p','','Puoi ordinare pizze e bibite.'));m.append(a)}
  const nav=$('nav').firstElementChild;nav.replaceChildren();if(occhio)occhio.disconnect();
  occhio='IntersectionObserver'in window?new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){occhio.unobserve(x.target);x.target.carica()}}),{rootMargin:'300px'}):null;
  const tua=Object.values(voci).find(v=>v.tua);
- if(tua){const b=h('button','tua');b.type='button';b.disabled=finita(tua);b.append(h('b','',Object.values(voci).some(tuaForma)?'Crea la tua pizza, il tuo calzone o il tuo panuozzo':'Crea la tua pizza'),h('span','',`Parti da ${eur(tua.p)}: impasto, base e ingredienti li scegli tu, un passo alla volta.`));b.onclick=()=>apriVoce(tua);m.append(b)}
+ if(tua)m.append(tastoTua(tua));
  for(const k of C.cat){
   if(k.voci.every(v=>v.tua||cucinaVia(v)))continue;
   const s=h('section');s.id=k.n.toLowerCase().replace(/[^a-z]+/g,'-');const l=h('a','',k.n);l.href='#'+s.id;nav.append(l);s.append(h('h2','',k.n));
@@ -232,7 +250,7 @@ function menu(){
  const t=h('p');const a=h('a','tel','Chiama il ristorante');t.append(a);f.append(t);m.append(f);
  $('nav').hidden=false;telefono();barra();
 }
-function barra(){const n=carrello.reduce((s,r)=>s+r.q,0);$('barra').hidden=!n||!!ordine||!!chiuso();$('bN').textContent=n===1?'1 prodotto':n+' prodotti';$('bT').textContent=eur(totale());mem.set('dl_carrello',carrello)}
+function barra(){const n=carrello.reduce((s,r)=>s+r.q,0);$('barra').hidden=!n||!!ordine||!!chiuso();$('bN').textContent=n===1?'1 prodotto':n+' prodotti';$('bT').textContent=eur(totale());mem.set('dl_carrello',carrello);window.TUA?.segna()}
 // «verdure grigliate (zucchine, peperoni e melanzane)» invece di tre voci separate
 const elenco=l=>{for(const m in MISTI)if(MISTI[m].every(x=>l.includes(x))){const i=l.indexOf(MISTI[m][0]);l=l.filter(x=>!MISTI[m].includes(x));l.splice(i,0,`${nomeMisto(m)} (${lista(MISTI[m].map(corto))})`)}return l.join(', ')};
 const nomeMisto=m=>(C.agg.find(a=>a.id===m)?.n||m).toLowerCase();
@@ -356,13 +374,14 @@ function tuaDisegno(T){
  s+=`<g filter="url(#tfO)">`;for(const id of [...T.ing,...sopra]){const d=tuaD(id);if(!d)continue;const n=d[3]||10;const nu=T.nuovi?.has(id);let i=0;for(const[x,y,rot,k]of tuaPosti(id,n,d[0]==='filo'?0:R-8))s+=nu?`<g class="cade" style="animation-delay:${i++*45}ms">${tuaPezzo(id,x,y,rot,k)}</g>`:tuaPezzo(id,x,y,rot,k)}s+=`</g>`;
  return s+`<path d="M-98 -34A104 104 0 0 1 44 -96" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".2" filter="url(#tfS)"/></g><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" filter="url(#tfS)"><path class="fumo" d="M-34 -22C-44 -34 -24 -42 -34 -56"/><path class="fumo" style="animation-delay:1.1s" d="M4 -28C-6 -40 14 -48 4 -64"/><path class="fumo" style="animation-delay:2.2s" d="M40 -20C30 -32 50 -40 40 -54"/></g></svg>`;
 }
-function creaTua(v,c){
+function creaTua(v,c,forma){
  const ha=id=>C.agg.find(a=>a.id===id&&!aggFinita(a)),T={passo:0,arso:false,base:'pomodoro',mozz:true,ing:[],fin:[],descr:'',prima:[],vista:'',forma:'pizza'};
  const forme=[['pizza',v],...Object.values(voci).filter(x=>tuaForma(x)&&!finita(x)).map(x=>[tuaForma(x),x])],NOMI={pizza:'la tua pizza',calzone:'il tuo calzone',panuozzo:'il tuo panuozzo'};
  V.tua=T;c.classList.add('tuaC');
  const basi=TUA_BASI.filter(b=>!b[2]||ha(b[2])).filter(b=>b[0]!=='pomodoro'||ha('pomodoro')||v.i.includes('pomodoro'));
  const fin=TUA_FIN.map(ha).filter(Boolean),resto=C.agg.filter(a=>!aggFinita(a)&&!TUA_FIN.includes(a.id)&&!impasto(a.id)&&a.id!=='pomodoro'&&!TUA_BASI.some(b=>b[2]===a.id)&&!(a.id==='fior-di-latte'));
  const passi=[...(forme.length>1?[['Forma','Cosa prepariamo?']]:[]),['Impasto','Scegli l\'impasto'],['Base','Scegli la base'],['Ingredienti','Metti quello che vuoi'],...(fin.length?[['Per finire','Un tocco finale, a crudo']]:[]),['Riepilogo','Ecco la tua pizza']];
+ if(forma){const f=forme.find(x=>x[0]===forma);if(f){T.forma=forma;V.v=f[1];T.passo=1}} // dal giro delle pizze: calzone e panuozzo partono già scelti
  const scelti=()=>T.ing.length+T.fin.length,pieno=()=>scelti()>=TUA_MAX;
  const applica=()=>{V.via.clear();V.piu.clear();if(T.arso)V.piu.add('impasto-al-grano-arso');const rossa=V.v.i.includes('pomodoro');if(T.base==='pomodoro'){rossa||V.piu.add('pomodoro')}else{if(rossa)V.via.add('pomodoro');const b=TUA_BASI.find(x=>x[0]===T.base)[2];if(b)V.piu.add(b)}
   const haM=V.v.i.includes('fior di latte');if(!T.mozz&&haM)V.via.add('fior di latte');if(T.mozz&&!haM)V.piu.add('fior-di-latte');[...T.ing,...T.fin].forEach(i=>V.piu.add(i))};
@@ -391,10 +410,12 @@ function creaTua(v,c){
  mostra();
 }
 let V=null;
-function apriVoce(v){
+function apriVoce(v,forma){
+ // «Crea la tua pizza» con le foto vere (tua.js); dove il telefono non ce la fa resta quella a passi
+ if(v.tua&&v.pz&&!forma&&window.TUA?.puo())try{TUA.apri();return}catch(e){console.error(e)}
  V={v,q:v.m||1,o:'',via:new Set(),piu:new Set()};$('vN').textContent=v.tua?'Crea la tua pizza':v.n;
  const c=$('vC');c.replaceChildren();c.classList.remove('tuaC');
- if(v.tua&&v.pz){creaTua(v,c);$('dV').showModal();return}
+ if(v.tua&&v.pz){creaTua(v,c,forma);$('dV').showModal();return}
  const riga=(t,on,f,dx)=>{const l=h('label','riga'),i=h('input');i.type='checkbox';i.checked=on;l.append(i,h('span','',t));if(dx)l.append(h('b','',dx));i.onchange=()=>{f(i.checked,l);tasto()};return l};
  // tolti = gli ingredienti del misto che il cliente non vuole
  const misto=(t,dentro,on,f,dx)=>{let meta=false;const d=h('div','misto'),agg=()=>{const tolti=dentro.filter((x,i)=>!figli[i].firstChild.checked),c=capo.firstChild;c.checked=tolti.length<dentro.length;c.indeterminate=meta=!!tolti.length&&c.checked;if(on)[...d.children].forEach(l=>l.classList.toggle('via',!l.firstChild.checked));f(tolti)};
@@ -425,20 +446,24 @@ function rigaV(){return{id:V.v.id,q:V.q,via:[...V.via],piu:[...V.piu],...(V.o?{o
 function tasto(){const al=[...new Set([...V.v.a,...[...V.piu].flatMap(i=>C.agg.find(a=>a.id===i)?.a||[])])].sort((a,b)=>a-b);$('vA').textContent=V.v.pz||al.length?'Allergeni: '+al.map(x=>ALLERG[x]||x).join(', ')+'.'+(V.piu.size?' Le aggiunte possono contenerne altri: se hai un\'allergia chiamaci.':''):'';const k=conto(V.v,[...V.via],[...V.piu]),t=k.come?`Così è la nostra ${k.come}: costa come sul menù.`:k.cambio?`Con il cambio risparmi ${eur(k.cambio)}.`:k.tolto?`Al posto di quello che hai tolto puoi mettere un ingrediente fino a ${eur(k.tolto)} senza pagare di più.`:'';$('vR').textContent=t;$('vR').hidden=!t;
  $('vQ').textContent=V.q;$('vM').disabled=V.q<=(V.v.m||1);const manca=V.v.o&&!V.o;$('vOk').disabled=!!manca;$('vP').disabled=V.q>=20;const T=V.tua,metà=T&&!T.ultimo();document.querySelector('#dV .quanti').hidden=!!metà;$('vA').hidden=!!metà;$('vOk').textContent=metà?`Avanti: ${T.prossimo().toLowerCase()} · ${eur(prezzo(rigaV()))}`:manca?'Scegli prima come la vuoi':'Aggiungi, '+eur(prezzo(rigaV()));if(!metà&&chiuso()){$('vOk').disabled=true;$('vOk').textContent='Adesso non si ordina · '+eur(prezzo(rigaV()))}}
 $('vM').onclick=()=>{V.q--;tasto()};$('vP').onclick=()=>{V.q++;tasto()};
-$('vOk').onclick=()=>{if(V.tua&&!V.tua.ultimo()){V.tua.avanti();return}const r=rigaV(),u=carrello.find(x=>x.id===r.id&&JSON.stringify([x.via,x.piu,x.o])===JSON.stringify([r.via,r.piu,r.o]));u?u.q+=r.q:carrello.push(r);$('dV').close();barra()};
+$('vOk').onclick=()=>{if(V.tua&&!V.tua.ultimo()){V.tua.avanti();return}const r=rigaV(),u=carrello.find(x=>x.id===r.id&&JSON.stringify([x.via,x.piu,x.o])===JSON.stringify([r.via,r.piu,r.o]));u?u.q+=r.q:carrello.push(r);grazie=false;$('dV').close();barra()};
 document.querySelectorAll('[data-chiudi]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 const descr=r=>{const v=voci[r.id],solo=a=>{const m=(MISTI[a]||[]).filter(x=>!r.via.includes(x));return m.length<(MISTI[a]||[]).length?': solo '+lista(m.map(corto)):''},via=r.via.filter(x=>v.i.includes(x)),insieme=Object.keys(MISTI).filter(m=>MISTI[m].every(x=>via.includes(x)));
  return[...(r.o?[r.o.toLowerCase()]:[]),...via.filter(x=>!insieme.some(m=>MISTI[m].includes(x))).map(x=>x==='pomodoro'?'bianca':'senza '+x),...insieme.map(m=>'senza '+nomeMisto(m)),...r.piu.map(a=>'+ '+(C.agg.find(x=>x.id===a)?.n.toLowerCase()||a)+solo(a))].join(', ')};
-let oraScelta='',codice='';
+let oraScelta='',codice='',grazie=false;
+if(SU_WA){$('oL').hidden=true;$('oN').textContent='facoltativa';$('oOk').classList.add('wa');$('oZ').textContent='Si apre WhatsApp con l\'ordine già scritto: premi invio e ti rispondiamo lì. Il nome serve solo per l\'ordine.'}
+const TASTO_ORDINE=SU_WA?'Manda su WhatsApp':'Manda l\'ordine';$('oOk').textContent=TASTO_ORDINE;
+const domanda=si=>{$('oT').textContent=si?'L\'hai mandato?':'Il tuo ordine';$('oC').hidden=si;$('oM').hidden=!si};
+$('oSi').onclick=()=>{carrello=[];$('fA').value='';grazie=true;$('dO').close();barra();menu();scrollTo(0,0)};$('oNo').onclick=()=>{domanda(false);carrelloApri()};$('dO').addEventListener('close',()=>domanda(false));
 function carrelloApri(){
  const R=$('oR');R.replaceChildren();
  carrello.forEach((r,i)=>{const d=h('div','ord'),t=h('div');t.append(h('b','',voci[r.id].n));const s=descr(r);if(s)t.append(h('small','',s));t.append(h('small','',eur(prezzo(r))));
   const q=h('div','quanti'),m=h('button','','−'),p=h('button','','+');m.type=p.type='button';m.setAttribute('aria-label','Togline una');p.setAttribute('aria-label','Aggiungine una');
   m.onclick=()=>{if(--r.q<(voci[r.id].m||1))carrello.splice(i,1);barra();carrello.length?carrelloApri():$('dO').close()};p.onclick=()=>{if(r.q<20)r.q++;barra();carrelloApri()};q.append(m,h('b','',r.q),p);d.append(t,q);R.append(d)});
- $('oTot').textContent=eur(totale());const n=pizze(carrello),l=orari(n,piatti(carrello)),O=$('oO');O.replaceChildren();if(!l.includes(oraScelta))oraScelta=l[0]||'';
+ $('oTot').textContent=eur(totale());const n=pizze(carrello),R1=SU_WA?ritiro():null,l=R1?R1.l:orari(n,piatti(carrello)),O=$('oO');O.replaceChildren();if(R1)$('oQ').textContent=`A che ora passi ${R1.quando}?`;if(!l.includes(oraScelta))oraScelta=(R1&&l.find(x=>x>='19:30'))||l[0]||'';
  for(const t of l){const b=h('label'),i=h('input');i.type='radio';i.name='ora';i.value=t;i.checked=t===oraScelta;i.onchange=()=>oraScelta=t;b.append(i,h('span','',t));O.append(b)}
- $('oG').hidden=l.length&&!aMano();$('oG').textContent=!l.length?'Non ci sono più orari liberi per un ordine così. Togli qualcosa o chiamaci.':'È un ordine grande: te lo confermiamo noi a mano, resta su questa pagina.';
+ $('oG').hidden=l.length&&(SU_WA||!aMano());$('oG').textContent=!l.length?'Non ci sono più orari liberi per un ordine così. Togli qualcosa o chiamaci.':'È un ordine grande: te lo confermiamo noi a mano, resta su questa pagina.';
  $('oOk').disabled=!l.length;if(!$('dO').open){const u=mem.get('dl_chi');if(u&&!$('fN').value){$('fN').value=u.n||'';$('fT').value=u.t||''}$('oE').hidden=true;$('dO').showModal()}telefono();
  if(tolte.length){errore(tolte.join(', ')+(tolte.length>1?' sono appena finite: le ho tolte dall\'ordine.':' è appena finita: l\'ho tolta dall\'ordine.'));tolte=[]}
 }
@@ -447,6 +472,8 @@ const errore=t=>{$('oE').textContent=t;$('oE').hidden=false;$('oE').scrollIntoVi
 $('oC').onsubmit=async e=>{
  e.preventDefault();const n=$('fN').value.trim(),t=$('fT').value.replace(/[^\d+]/g,'');$('oE').hidden=true;
  if(n.length<2){errore('Scrivi il tuo nome.');$('fN').focus();return}
+ if(SU_WA){const l=ritiro().l;if(!l.includes(oraScelta)){carrelloApri();errore('Quell\'orario è passato: controlla e rimanda.');return}
+  mem.set('dl_chi',{...mem.get('dl_chi'),n});const u=indirizzoWA(testoWA(oraScelta,n,$('fA').value.trim()));if(!window.open(u,'_blank'))location.href=u;setTimeout(()=>domanda(true),900);return}
  if(!/^\+?\d{8,14}$/.test(t)){errore('Controlla il numero di telefono.');$('fT').focus();return}
  $('oOk').disabled=true;$('oOk').textContent='Lo sto mandando…';
  try{
@@ -460,7 +487,7 @@ $('oC').onsubmit=async e=>{
   if(!r.ok&&r.status!==409)throw new Error(r.status);
   codice='';oraScelta='';mem.set('dl_chi',{n,t});ordine={id,ora:f.ora.stringValue,ms:adessoMs(),giorno:g,tot,grande:aMano()||!!f.nota.stringValue};mem.set('dl_ordine',ordine);carrello=[];$('fA').value='';$('dO').close();barra();esito({});segui();
  }catch(x){errore('L\'ordine non è partito. Controlla la connessione e riprova, oppure chiamaci.')}
- finally{$('oOk').disabled=false;$('oOk').textContent='Manda l\'ordine'}
+ finally{$('oOk').disabled=false;$('oOk').textContent=TASTO_ORDINE}
 };
 let chiave='';
 function esito(s){
@@ -496,7 +523,8 @@ async function aggiorna(){clearTimeout(orologio);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)ordine?segui():aggiorna()});
 
 // dal sito: «Crea la tua pizza» apre subito la scelta
-if(location.hash==='#crea'){let n=0;const t=setInterval(()=>{const b=document.querySelector('.tua');if(b&&!b.disabled){b.click();n=99}if(++n>40)clearInterval(t)},200)}
+if(location.hash==='#crea'){let n=0;const t=setInterval(()=>{const b=document.querySelector('.tua');if(b&&!b.disabled&&(window.TUA||document.readyState==='complete')){b.click();n=99}if(++n>40)clearInterval(t)},200)}
 </script>
+<script src="tua.js?v=1" defer></script>
 </body>
 </html>
