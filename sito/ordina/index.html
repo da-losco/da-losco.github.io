@@ -88,7 +88,7 @@ dialog::backdrop{background:rgba(27,4,8,.6)}
 .tuaN{margin:10px 0 0}.tuaR{margin:10px 0;padding-left:20px}.tuaR li{padding:3px 0}.tuaR li::first-letter{text-transform:uppercase}
 footer{padding:26px 0;color:#6B4F45;font-size:15.5px}footer p{margin:0 0 8px}
 </style>
-<link rel="stylesheet" href="tua.css?v=1">
+<link rel="stylesheet" href="tua.css?v=2">
 </head>
 <body>
 <header><div class="w"><a href="/" aria-label="DaLosco: torna alla pagina principale"><img src="dalosco.webp" width="840" height="143" alt="DaLosco"></a><h1 id="tit">Ordina da asporto</h1><p id="sotto">Un momento…</p></div></header>
@@ -197,7 +197,8 @@ function orari(n,c=0){
  return l;
 }
 function chiuso(){
- if(SU_WA)return S.pausa||!ritiro()?['Per adesso niente ordini dal sito','Chiamaci e troviamo una soluzione.']:null;
+ // la vecchia «pausa» era degli ordini nell'app: con WhatsApp conta solo il tasto nuovo (una sera, oppure «sempre»)
+ if(SU_WA)return S.fermo==='sempre'||!ritiro()?['Per adesso niente ordini dal sito','Chiamaci e troviamo una soluzione.']:null;
  const o=roma();
  const vivo=adessoMs()-S.vivo<240000;
  if(vivo&&S.chiuso)return['Oggi siamo chiusi','Torna a trovarci domani.'];
@@ -524,6 +525,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)ordine?seg
 // dal sito: «Crea la tua pizza» apre subito la scelta
 if(location.hash==='#crea'){let n=0;const t=setInterval(()=>{const b=document.querySelector('.tua');if(b&&!b.disabled&&(window.TUA||document.readyState==='complete')){b.click();n=99}if(++n>40)clearInterval(t)},200)}
 </script>
-<script src="tua.js?v=1" defer></script>
+<script src="tua.js?v=2" defer></script>
 </body>
 </html>
