@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ordina da asporto · DaLosco</title>
 <meta name="description" content="Pizze e cucina da asporto, DaLosco, Piove di Sacco. Scegli l'orario e passa a ritirarla.">
-<meta name="robots" content="noindex">
 <meta name="theme-color" content="#3B0B14">
 <link rel="apple-touch-icon" href="icona.png"><link rel="icon" href="icona.png">
 <style>
@@ -198,7 +197,7 @@ function orari(n,c=0){
  return l;
 }
 function chiuso(){
- if(SU_WA)return ritiro()?null:['Adesso non prendiamo ordini','Chiamaci e troviamo una soluzione.'];
+ if(SU_WA)return S.pausa||!ritiro()?['Per adesso niente ordini dal sito','Chiamaci e troviamo una soluzione.']:null;
  const o=roma();
  const vivo=adessoMs()-S.vivo<240000;
  if(vivo&&S.chiuso)return['Oggi siamo chiusi','Torna a trovarci domani.'];
@@ -212,7 +211,7 @@ const telefono=()=>{document.querySelectorAll('a.tel').forEach(a=>a.href='tel:'+
 // finché PUBBLICA è false i clienti non entrano: vedono solo l'avviso. Con ?anteprima in fondo all'indirizzo si entra lo stesso, per provare.
 // l'anteprima resta ricordata su questo telefono: dopo la prima volta con ?anteprima basta l'indirizzo normale (?anteprima=no la toglie)
 let _ant=/[?&]anteprima\b/.test(location.search);try{if(/[?&]anteprima=no\b/.test(location.search)){localStorage.removeItem('anteprima');_ant=false}else if(_ant)localStorage.setItem('anteprima','1');else _ant=localStorage.getItem('anteprima')==='1'}catch(e){}
-const PUBBLICA=false,ANTEPRIMA=_ant;
+const PUBBLICA=true,ANTEPRIMA=_ant;
 // Gli ordini arrivano su WhatsApp (Alessio, 29/12/2026): il cliente manda al ristorante il messaggio già scritto, la risposta è la conferma.
 // Con false tornano a passare dall'app, con gli orari liberi e la conferma da sola.
 const SU_WA=true;
@@ -220,12 +219,12 @@ const SU_WA=true;
 const DIVERSI={'2026-12-30':true,'2027-01-01':false};
 // la prima sera in cui si può ritirare, con gli orari ogni quarto d'ora
 function ritiro(){for(let g=0;g<9;g++){const o=roma(adessoMs()+g*864e5),data=new Date(o.giorno+'T12:00:00Z');if(!(DIVERSI[o.giorno]??data.getUTCDay()!==3))continue;
-  if(!g&&adessoMs()-S.vivo<240000&&(S.pausa||(S.chiuso&&!DIVERSI[o.giorno])))continue;
+  if(!g&&(S.fermo===o.giorno||(adessoMs()-S.vivo<240000&&S.chiuso&&!DIVERSI[o.giorno])))continue; // «siamo pieni» lo tocca nell'app: vale per stasera
   const l=[];for(let m=min(C.da);m<=min(C.a);m+=15)if(g||m>=o.min+C.anticipo)l.push(hhmm(m));if(!l.length)continue;const f=x=>data.toLocaleDateString('it-IT',{timeZone:'UTC',...x});
   return{l,quando:g===0?'stasera':g===1?'domani':f({weekday:'long'}),data:f({weekday:'long',day:'numeric',month:'long'})}}}
 const indirizzoWA=t=>`https://wa.me/${(C.tel||'+393278921023').replace(/\D/g,'')}?text=${encodeURIComponent(t)}`;
 const testoWA=(ora,nome,nota='')=>`Ciao, vorrei ordinare da asporto.\n\n*Ritiro: ${ritiro().data} alle ${ora}*\n*Nome: ${nome}*\n\n${carrello.map(r=>`${r.q} x ${voci[r.id].n.replace('*','')}, ${eur(prezzo(r))}${descr(r)?'\n   '+descr(r).split(', ').join('\n   '):''}`).join('\n')}\n\n*Totale ${eur(totale())}*${nota?'\nNota: '+nota:''}`;
-const tastoTua=v=>{const b=h('button','tua');b.type='button';b.disabled=finita(v);b.append(h('b','',Object.values(voci).some(tuaForma)?'Crea la tua pizza, il tuo calzone o il tuo panuozzo':'Crea la tua pizza'),h('span','',`Parti da ${eur(v.p)}: impasto, base e ingredienti li scegli tu.`));b.onclick=()=>apriVoce(v);return b};
+const tastoTua=v=>{const b=h('button','tua');b.type='button';b.disabled=finita(v)||(SU_WA&&!!chiuso());b.append(h('b','',Object.values(voci).some(tuaForma)?'Crea la tua pizza, il tuo calzone o il tuo panuozzo':'Crea la tua pizza'),h('span','',`Parti da ${eur(v.p)}: impasto, base e ingredienti li scegli tu.`));b.onclick=()=>apriVoce(v);return b};
 function menu(){
  if(!PUBBLICA&&!ANTEPRIMA){const m=$('main');m.replaceChildren();$('nav').hidden=true;$('barra').hidden=true;$('tit').textContent='Ordina da asporto';$('sotto').textContent='Arriva presto.';const a=h('div','avviso');a.append(h('h2','','Gli ordini online arrivano presto'),h('p','','Stiamo finendo di prepararli. Per ordinare da asporto adesso chiamaci: ti rispondiamo noi.'));const b=h('a','btn tel','Chiama il ristorante');b.style.marginTop='12px';const p=h('a','btn sec','Prenota un tavolo');p.href='https://reservation.dish.co/widget/hydra-48353c01-1b2d-4d82-8bb3-ee720c3d3f51';p.style.marginTop='10px';const g=h('a','btn sec','Guarda il menù');g.href='https://view.page/p/7JPNNv';g.style.marginTop='10px';const t=h('a','btn sec','Torna al sito');t.href='/';t.style.marginTop='10px';a.append(b,p,g,t);m.append(a);telefono();return}
  const m=$('main');m.replaceChildren();const c=chiuso();
@@ -509,13 +508,13 @@ async function segui(){clearTimeout(orologio);if(!ordine)return;let s={};try{s=(
  if(ordine)orologio=setTimeout(segui,s.stato?20000:adessoMs()-ordine.ms<300000?3000:10000)}
 async function stato(){const o=await leggi(['asportoPubblico/config','asportoPubblico/stato']);
  const c=json(o['asportoPubblico/config']?.json,null);if(c){C=c;voci={};provaForme(C);for(const k of C.cat)for(const v of k.voci){v.i=(v.i||[]).flatMap(x=>x==='verdure grigliate'?MISTI['verdure-grigliate']:x);voci[v.id]=v}}
- const s=o['asportoPubblico/stato']||{};S={vivo:s.vivo||0,pausa:!!s.pausa,chiuso:!!s.chiuso,noCucina:!!s.cucinaChiusa&&s.cucinaChiusa===roma().giorno,finiti:json(s.finiti,[]),liberi:json(s.liberi,{}),cucina:json(s.cucina,{})}}
+ const s=o['asportoPubblico/stato']||{};S={vivo:s.vivo||0,pausa:!!s.pausa,fermo:s.fermoIl||'',chiuso:!!s.chiuso,noCucina:!!s.cucinaChiusa&&s.cucinaChiusa===roma().giorno,finiti:json(s.finiti,[]),liberi:json(s.liberi,{}),cucina:json(s.cucina,{})}}
 const nonCe=v=>finita(v)||cucinaVia(v);
 function pulisci(){for(const r of carrello)if(r&&voci[r.id]&&nonCe(voci[r.id]))tolte.push(voci[r.id].n.replace('*',''));
  carrello=carrello.filter(r=>r&&voci[r.id]&&!nonCe(voci[r.id])&&r.q>=(voci[r.id].m||1)&&(!voci[r.id].o||voci[r.id].o.includes(r.o))&&Array.isArray(r.via)&&Array.isArray(r.piu)).map(r=>{const piu=r.piu.filter(a=>C.agg.some(x=>x.id===a&&!aggFinita(x)));return{...r,piu,via:r.via.filter(x=>voci[r.id].i.includes(x)||piu.some(a=>MISTI[a]?.includes(x)))}});barra()}
 let firma='',tolte=[];
 async function aggiorna(){clearTimeout(orologio);
- try{await stato();if(!C)throw 0;pulisci();const f=JSON.stringify([C,S.pausa,S.noCucina,S.finiti,chiuso(),orari(0)[0]]);if(f!==firma&&!document.querySelector('dialog[open]')){firma=f;const y=scrollY;menu();scrollTo(0,y)}}
+ try{await stato();if(!C)throw 0;pulisci();const f=JSON.stringify([C,S.pausa,S.noCucina,S.finiti,chiuso(),SU_WA?ritiro()?.quando+ritiro()?.l[0]:orari(0)[0]]);if(f!==firma&&!document.querySelector('dialog[open]')){firma=f;const y=scrollY;menu();scrollTo(0,y)}}
  catch(e){if(!C){$('sotto').textContent='Gli ordini online non sono disponibili adesso. Riprova tra poco o chiamaci.'}}
  if(!ordine)orologio=setTimeout(aggiorna,30000)}
 // un ordine di un altro giorno non serve piu'

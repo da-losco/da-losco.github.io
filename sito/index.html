@@ -205,7 +205,7 @@ figure img{cursor:zoom-in}
 <a class="btn ghost" href="tel:+393278921023"><svg aria-hidden="true"><use href="#i-tel"/></svg>Chiama</a>
 <a class="btn ghost" href="https://wa.me/393278921023" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-chat"/></svg>WhatsApp</a>
 </div>
-<div class="row" id="asporto" hidden><a class="btn oro" href="ordina/#crea">Crea la tua pizza</a><a class="btn ghost" href="ordina/">Ordina da asporto</a></div>
+<div class="row" id="asporto"><a class="btn oro" href="ordina/#crea">Crea la tua pizza</a><a class="btn ghost" href="ordina/">Ordina da asporto</a></div>
 <details class="storia"><summary>Cos’è il grano arso</summary><p>Chicchi tostati con cura: colore bruno, profumo di tostato e un gusto deciso che ricorda il fuoco.</p><p>Nasce nelle campagne del Sud, soprattutto in Puglia. Dopo la mietitura si bruciavano le stoppie, e i braccianti raccoglievano i chicchi rimasti a terra, abbrustoliti dal fuoco: ne veniva una farina scura, povera e preziosa.</p></details>
 </div>
 </div></section>
@@ -311,9 +311,6 @@ if(s){
  s.addEventListener('scroll',()=>requestAnimationFrame(segna),{passive:true});segna();
 }
 // Al computer c'è posto: la storia del grano arso si vede già aperta
-// Ordini online chiusi al pubblico: i pulsanti dell'asporto li vede solo il telefono del titolare,
-// cioè quello che ha aperto una volta la pagina degli ordini con ?anteprima (resta ricordato su quel telefono).
-try{if(localStorage.getItem('anteprima')==='1'){const a=document.getElementById('asporto');a.hidden=false;a.querySelectorAll('a').forEach(x=>{x.href=x.getAttribute('href').replace('ordina/','ordina/?anteprima')})}}catch(e){}
 }
 </script>
 </body>
