@@ -3,101 +3,180 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tessera DaLosco</title>
-<meta name="description" content="La tessera a timbri di DaLosco, per il bar e per la pizzeria.">
+<title>La tua tessera DaLosco</title>
+<meta name="description" content="La tua tessera DaLosco, per il bar e per la pizzeria, e la pizza come la vuoi tu.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#3B0B14">
-<meta name="apple-mobile-web-app-title" content="DaLosco">
-<link rel="apple-touch-icon" href="icona.png"><link rel="icon" href="icona.png">
+<meta name="theme-color" content="#2B070E">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="DaLosco"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icona-192.png"><link rel="icon" href="icona-192.png">
+<link rel="preload" as="image" href="margherita.webp">
 <style>
 @font-face{font-family:Titoli;src:url(titoli.woff) format("woff");font-weight:700;font-display:swap}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-body{margin:0;min-height:100svh;background:#2B070E;color:#F6EEE0;font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
-main{max-width:440px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 36px}
-.marchio{display:block;width:210px;height:auto;margin:4px auto 16px}
-h1,h2{font-family:Titoli,Georgia,serif;font-weight:700;margin:0;line-height:1.12;text-wrap:balance}
-.scelta{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#1B0408;margin-bottom:14px}
-.scelta button{appearance:none;border:0;background:none;color:#D9C4AE;font-family:inherit;font-size:17px;font-weight:600;line-height:1;min-height:46px;border-radius:11px;cursor:pointer}
-.scelta button[aria-pressed=true]{background:#E3BC6B;color:#2B070E}
-button:focus-visible,summary:focus-visible{outline:3px solid #FBEBB8;outline-offset:2px}
-.tessera{border-radius:20px;padding:22px 18px 18px;background:#F6EEE0;color:#2A1F1A}
-.tessera h1{font-size:30px}
-.regola{margin:6px 0 16px;color:#6B4F45}
-.chicchi{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 8px;margin:4px 0 14px}
-.chicchi svg{display:block;width:100%;max-width:58px;margin:0 auto;height:auto}
-.pizza{display:block;width:min(78%,270px);height:auto;margin:0 auto 12px}
-.conto{font-size:19px;font-weight:600;margin:0;text-align:center;font-variant-numeric:tabular-nums}
-.premio{margin-top:14px;border-radius:14px;padding:14px;background:#6E1C2A;color:#F6EEE0;text-align:center}
-.premio h2{font-size:24px;margin-bottom:3px}
-.premio p{margin:0}
-.codice{margin-top:14px;border-radius:20px;background:#fff;color:#2A1F1A;padding:18px;text-align:center}
-.codice p{margin:0}
-.codice svg{display:block;width:min(66vw,230px);height:auto;margin:10px auto 8px}
-.numero{font:700 22px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em}
-.salva{margin-top:20px}
-.salva h2{font-size:22px;margin-bottom:6px}
-.salva p{margin:0 0 12px;color:#E4D3BF}
-.modi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.btn{appearance:none;width:100%;min-height:50px;border-radius:14px;border:1.5px solid #6E1C2A;background:#fff;color:#6E1C2A;font-family:inherit;font-size:17px;font-weight:600;line-height:1.2;cursor:pointer}
-.btn.pieno{background:#6E1C2A;color:#fff}.codice button:focus-visible{outline-color:#1B0408}
-details{margin-top:12px;border-top:1px solid #6B3A3F;padding-top:12px}
+:root{--notte:#2B070E;--luce:#5A1420;--buio:#1B0408;--su:#F6EEE0;--velo:#D9C4AE;--filo:#6B3A3F;--oro:#E3BC6B;--orot:#E3BC6B;--suoro:#2B070E;--bordo:#6E1C2A;--subordo:#fff;--panna:#F6EEE0;--scuro:#2A1F1A;--tenue:#5B443B}
+html{background:var(--notte)}
+body{margin:0;min-height:100svh;color:var(--su);background:radial-gradient(120% 70% at 50% 0,var(--luce) 0,var(--notte) 62%) no-repeat var(--notte);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
+main{max-width:460px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px calc(34px + env(safe-area-inset-bottom))}
+h1,h2,.num,.grande{font-family:Titoli,Georgia,serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #FBEBB8;outline-offset:3px}
+.testa{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin-bottom:12px}
+.testa .marca{display:flex;align-items:center;gap:8px}.testa .marca img{display:block;height:auto}.testa .t{width:46px;margin:-3px -2px -3px -4px}.testa .s{width:min(31vw,122px)}.testa b{font:700 30px/1 Titoli,Georgia,serif;color:var(--orot)}
+main.attesa{visibility:hidden}
+.metti{appearance:none;border:1.5px solid var(--orot);background:none;color:var(--orot);border-radius:999px;font-size:15px;font-weight:600;line-height:1.15;padding:0 15px;min-height:42px}
+.scelta{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:var(--buio)}
+.scelta button{appearance:none;border:0;background:none;color:var(--velo);font-weight:600;line-height:1;min-height:46px;border-radius:12px}
+.scelta button[aria-pressed=true]{background:var(--oro);color:var(--suoro)}
+.avviso{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:13px 16px;border-radius:16px;background:var(--oro);color:var(--suoro);font-weight:600;line-height:1.35;text-decoration:none;text-wrap:pretty}
+.avviso span{flex:1}.avviso svg{flex:none;width:20px;height:20px}
+
+/* la tessera: davanti la pizza, dietro il codice */
+.scena{perspective:1500px;margin:14px 0 8px}
+.carta{appearance:none;display:block;position:relative;width:100%;padding:0;border:0;background:none;text-align:center;transform-style:preserve-3d;transition:transform .72s cubic-bezier(.3,.9,.25,1)}
+.carta.girata{transform:rotateY(180deg)}
+.faccia{display:flex;flex-direction:column;align-items:center;min-height:min(150vw,584px);border-radius:26px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 22px 44px -18px #000a}
+.davanti{background:var(--panna);color:var(--scuro);padding:20px 16px 16px;overflow:hidden}
+.dietro{position:absolute;inset:0;transform:rotateY(180deg);background:#fff;color:#2A1F1A;justify-content:center;padding:18px}
+.tavola{position:relative;width:min(80vw,336px);aspect-ratio:1;filter:drop-shadow(0 12px 12px rgba(43,7,14,.26))}
+.tavola>*{position:absolute;inset:0;width:100%;height:100%}
+.vuota{opacity:.17;filter:grayscale(1) brightness(1.05)}.mia .vuota,.mia .fetta{border-radius:50%;object-fit:cover;background-size:cover}
+.griglia{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:2.6%}.griglia div{display:flex;justify-content:center;gap:2.6%}.griglia svg{display:block;flex:none;width:var(--l);aspect-ratio:1;overflow:visible}
+.fetta{background:var(--foto,url(margherita.webp)) center/100% 100% no-repeat;transform:translate(var(--x),var(--y));transition:transform .6s .25s ease}
+.fetta.nuova{animation:cade .78s cubic-bezier(.25,.9,.3,1) both}
+@keyframes cade{0%{transform:translate(calc(var(--x)*16),calc(var(--y)*16 - 90px)) scale(1.28);opacity:0}45%{opacity:1}72%{transform:translate(var(--x),var(--y)) scale(.985)}100%{transform:translate(var(--x),var(--y))}}
+.intera .fetta{transform:none}
+.intera.festa{animation:giro 1.9s .55s cubic-bezier(.3,.05,.2,1) both}
+@keyframes giro{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+.chicco.nuovo{animation:chicco .7s cubic-bezier(.2,1.5,.4,1) both;transform-origin:center;transform-box:fill-box}
+@keyframes chicco{0%{transform:translateY(-70px) scale(1.9);opacity:0}100%{opacity:1}}
+.caffe{transition:r .7s .3s ease}
+.conto{display:flex;align-items:baseline;justify-content:center;gap:9px;margin-top:10px}
+.num{font-size:58px;color:var(--bordo);font-variant-numeric:lining-nums}
+.grande{font-size:29px;color:var(--bordo);margin-top:12px}
+.su{font-size:20px;font-weight:600;color:var(--tenue)}
+.riga{max-width:21em;margin:3px auto 16px;color:var(--tenue);text-wrap:balance}
+.gira{display:inline-flex;align-items:center;gap:9px;margin-top:auto;padding:0 18px;min-height:46px;border-radius:999px;background:var(--bordo);color:var(--subordo);font-weight:600}
+.gira svg{width:21px;height:21px}
+.dietro svg.q{display:block;width:min(66vw,290px);height:auto}
+.numero{font:700 23px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;margin:4px 0 2px}
+.fai{font-size:18px;font-weight:600;margin:0 0 6px}
+.dietro .gira{margin-top:16px;background:none;color:var(--dietro,#6E1C2A);border:1.5px solid var(--dietro,#6E1C2A)}
+
+.stato{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:7;width:max-content;max-width:min(90vw,420px);margin:0;padding:13px 18px;border-radius:16px;transform:translateX(-50%);background:#120205f5;color:#F3D793;text-align:center;font-size:16px;font-weight:600;box-shadow:0 10px 30px #000a}
+.stato:empty{display:none}
+.crea{display:flex;align-items:center;position:relative;overflow:hidden;min-height:132px;margin-top:18px;padding:18px 47% 18px 18px;border-radius:22px;background:var(--bordo);color:var(--subordo);text-decoration:none}
+.crea img{position:absolute;right:-46px;top:50%;width:230px;height:230px;transform:translateY(-50%);filter:drop-shadow(0 10px 12px #0006)}
+.crea h2{font-size:27px}.crea p{margin:5px 0 0;opacity:.86;font-size:15.5px;line-height:1.35}
+.due{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.due .btn:last-child:nth-child(odd){grid-column:1/-1}
+.btn{appearance:none;display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:8px 12px;border-radius:16px;border:1.5px solid var(--filo);background:none;color:var(--su);font-weight:600;line-height:1.2;text-decoration:none}
+details{margin-top:14px;border-top:1px solid var(--filo);padding-top:13px}
 summary{cursor:pointer;font-weight:600;min-height:28px}
-details p{margin:8px 0 0;color:#E4D3BF}
-.stato{min-height:22px;margin:10px 0 0;text-align:center;font-size:15px;color:#E4D3BF}
-.nuovo{animation:timbro .55s cubic-bezier(.2,1.5,.4,1) both;transform-origin:center;transform-box:fill-box}
-@keyframes timbro{from{transform:scale(2);opacity:0}}
-@media (prefers-reduced-motion:reduce){.nuovo{animation:none}}
+details p{margin:8px 0 0;color:var(--velo)}
+
+dialog{width:min(92vw,430px);margin:auto auto calc(14px + env(safe-area-inset-bottom));border:0;border-radius:24px;padding:22px 20px 18px;background:var(--panna);color:var(--scuro)}
+dialog::backdrop{background:#1B0408c9}
+dialog h2{font-size:26px;color:var(--bordo);margin-bottom:12px}
+dialog ol{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:14px}
+dialog li{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:center}
+dialog li span{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:#fff;color:#0A66D6;box-shadow:0 1px 4px #2b070e2b}
+dialog li svg{width:26px;height:26px}
+dialog .btn{width:100%;border:0;background:var(--bordo);color:var(--subordo)}
+.prova{position:sticky;top:0;z-index:8;margin:0;padding:9px 14px calc(9px);background:#120205;color:#F3D793;text-align:center;font-size:15px;font-weight:600}
+dialog .btn.vuoto{background:none;border:1.5px solid var(--bordo);color:var(--bordo);margin-top:9px}
+.pioggia{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.pioggia i{position:absolute;top:-90px;width:46px;height:56px;background:center/contain no-repeat;animation:piove var(--t) var(--r) cubic-bezier(.35,.1,.6,1) both}
+@keyframes piove{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--sx),calc(100vh + 160px)) rotate(var(--g))}}
+@media (prefers-reduced-motion:reduce){.carta{transition:none}.fetta.nuova,.chicco.nuovo,.intera.festa{animation:none}.pioggia{display:none}}
 </style>
 </head>
 <body>
-<main>
-<img class="marchio" src="dalosco.webp" width="840" height="143" alt="DaLosco">
-<div class="scelta" role="group" aria-label="Quale tessera">
-<button type="button" data-t="bar">Bar</button><button type="button" data-t="pizzeria">Pizzeria</button>
-</div>
-<section class="tessera" aria-live="polite">
-<h1 id="titolo"></h1><p class="regola" id="regola"></p>
-<div id="disegno"></div>
-<p class="conto" id="conto"></p>
-<div class="premio" id="premio" hidden><h2 id="premioT"></h2><p>Fai vedere il codice qui sotto quando ordini.</p></div>
-</section>
-<section class="codice">
-<p id="mostra"></p>
-<div id="qr"></div>
-<p class="numero" id="numero"></p>
-<div class="modi"><button class="btn pieno" type="button" id="salva">Salva</button><button class="btn" type="button" id="condividi">Condividi</button></div>
-</section>
+<p class="prova" id="prova" hidden>Anteprima: i clienti non la vedono ancora</p>
+<main class="attesa" id="tutto">
+<div class="testa"><span class="marca" id="marca"></span><button class="metti" id="metti" type="button" hidden>Mettila sul telefono</button></div>
+<a class="avviso" id="avviso" hidden></a>
+<div class="scelta" id="scelta" role="group" aria-label="Quale tessera"></div>
+<div class="scena"><button class="carta" id="carta" type="button">
+<span class="faccia davanti" id="davanti"><span class="tavola" id="tavola"></span><span id="sotto"></span><span class="gira"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h2v2h-2zM19 19h2v2h-2zM19 15h2M15 19v2"/></svg><span id="tMostra"></span></span></span>
+<span class="faccia dietro" id="dietro"><span class="fai" id="tFai"></span><span id="qr"></span><span class="numero" id="numero"></span><span class="gira" id="tTorna"></span></span>
+</button></div>
 <p class="stato" id="stato" role="status"></p>
-<section class="salva">
-<p>Il codice è sempre lo stesso: puoi far vedere questa pagina oppure la foto salvata.</p>
-<p id="come"></p>
+<div id="tasti"></div>
 <details><summary>Come funziona</summary><p id="spiega"></p></details>
 <details><summary>I tuoi dati</summary><p>Non ti chiediamo nome, telefono o email. La tessera è solo un codice con il numero dei timbri, conservato sui server di Google. Se la cancelli dal telefono, nessuno può sapere che era tua.</p></details>
-</section>
 </main>
+<div class="pioggia" id="pioggia" aria-hidden="true"></div>
+<dialog id="come"><h2 id="comeT"></h2><ol id="passi"></ol><button class="btn" type="button" id="chiudi">Ho capito</button></dialog>
+<dialog id="quale"><h2>Hai già una tessera</h2><p id="qualeP" style="margin:0 0 16px"></p><button class="btn" type="button" id="mia">Tengo la mia</button><button class="btn vuoto" type="button" id="altra">Uso quella del link</button></dialog>
 <script>
 'use strict';
 const ALFABETO='23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // 32 segni, senza 0 O 1 I
 const BASE='https://firestore.googleapis.com/v1/projects/haccp-dalosco-1/databases/(default)/documents/locali/dalosco/tessere/';
 const TIPI={
- bar:{l:'B',titolo:'Tessera del bar',n:10,benv:2,cosa:'una colazione (bevanda e brioche)',premio:'un caffè'},
- pizzeria:{l:'P',titolo:'Tessera pizza da asporto',n:10,benv:2,cosa:'un ordine da asporto con almeno una pizza',premio:'una pizza margherita'}};
+ bar:{l:'B',n:10,benv:2,cosa:'una colazione (bevanda e brioche)',premio:'un caffè'},
+ pizzeria:{l:'P',n:10,benv:2,cosa:'un ordine da asporto con almeno una pizza',premio:'una pizza margherita'}};
 const $=i=>document.getElementById(i);
-const mem={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const valido=c=>typeof c==='string'&&/^[2-9A-HJ-NP-Z]{8}$/.test(c);
 const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));
-let tipo=TIPI[h.get('t')]?h.get('t'):TIPI[q.get('t')]?q.get('t'):TIPI[mem.get('dl_tipo')]?mem.get('dl_tipo'):'bar';
-// un codice solo per cliente: vale per tutte e due le tessere. Sta anche nell'indirizzo, così l'icona sulla schermata Home lo conserva.
-let id=[h.get('c'),mem.get('dl_codice')].find(valido);
-if(!id)id=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>ALFABETO[b&31]).join('');
+// l'anteprima dall'app: tutto sta nell'indirizzo, non si tocca la tessera vera di chi guarda e i tasti non portano da nessuna parte
+const PROVA=(()=>{try{const t=h.get('prova');if(!t)return null;const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));return o&&typeof o==='object'?o:null}catch(e){return null}})();
+const finta={};
+const mem=PROVA?{get:k=>finta[k]??null,set(k,v){finta[k]=String(v)}}:{get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const valido=c=>typeof c==='string'&&/^[2-9A-HJ-NP-Z]{8}$/.test(c);
+let tipo=TIPI[h.get('t')]?h.get('t'):TIPI[q.get('t')]?q.get('t'):TIPI[mem.get('dl_tipo')]?mem.get('dl_tipo'):'pizzeria';
+// un codice solo per cliente: vale per tutte e due le tessere. Sta anche nell'indirizzo, così l'icona sulla schermata Home dell'iPhone lo conserva.
+const delLink=PROVA?'ABCD2345':valido(h.get('c'))?h.get('c'):null,mio=valido(mem.get('dl_codice'))?mem.get('dl_codice'):null;
+let id=mio||delLink||Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>ALFABETO[b&31]).join('');
 mem.set('dl_codice',id);
+function leggiMem(t,che='timbri'){const n=parseInt(mem.get('dl_'+che+'_'+t),10);return n>0?n:0}
 const stato={bar:leggiMem('bar'),pizzeria:leggiMem('pizzeria')};
 // i timbri di benvenuto valgono solo finché non hai mai preso un premio: dopo il primo la tessera riparte da zero
 const premi={bar:leggiMem('bar','premi'),pizzeria:leggiMem('pizzeria','premi')};
 const benv=t=>premi[t]>0?0:TIPI[t].benv,fatti=t=>stato[t]+benv(t);
-function leggiMem(t,che='timbri'){const n=parseInt(mem.get('dl_'+che+'_'+t),10);return n>0?n:0}
 function indirizzo(){return location.origin+location.pathname+'#c='+id+'&t='+tipo}
 
+// ---- l'aspetto: com'è di partenza. Quello che cambia Alessio dall'app arriva da «regole», nel campo «aspetto» ----
+const PARTENZA={sfondo:'#2B070E',oro:'#E3BC6B',logo:1,nome:'DaLosco',prima:'pizzeria',
+ pizzeria:{on:1,nome:'Pizzeria',carta:'#F6EEE0',testo:'#2A1F1A',forte:'#6E1C2A',disegno:'pizza',foto:'margherita'},
+ bar:{on:1,nome:'Bar',carta:'#F6EEE0',testo:'#2A1F1A',forte:'#6E1C2A',disegno:'tazza',foto:'margherita'},
+ t:{ancora:'Ancora {timbri} e ti offriamo {premio}.',benvenuto:'I primi {benvenuto} sono il benvenuto.',pieno:'Ti offriamo {premio}',sotto:'Fai vedere il codice quando ordini.',mostra:'Mostra il codice',fai:'Fallo vedere in cassa',torna:'Torna alla tessera',preso:'Premio ritirato, buon appetito! La tessera riparte.',come:''},
+ avviso:{t:'',u:'',fino:''},
+ tasti:[{k:'crea',on:1,t:'Crea la tua pizza',s:'Base e ingredienti li scegli tu.'},{k:'salva',on:1,t:'Salva la foto del codice'},{k:'condividi',on:1,t:'Mandala a te stesso'}]};
+const LINK={crea:'../ordina/#crea',menu:'../ordina/',prenota:'https://reservation.dish.co/widget/hydra-48353c01-1b2d-4d82-8bb3-ee720c3d3f51',whatsapp:'https://wa.me/393278921023',chiama:'tel:+393278921023',instagram:'https://www.instagram.com/da_losco/',mappa:'https://www.google.com/maps/search/?api=1&query=Da%20Losco%2C%20Via%20Ugo%20Foscolo%2035%2C%2035028%20Piove%20di%20Sacco%20PD',sito:'../'};
+const testoOk=(v,max=160)=>typeof v==='string'?v.replace(/[\u0000-\u001f]+/g,' ').trim().slice(0,max):'';
+const coloreOk=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
+const linkOk=v=>typeof v==='string'&&/^(https?:\/\/|tel:|mailto:|\.\.\/)/i.test(v.trim())?v.trim().slice(0,600):'';
+// si prende solo quello che va bene: un colore scritto male o un testo vuoto lasciano com'era
+function leggiAspetto(v){
+ const A=JSON.parse(JSON.stringify(PARTENZA));let o;
+ try{o=typeof v==='string'?JSON.parse(v):v}catch(e){return A}
+ if(!o||typeof o!=='object')return A;
+ for(const k of['sfondo','oro'])if(coloreOk(o[k]))A[k]=o[k];
+ if([0,1,2,3].includes(o.logo))A.logo=o.logo;
+ A.nome=testoOk(o.nome,40)||A.nome;if(o.prima==='bar'||o.prima==='pizzeria')A.prima=o.prima;
+ for(const t of['pizzeria','bar']){const x=o[t],y=A[t];if(!x||typeof x!=='object')continue;
+  if(x.on===0)y.on=0;y.nome=testoOk(x.nome,24)||y.nome;for(const k of['carta','testo','forte'])if(coloreOk(x[k]))y[k]=x[k];
+  if(DISEGNI[x.disegno])y.disegno=x.disegno;if(['margherita','diavola','mia'].includes(x.foto))y.foto=x.foto;y.ms=+x.ms||0}
+ if(!A.pizzeria.on&&!A.bar.on)A.pizzeria.on=1;
+ if(o.t&&typeof o.t==='object')for(const k in A.t)if(typeof o.t[k]==='string')A.t[k]=testoOk(o.t[k],k==='come'?700:160)||A.t[k];
+ if(o.avviso&&typeof o.avviso==='object')A.avviso={t:testoOk(o.avviso.t,200),u:linkOk(o.avviso.u),fino:/^\d{4}-\d\d-\d\d$/.test(o.avviso.fino)?o.avviso.fino:''};
+ if(Array.isArray(o.tasti))A.tasti=o.tasti.filter(x=>x&&typeof x==='object').slice(0,14).map(x=>({k:testoOk(x.k,20),on:x.on===0?0:1,t:testoOk(x.t,60),s:testoOk(x.s,90),u:linkOk(x.u)}));
+ return A}
+// ---- i colori che si ricavano: le scritte si scelgono da sole chiare o scure, così si legge sempre ----
+const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),hex=v=>'#'+v.map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('');
+const misto=(a,b,k)=>hex(rgb(a).map((x,i)=>x+(rgb(b)[i]-x)*k));
+const lum=c=>{const[r,g,b]=rgb(c).map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
+const contrasto=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const sopra=(c,scuro='#2B070E',chiaro='#FFFFFF')=>contrasto(chiaro,c)>=contrasto(scuro,c)?chiaro:scuro;
+let A;
+function colori(){
+ const r=document.documentElement.style,T=A[tipo],m=(k,v)=>r.setProperty('--'+k,v),giorno=lum(A.sfondo)>.4,su=giorno?'#2A1F1A':'#F6EEE0';
+ m('notte',A.sfondo);m('luce',A.sfondo.toUpperCase()==='#2B070E'?'#5A1420':giorno?misto(A.sfondo,'#FFFFFF',.55):misto(A.sfondo,'#FFFFFF',.14));m('buio',giorno?misto(A.sfondo,'#000000',.1):misto(A.sfondo,'#000000',.42));
+ m('su',su);m('velo',misto(su,A.sfondo,.18));m('filo',misto(su,A.sfondo,.62));m('oro',A.oro);m('orot',contrasto(A.oro,A.sfondo)>=3?A.oro:su);m('suoro',sopra(A.oro));
+ m('panna',T.carta);m('scuro',T.testo);m('tenue',misto(T.testo,T.carta,.24));m('bordo',T.forte);m('subordo',sopra(T.forte));m('dietro',contrasto(T.forte,'#FFFFFF')>=3?T.forte:'#2A1F1A');
+ document.querySelector('meta[name=theme-color]').content=A.sfondo;
+}
+const FOTO={};
+function foto_di(t){const x=A[t];return x.foto==='mia'&&FOTO[t]?FOTO[t]:x.foto==='diavola'?'diavola.webp':'margherita.webp'}
 // ---- QR: versione 2, correzione M, byte (fino a 26 caratteri) ----
 function qr(testo){
  const N=25,dati=28,corr=16,bit=[];const metti=(v,n)=>{for(let i=n-1;i>=0;i--)bit.push(v>>i&1)};
@@ -129,40 +208,79 @@ function qr(testo){
 }
 
 // ---- disegni ----
-function chicchi(n,pieni,nuovi){
- let s='';for(let i=0;i<n;i++){const p=i<pieni,cl=p&&i>=pieni-nuovi?' class="nuovo"':'';
-  s+=`<svg viewBox="0 0 60 60" aria-hidden="true"><g transform="rotate(28 30 30)"><g${cl}>`+(p
-   ?'<ellipse cx="30" cy="30" rx="18" ry="25" fill="#5A3018"/><path d="M34 6C22 17 39 28 29 38C24 44 26 50 27 54" fill="none" stroke="#F6EEE0" stroke-width="3.4" stroke-linecap="round"/>'
-   :'<ellipse cx="30" cy="30" rx="17" ry="24" fill="none" stroke="#BFA88A" stroke-width="2" stroke-dasharray="4 5"/>')+'</g></g></svg>'}
- return `<div class="chicchi" style="grid-template-columns:repeat(${n<=6?3:n<=8?4:5},1fr)">${s}</div>`;
-}
 function pizza(n,pieni,nuovi){
- const P=(a,r)=>[(r*Math.sin(a)).toFixed(2),(-r*Math.cos(a)).toFixed(2)],g=.022;
- const fetta=(i,r)=>{const a=2*Math.PI*i/n+g,b=2*Math.PI*(i+1)/n-g,m=(a+b)/2,o=P(m,3.5),p=P(a,r),q=P(b,r);return `M${o}L${p}A${r} ${r} 0 ${b-a>Math.PI?1:0} 1 ${q}Z`};
- let s='<circle r="118" fill="#E4D2B4"/><circle r="110" fill="#EFE2CB"/>';
- for(let i=0;i<n;i++){
-  if(i>=pieni){s+=`<path d="${fetta(i,98)}" fill="none" stroke="#BFA88A" stroke-width="2" stroke-dasharray="5 6"/>`;continue}
-  const a=2*Math.PI*(i+.5)/n,w=Math.min(1,6/n),M=(r,da)=>P(a+da*w,r),[x1,y1]=M(66,-.24),[x2,y2]=M(70,.27),[x3,y3]=M(38,.02),[bx,by]=M(56,.03);
-  s+=`<g${i>=pieni-nuovi?' class="nuovo"':''}><path d="${fetta(i,103)}" fill="#C98A45"/><path d="${fetta(i,103)}" fill="none" stroke="#8F5524" stroke-width="1.5"/><path d="${fetta(i,88)}" fill="#C2372A"/>`
-   +`<ellipse cx="${x1}" cy="${y1}" rx="${10*w}" ry="${8*w}" fill="#FBF3DF"/><ellipse cx="${x2}" cy="${y2}" rx="${9*w}" ry="${10*w}" fill="#FBF3DF"/><ellipse cx="${x3}" cy="${y3}" rx="${7*w}" ry="${6*w}" fill="#FBF3DF"/>`
-   +`<path transform="translate(${bx} ${by}) rotate(${(a*180/Math.PI+35).toFixed(0)}) scale(${w})" d="M0-11C8-5 8 5 0 11C-8 5-8-5 0-11Z" fill="#3F7A35"/></g>`}
- return `<svg class="pizza" viewBox="-120 -120 240 240" aria-hidden="true">${s}</svg>`;
+ const mia=foto_di(tipo)===FOTO[tipo],F=foto_di(tipo),CX=mia?50:50.2,CY=mia?50:48.7; // il centro vero della pizza nella foto
+ const P=(g,r)=>[(CX+r*Math.sin(g)).toFixed(2)+'%',(CY-r*Math.cos(g)).toFixed(2)+'%'].join(' '),passo=2*Math.PI/n;
+ const spicchio=i=>{const a=i*passo,m=Math.max(2,Math.ceil(passo/.26)),p=[`${CX}% ${CY}%`];for(let k=0;k<=m;k++)p.push(P(a+passo*k/m,76));return p.join(',')};
+ let s=`<img class="vuota" src="${F}" alt="">`;
+ if(pieni<n){let d='';for(let i=pieni;i<=n;i++){const a=(i%n)*passo;d+=`M${CX} ${CY}L${(CX+44*Math.sin(a)).toFixed(2)} ${(CY-44*Math.cos(a)).toFixed(2)}`}s+=`<svg viewBox="0 0 100 100"><path d="${d}" stroke="#B99C7C" stroke-width=".7" stroke-dasharray="1.6 1.9" fill="none" stroke-linecap="round"/></svg>`}
+ for(let i=0;i<pieni;i++){const m=(i+.5)*passo,nuova=i>=pieni-nuovi;s+=`<i class="fetta${nuova?' nuova':''}" style="clip-path:polygon(${spicchio(i)});--x:${(3.2*Math.sin(m)).toFixed(2)}px;--y:${(-3.2*Math.cos(m)).toFixed(2)}px${nuova?`;animation-delay:${(i-pieni+nuovi)*.16}s`:''}"></i>`}
+ return s;
+}
+const CHICCO="<ellipse rx=\"15.5\" ry=\"11\" fill=\"url(#ch)\"/><path d=\"M-13.5 1.5C-7-6 5 6.5 13.6-1.6\" fill=\"none\" stroke=\"#2C1408\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><path d=\"M-9-6.4C-4-9 3-9.2 8-7\" fill=\"none\" stroke=\"#C08A5C\" stroke-width=\"1.8\" stroke-linecap=\"round\" opacity=\".7\"/>";
+const TINTE="<defs><radialGradient id=\"ch\" cx=\".38\" cy=\".3\" r=\".85\"><stop offset=\"0\" stop-color=\"#8F5B36\"/><stop offset=\".55\" stop-color=\"#5E3218\"/><stop offset=\"1\" stop-color=\"#38190A\"/></radialGradient><radialGradient id=\"pi\" cx=\".42\" cy=\".36\" r=\".75\"><stop offset=\"0\" stop-color=\"#fff\"/><stop offset=\".72\" stop-color=\"#F7F1E8\"/><stop offset=\"1\" stop-color=\"#DCCDB9\"/></radialGradient><radialGradient id=\"ta\"><stop offset=\".78\" stop-color=\"#E4D8C8\"/><stop offset=\".86\" stop-color=\"#fff\"/><stop offset=\"1\" stop-color=\"#EFE6DA\"/></radialGradient><radialGradient id=\"ca\" cx=\".45\" cy=\".42\" r=\".62\"><stop offset=\"0\" stop-color=\"#C28A4C\"/><stop offset=\".55\" stop-color=\"#A86C34\"/><stop offset=\".86\" stop-color=\"#8A4F22\"/><stop offset=\"1\" stop-color=\"#4B230D\"/></radialGradient><linearGradient id=\"co\" x1=\"0\" y1=\"0\" x2=\".25\" y2=\"1\"><stop offset=\"0\" stop-color=\"#F7C873\"/><stop offset=\".55\" stop-color=\"#D98F3A\"/><stop offset=\"1\" stop-color=\"#A85F1E\"/></linearGradient><linearGradient id=\"st\" x1=\"0\" y1=\"0\" x2=\".3\" y2=\"1\"><stop offset=\"0\" stop-color=\"#FBE3A0\"/><stop offset=\".5\" stop-color=\"#E3B24F\"/><stop offset=\"1\" stop-color=\"#B47C26\"/></linearGradient><linearGradient id=\"cu\" x1=\"0\" y1=\"0\" x2=\".3\" y2=\"1\"><stop offset=\"0\" stop-color=\"#E5544A\"/><stop offset=\"1\" stop-color=\"#9E1B22\"/></linearGradient><linearGradient id=\"fe\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#D2362A\"/><stop offset=\"1\" stop-color=\"#B0261D\"/></linearGradient></defs>";
+const SIMBOLI={"chicchi": "<g transform=\"rotate(-32) scale(1.62)\"><ellipse rx=\"15.5\" ry=\"11\" fill=\"url(#ch)\"/><path d=\"M-13.5 1.5C-7-6 5 6.5 13.6-1.6\" fill=\"none\" stroke=\"#2C1408\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><path d=\"M-9-6.4C-4-9 3-9.2 8-7\" fill=\"none\" stroke=\"#C08A5C\" stroke-width=\"1.8\" stroke-linecap=\"round\" opacity=\".7\"/></g>", "cornetti": "<g transform=\"rotate(-14) translate(0 5)\"><path d=\"M-27 12C-29-3-16-19 0-19C16-19 29-3 27 12C26 18 19 18 17 12C14 4 8 0 0 0C-8 0-14 4-17 12C-19 18-26 18-27 12Z\" fill=\"url(#co)\" stroke=\"#8A4B17\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M-8.500-17.500C-5-11-5-6-8 .6M8.500-17.500C5-11 5-6 8 .6M-19.500-9.500C-14-5.500-12.500-1-14.500 6M19.500-9.500C14-5.500 12.500-1 14.500 6\" fill=\"none\" stroke=\"#9A5A1F\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><path d=\"M-4-15.500C-1.500-16.300 1.500-16.300 4-15.500M-16-13C-14.500-14.200-13-15-11.500-15.800\" fill=\"none\" stroke=\"#FFE3A8\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\".8\"/></g>", "stelle": "<path d=\"M0-26L7.600-9.200L25.800-7.300L12.200 5L16.100 22.900L0 13.700L-16.100 22.900L-12.200 5L-25.800-7.300L-7.600-9.200Z\" fill=\"url(#st)\" stroke=\"#9C6A1C\" stroke-width=\"2\" stroke-linejoin=\"round\"/>", "cuori": "<path d=\"M0 24C-15 13-25 4-25-8C-25-17-18.500-22-12-22C-6.500-22-2-19 0-14.500C2-19 6.500-22 12-22C18.500-22 25-17 25-8C25 4 15 13 0 24Z\" fill=\"url(#cu)\" stroke=\"#7E1318\" stroke-width=\"1.600\" stroke-linejoin=\"round\"/><path d=\"M-18-9C-18-13-15.500-15.600-12-15.800\" fill=\"none\" stroke=\"#FFC2B8\" stroke-width=\"2.600\" stroke-linecap=\"round\" opacity=\".85\"/>", "fette": "<path d=\"M0 26L-20.500-13C-8-20 8-20 20.500-13Z\" fill=\"url(#fe)\" stroke=\"#8E1D16\" stroke-width=\"1.200\" stroke-linejoin=\"round\"/><path d=\"M-22.500-13.500C-9-22.500 9-22.500 22.500-13.500C24.500-17 23.500-20.500 20.500-22C8-29 -8-29-20.500-22C-23.500-20.500-24.500-17-22.500-13.500Z\" fill=\"url(#co)\" stroke=\"#8A4B17\" stroke-width=\"1.400\" stroke-linejoin=\"round\"/><ellipse cx=\"-6.500\" cy=\"-9.500\" rx=\"6\" ry=\"4.600\" fill=\"#FFF7E6\"/><ellipse cx=\"8.500\" cy=\"-6.500\" rx=\"4.800\" ry=\"5.400\" fill=\"#FFF7E6\"/><ellipse cx=\"-1\" cy=\"6\" rx=\"4.600\" ry=\"5.200\" fill=\"#FFF7E6\"/><path d=\"M1.500-2.500C5-5 9 .5 7.500 4.500C3.500 4.500 .5 1.500 1.500-2.500Z\" fill=\"#3F7A35\"/>"};
+// come stanno i timbri nel quadrato: quanti per riga, da 2 a 20
+const RIGHE={2:[2],3:[3],4:[2,2],5:[2,3],6:[3,3],7:[2,3,2],8:[3,2,3],9:[3,3,3],10:[3,4,3],11:[4,3,4],12:[4,4,4],13:[4,5,4],14:[5,4,5],15:[5,5,5],16:[4,4,4,4],17:[4,5,4,4],18:[4,5,5,4],19:[5,4,5,5],20:[5,5,5,5]};
+function griglia(simbolo){return(n,pieni,nuovi)=>{
+ const R=RIGHE[n]||[5,5,5,5],m=Math.max(...R),l=Math.min((100-2.6*(m-1))/m,(100-2.6*(R.length-1))/R.length,31);let i=0,s='';
+ for(const q of R){s+='<div>';for(let k=0;k<q;k++,i++){const p=i<pieni,nuovo=p&&i>=pieni-nuovi;
+  s+=`<svg viewBox="-31 -31 62 62" aria-hidden="true">${p?`<g class="chicco${nuovo?' nuovo':''}">${simbolo==='bolli'?`<circle r="28" fill="var(--bordo)"/><circle r="24.500" fill="none" stroke="var(--subordo)" stroke-width="1.200" opacity=".7"/><image href="logo_bianco.webp" x="-21" y="-21" width="42" height="42" style="${sopra(A[tipo].forte)==='#FFFFFF'?'':'filter:invert(1)'}"/>`:SIMBOLI[simbolo]}</g>`:`<circle r="25" fill="none" stroke="var(--tenue)" stroke-width="1.600" stroke-dasharray="4 5" opacity=".55"/><text y="6.500" text-anchor="middle" font-size="18" font-weight="600" fill="var(--tenue)" opacity=".5">${i+1}</text>`}</svg>`}s+='</div>'}
+ return `<span class="griglia" style="--l:${l.toFixed(2)}%">${s}</span>`}}
+function caffe(n,pieni,nuovi){
+ let s='<circle r="104" fill="url(#pi)"/><circle r="103" fill="none" stroke="#CDBBA3" stroke-width="1.4"/><circle r="71" fill="none" stroke="#E2D5C3" stroke-width="5"/>'
+  +'<path d="M50-11H84Q97-11 97 0T84 11H50" fill="#fff" stroke="#D3C3AE" stroke-width="1.5"/><path d="M60-4.5H81Q88-4.5 88 0T81 4.5H60Z" fill="#E9DFD1"/>'
+  +'<circle r="60" fill="url(#ta)" stroke="#D3C3AE" stroke-width="1"/><circle r="48" fill="#EADFD0"/>';
+ if(pieni>0){const r=23+25*Math.min(1,pieni/n);s+=`<circle class="caffe" r="${r.toFixed(1)}" fill="url(#ca)"/><path d="M${-r*.55} ${r*.1}C${-r*.4} ${-r*.5} ${r*.35} ${-r*.55} ${r*.5} ${-r*.05}" fill="none" stroke="#E3B673" stroke-width="${(r*.09).toFixed(1)}" stroke-linecap="round" opacity=".65"/><path d="M${-r*.3} ${r*.42}C${-r*.05} ${r*.6} ${r*.3} ${r*.5} ${r*.45} ${r*.3}" fill="none" stroke="#E3B673" stroke-width="${(r*.07).toFixed(1)}" stroke-linecap="round" opacity=".5"/>`}
+ for(let i=0;i<n;i++){const a=2*Math.PI*i/n,x=(128*Math.sin(a)).toFixed(1),y=(-128*Math.cos(a)).toFixed(1),g=(i*360/n+22).toFixed(0),p=i<pieni,nuovo=p&&i>=pieni-nuovi,sc=n>14?.72:n>11?.86:1;
+  s+=`<g transform="translate(${x} ${y}) rotate(${g}) scale(${sc})"><g class="chicco${nuovo?' nuovo':''}">${p?CHICCO:'<ellipse rx="14.5" ry="10" fill="none" stroke="#BFA88A" stroke-width="1.8" stroke-dasharray="3.5 4"/>'}</g></g>`}
+ return `<svg viewBox="-150 -150 300 300" aria-hidden="true">${s}</svg>`;
+}
+const DISEGNI={pizza,tazza:caffe,bolli:griglia('bolli'),fette:griglia('fette'),chicchi:griglia('chicchi'),cornetti:griglia('cornetti'),stelle:griglia('stelle'),cuori:griglia('cuori')};
+function festa(){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const c='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -14 36 28">'+TINTE+CHICCO+'</svg>');
+ let s='';for(let i=0;i<22;i++){const r=(a,b)=>(a+Math.random()*(b-a)).toFixed(2);s+=`<i style="left:${r(-4,94)}%;--t:${r(2.4,4.4)}s;--r:${r(0,1.5)}s;--sx:${r(-70,70)}px;--g:${r(-520,520)}deg;background-image:url(${A[tipo].disegno==='pizza'||A[tipo].disegno==='fette'?'basilico.webp':`'${c}'`});scale:${r(.6,1.15)}"></i>`}
+ $('pioggia').innerHTML=s;setTimeout(()=>$('pioggia').innerHTML='',6500);
 }
 
+let girata=false;
+function gira(v){girata=v;$('carta').classList.toggle('girata',v);$('carta').setAttribute('aria-label',v?'Codice della tessera: '+$('numero').textContent+'. Tocca per tornare alla tessera':$('sotto').textContent+'. Tocca per il codice')}
+const timbri=n=>n===1?'un timbro':n+' timbri';
+const metti=(t,o)=>t.replace(/\{(timbri|premio|benvenuto|totale|cosa)\}/g,(x,k)=>k in o?o[k]:'');
+const riga=(classe,testo)=>{const e=document.createElement('span');e.className=classe;e.style.display='block';e.textContent=testo;return e};
+const attive=()=>[A.prima,A.prima==='bar'?'pizzeria':'bar'].filter(t=>A[t].on);
+function cornice(){
+ // il logo, le due linguette, l'avviso e i tasti
+ const m=$('marca');m.textContent='';const im=(c,u,w,hh,a)=>{const e=new Image(w,hh);e.className=c;e.src=u;e.alt=a;m.append(e)};
+ if(A.logo===1||A.logo===3)im('t',lum(A.sfondo)>.4?'logo_chiaro.webp':'logo_scuro.webp',360,360,A.logo===3?A.nome:'');
+ if(A.logo===1||A.logo===2)im('s','dalosco.webp',840,143,'DaLosco');
+ if(A.logo===0||A.logo===3){const e=document.createElement('b');e.textContent=A.nome;m.append(e)}
+ const l=attive();if(!l.includes(tipo))tipo=l[0];
+ const c=$('scelta');c.hidden=l.length<2;c.textContent='';for(const t of l){const e=document.createElement('button');e.type='button';e.dataset.t=t;e.textContent=A[t].nome;e.onclick=()=>{tipo=t;mostra();aggiorna();giro()};c.append(e)}
+ const v=A.avviso,oggi=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),e=$('avviso');e.hidden=!v.t||(v.fino&&oggi>v.fino);
+ e.innerHTML='<span></span>'+(v.u?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>':'');e.firstChild.textContent=v.t;
+ e.removeAttribute('href');if(v.u&&!PROVA){e.href=v.u;if(/^http/.test(v.u)){e.target='_blank';e.rel='noopener'}}
+ const z=$('tasti');z.textContent='';let due=null;
+ for(const x of A.tasti){if(!x.on||!x.t)continue;const u=x.u||LINK[x.k]||'',azione=x.k==='salva'||x.k==='condividi';if(!u&&!azione)continue;
+  const b=document.createElement(azione?'button':'a');if(azione){b.type='button';b.onclick=PROVA?null:x.k==='salva'?salva:condividi}else if(!PROVA){b.href=u;if(/^http/.test(u)){b.target='_blank';b.rel='noopener'}}
+  if(x.k==='crea'){b.className='crea';b.innerHTML='<div><h2></h2><p></p></div><img src="diavola.webp" alt="" width="420" height="420">';b.querySelector('h2').textContent=x.t;b.querySelector('p').textContent=x.s;z.append(b);due=null;continue}
+  b.className='btn';b.textContent=x.t;if(!due){due=document.createElement('div');due.className='due';z.append(due)}due.append(b)}
+ $('tMostra').textContent=A.t.mostra;$('tFai').textContent=A.t.fai;$('tTorna').textContent=A.t.torna;
+}
 function mostra(nuovi=0){
- const T=TIPI[tipo],k=fatti(tipo),b=benv(tipo),pieni=Math.min(k,T.n);
- history.replaceState(null,'',indirizzo());mem.set('dl_tipo',tipo);
+ const T=TIPI[tipo],k=fatti(tipo),b=benv(tipo),pieni=Math.min(k,T.n),piena=k>=T.n,X=A[tipo],o={premio:T.premio,cosa:T.cosa,totale:T.n,benvenuto:b,timbri:timbri(Math.max(0,T.n-k))};
+ if(!PROVA)history.replaceState(null,'',indirizzo());mem.set('dl_tipo',tipo);colori();
  document.querySelectorAll('.scelta button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tipo));
- $('titolo').textContent=T.titolo;
- $('regola').textContent=`Un timbro per ${T.cosa}. A ${T.n} timbri ti offriamo ${T.premio}.`;
- $('disegno').innerHTML=(tipo==='bar'?chicchi:pizza)(T.n,pieni,nuovi);
- $('conto').textContent=k===0?'Ancora nessun timbro':k>T.n?`${T.n} timbri su ${T.n}, più ${k-T.n} per la prossima`:k===1?`1 timbro su ${T.n}`:`${k} timbri su ${T.n}`;
- if(b&&k<T.n)$('conto').textContent+=stato[tipo]===0?`: benvenuto, i primi ${b} te li offriamo noi`:` (${b} di benvenuto)`;
- $('premio').hidden=k<T.n;$('premioT').textContent='Ti offriamo '+T.premio;
- $('mostra').textContent='Fai vedere questo codice in cassa';
- $('qr').innerHTML=qr('DL:'+T.l+'-'+id);$('numero').textContent=T.l+' '+id.slice(0,4)+' '+id.slice(4);
- prepara();
- $('spiega').textContent=`Un timbro per ${T.cosa}. Fai vedere il codice in cassa: il timbro compare qui dopo pochi secondi. A ${T.n} timbri ti offriamo ${T.premio} e la tessera riparte. Le tessere del bar e della pizzeria contano separate. I premi non si cambiano in denaro.`;
+ const t=$('tavola'),mia=X.disegno==='pizza'&&X.foto==='mia'&&FOTO[tipo];t.style.setProperty('--foto',`url(${foto_di(tipo)})`);t.innerHTML=DISEGNI[X.disegno](T.n,pieni,Math.min(nuovi,pieni));
+ t.className='tavola'+(mia?' mia':'')+(piena?' intera':'')+(piena&&nuovi>0?' festa':'');
+ const z=$('sotto');z.textContent='';
+ if(piena)z.append(riga('grande',metti(A.t.pieno,o)),riga('riga',metti(A.t.sotto,o)+(k>T.n?` Hai già ${timbri(k-T.n)} per la prossima.`:'')));
+ else{const c=document.createElement('span');c.className='conto';c.innerHTML=`<span class="num">${k}</span><span class="su">su ${T.n}</span>`;z.append(c,riga('riga',metti(A.t.ancora,o)+(b&&stato[tipo]===0&&A.t.benvenuto?' '+metti(A.t.benvenuto,o):'')))}
+ $('qr').innerHTML=qr('DL:'+T.l+'-'+id).replace('<svg','<svg class="q"');$('numero').textContent=T.l+' '+id.slice(0,4)+' '+id.slice(4);
+ $('spiega').textContent=A.t.come||`Un timbro per ${T.cosa}. Fai vedere il codice in cassa: il timbro compare qui dopo pochi secondi. A ${T.n} timbri ti offriamo ${T.premio} e la tessera riparte.${attive().length>1?` Le tessere «${A.pizzeria.nome}» e «${A.bar.nome}» contano separate.`:''} I premi non si cambiano in denaro.`;
+ gira(girata);prepara();
+ if(piena&&nuovi>0)setTimeout(festa,700);
 }
 
 async function doc(nome){
@@ -172,61 +290,117 @@ async function doc(nome){
  const o={};for(const[k,v]of Object.entries((await r.json()).fields||{}))o[k]=v.integerValue!==undefined?+v.integerValue:v.doubleValue!==undefined?+v.doubleValue:v.stringValue;
  return o;
 }
-let inCorso=false,pronta=false;
+let inCorso=false,pronta=false,parola;
+function dico(t,ms=0){clearTimeout(parola);$('stato').textContent=t;if(ms)parola=setTimeout(()=>$('stato').textContent='',ms)}
+// il timbro arriva mentre il cliente tiene il codice in vista: la tessera si gira da sola e la fetta cade al suo posto
+function arrivati(nuovi){
+ const fai=()=>{mostra(nuovi);if(navigator.vibrate)navigator.vibrate(nuovi>0&&fatti(tipo)>=TIPI[tipo].n?[60,70,60,70,160]:60)};
+ if(girata){gira(false);setTimeout(fai,430)}else fai();
+}
 async function aggiorna(){
- if(inCorso||document.hidden)return;inCorso=true;
+ if(inCorso||document.hidden||PROVA)return;inCorso=true;
  try{
   // si guardano tutte e due: se in cassa timbrano l'altra tessera, si passa a quella
   for(const t of [tipo,tipo==='bar'?'pizzeria':'bar']){
-  const d=await doc(TIPI[t].l+'-'+id),n=Math.max(0,Math.round(d.timbri||0)),pr=Math.max(0,Math.round(d.premi||0)),prima=stato[t],cambiaPremi=pr!==premi[t];
-  if(cambiaPremi){premi[t]=pr;mem.set('dl_premi_'+t,pr);if(n===prima&&t===tipo)mostra()}
-  $('stato').textContent='';
-  if(n!==prima){stato[t]=n;mem.set('dl_timbri_'+t,n);if(t!==tipo&&n>prima&&pronta)tipo=t;if(t===tipo){mostra(Math.max(0,n-prima));if(n>prima&&navigator.vibrate)navigator.vibrate(60)}}}
-  pronta=true;
- }catch(e){$('stato').textContent='Non riesco ad aggiornare i timbri. Controlla la connessione: il codice funziona lo stesso.'}
+   if(!A[t].on)continue;
+   const d=await doc(TIPI[t].l+'-'+id),n=Math.max(0,Math.round(d.timbri||0)),pr=Math.max(0,Math.round(d.premi||0)),prima=stato[t],presi=pr-premi[t];
+   if(n===prima&&!presi)continue;
+   premi[t]=pr;mem.set('dl_premi_'+t,pr);stato[t]=n;mem.set('dl_timbri_'+t,n);
+   if(!pronta){if(t===tipo)mostra();continue}
+   if(presi>0){tipo=t;girata=false;mostra();dico(A.t.preso,9000)}
+   else if(n>prima){tipo=t;arrivati(n-prima)}
+   else if(t===tipo)mostra();
+  }
+  pronta=true;if($('stato').dataset.rete){delete $('stato').dataset.rete;dico('')}
+ }catch(e){$('stato').dataset.rete=1;dico('Non riesco ad aggiornare i timbri. Il codice funziona lo stesso.')}
  inCorso=false;
 }
+// le regole (timbri, premio) e l'aspetto: l'ultima volta restano sul telefono, così la tessera si apre subito già giusta
+function applica(r){
+ let c=false;
+ for(const t in TIPI){const T=TIPI[t],n=r[t+'N'],b=r[t+'Benv'];if(n>=2&&n<=20&&n!==T.n){T.n=n;c=true}if(b>=0&&b<=5&&b!==T.benv){T.benv=b;c=true}for(const k of['Premio','Cosa']){const v=testoOk(r[t+k],120);if(v&&v!==T[k.toLowerCase()]){T[k.toLowerCase()]=v;c=true}}}
+ const a=JSON.stringify(leggiAspetto(r.aspetto||'{}'));if(a!==JSON.stringify(A)){A=JSON.parse(a);c=true;cornice()}
+ return c}
+async function fotoMie(){
+ for(const t of['pizzeria','bar']){const x=A[t];if(!x.on||x.disegno!=='pizza'||x.foto!=='mia'||!x.ms)continue;
+  let b=mem.get('dl_foto_'+t+'_ms')===String(x.ms)?mem.get('dl_foto_'+t):null;
+  if(!b){try{b=(await doc('foto_'+t)).b;if(b){mem.set('dl_foto_'+t,b);mem.set('dl_foto_'+t+'_ms',x.ms)}}catch(e){}}
+  if(b&&/^[A-Za-z0-9+/=]+$/.test(b)){const u='data:image/jpeg;base64,'+b;if(FOTO[t]!==u){FOTO[t]=u;if(t===tipo)mostra()}}}}
 async function regole(){
- try{const r=await doc('regole');let c=false;
-  for(const t in TIPI){const T=TIPI[t],n=r[t+'N'],b=r[t+'Benv'];if(n>=2&&n<=20&&n!==T.n){T.n=n;c=true}if(b>=0&&b<=5&&b!==T.benv){T.benv=b;c=true}for(const k of['Premio','Cosa']){const v=r[t+k];if(v&&v!==T[k.toLowerCase()]){T[k.toLowerCase()]=v;c=true}}}
-  if(c)mostra()}catch(e){}
+ try{const r=await doc('regole');if(applica(r))mostra();mem.set('dl_regole',JSON.stringify(r));fotoMie()}catch(e){}
 }
-document.querySelectorAll('.scelta button').forEach(b=>b.onclick=()=>{tipo=b.dataset.t;mostra();aggiorna();giro()});
+$('carta').onclick=()=>{gira(!girata);if(girata){aggiorna();giro()}};
+
+// ---- sulla schermata Home ----
 const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-$('come').textContent=ios?'Per averla come un\u2019app: tocca Condividi, poi «Aggiungi alla schermata Home».':'Per averla come un\u2019app: apri il menu del browser e tocca «Aggiungi a schermata Home».';
-// la foto: il codice con il logo, da tenere in galleria
+const dentroApp=/Instagram|FBAN|FBAV|WhatsApp|Line\//.test(navigator.userAgent),gia=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let invito=null;
+// l'iPhone tiene l'indirizzo della pagina, col codice dentro; Android ha bisogno del foglio con nome e icona
+if(!ios&&!PROVA){const l=document.createElement('link');l.rel='manifest';l.href='app.webmanifest';document.head.append(l)}
+$('metti').hidden=gia&&!PROVA;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();invito=e});
+addEventListener('appinstalled',()=>{$('metti').hidden=true;dico('Fatto: la trovi tra le app del telefono.',9000)});
+const ICO={cond:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>',piu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',punti:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',fuori:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>'};
+$('metti').onclick=async()=>{
+ if(PROVA)return;
+ if(invito){const i=invito;invito=null;i.prompt();const r=await i.userChoice;if(r.outcome==='accepted')$('metti').hidden=true;return}
+ const p=dentroApp?[[ICO.punti,'Tocca il menu in alto'],[ICO.fuori,ios?'Scegli «Apri in Safari»':'Scegli «Apri nel browser»']]:ios?[[ICO.cond,'Tocca «Condividi», la freccia in basso'],[ICO.piu,'Scorri e scegli «Aggiungi alla schermata Home»']]:[[ICO.punti,'Apri il menu del browser'],[ICO.piu,'Scegli «Aggiungi a schermata Home»']];
+ $('comeT').textContent=dentroApp?'Prima aprila nel browser':'Due tocchi e ce l\u2019hai';
+ $('passi').innerHTML=p.map(x=>`<li><span>${x[0]}</span>${x[1]}</li>`).join('');$('come').showModal();
+};
+$('chiudi').onclick=()=>$('come').close();
+// aprire il link di un amico non deve cancellare la propria tessera
+if(!PROVA&&mio&&delLink&&mio!==delLink){
+ $('qualeP').textContent=`Su questo telefono c\u2019è la tessera ${mio.slice(0,4)} ${mio.slice(4)}. Il link ne porta un\u2019altra, ${delLink.slice(0,4)} ${delLink.slice(4)}.`;
+ $('mia').onclick=()=>$('quale').close();
+ $('altra').onclick=()=>{id=delLink;mem.set('dl_codice',id);for(const t in stato){stato[t]=0;premi[t]=0;mem.set('dl_timbri_'+t,0);mem.set('dl_premi_'+t,0)}pronta=false;quale='';$('quale').close();mostra();aggiorna()};
+ $('quale').showModal();
+}
+// ---- la foto: il codice con il logo, da tenere in galleria ----
 async function foto(){
  const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
  const carica=async u=>{const i=new Image();i.src=u;await i.decode();return i};
  const logo=await carica('dalosco.webp'),q=await carica('data:image/svg+xml,'+encodeURIComponent(qr('DL:'+TIPI[tipo].l+'-'+id).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="780" height="780"')));
  try{await document.fonts.load('700 60px Titoli')}catch(e){}
- x.fillStyle='#3B0B14';x.fillRect(0,0,1080,1350);x.drawImage(logo,190,70,700,700*143/840);
+ x.fillStyle=lum(A.sfondo)>.4?'#3B0B14':A.sfondo;x.fillRect(0,0,1080,1350);x.drawImage(logo,190,70,700,700*143/840);
  x.fillStyle='#fff';x.fillRect(110,250,860,930);x.imageSmoothingEnabled=false;x.drawImage(q,150,280,780,780);
  x.textAlign='center';x.fillStyle='#1B0408';x.font='700 64px ui-monospace,Menlo,Consolas,monospace';x.fillText(TIPI[tipo].l+' '+id.slice(0,4)+' '+id.slice(4),540,1140);
- x.fillStyle='#F3D793';x.font='700 52px Titoli,Georgia,serif';x.fillText('Falla vedere in cassa',540,1275);
+ x.fillStyle='#F3D793';x.font='700 52px Titoli,Georgia,serif';x.fillText(A.t.fai,540,1275,980);
  return new Promise(ok=>c.toBlob(ok,'image/png'));
 }
 // si prepara prima: alcuni telefoni aprono «condividi» solo subito dopo il tocco
-let pronta_foto=null,quale='';
+var pronta_foto=null,quale='';
 function prepara(){if(quale===tipo)return;quale=tipo;pronta_foto=null;const t=tipo;foto().then(b=>{if(t===tipo)pronta_foto=new File([b],'Tessera DaLosco.png',{type:'image/png'})}).catch(()=>{})}
 const puo=f=>f&&navigator.canShare&&navigator.canShare({files:[f]});
-const errore=()=>{$('stato').textContent='Non riesco a creare la foto. Fai uno screenshot del codice: va bene lo stesso.'};
-$('salva').onclick=async()=>{
- const f=pronta_foto;if(!f){errore();return}
+async function salva(){
+ const f=pronta_foto;if(!f){dico('Non riesco a creare la foto. Fai uno screenshot del codice: va bene lo stesso.',9000);return}
  if(ios&&puo(f)){try{await navigator.share({files:[f]})}catch(e){}return} // su iPhone: «Salva immagine» o «Salva su File»
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);
- $('stato').textContent='Foto salvata: la trovi in galleria o nei download.';
-};
-$('condividi').onclick=async()=>{
+ dico('Foto salvata: la trovi in galleria o nei download.',9000);
+}
+async function condividi(){
  const testo='La mia tessera DaLosco, da far vedere in cassa: '+indirizzo(),f=pronta_foto;
  if(navigator.share){try{await navigator.share(puo(f)?{files:[f],text:testo}:{text:testo})}catch(e){}return}
  window.open('https://wa.me/?text='+encodeURIComponent(testo),'_blank','noopener');
-};
+}
 // aggiorna spesso appena aperta (è il momento della cassa), poi più piano
 let da=Date.now(),timer;function giro(){da=Date.now();clearTimeout(timer);passo()}
 function passo(){timer=setTimeout(async()=>{await aggiorna();passo()},Date.now()-da<180000?4000:30000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){aggiorna();giro()}});
-mostra();aggiorna();regole();giro();
+// si parte con quello che c'era l'ultima volta; alla prima visita si aspetta un attimo l'aspetto vero, se no cambia colore sotto gli occhi
+const vista=()=>$('tutto').classList.remove('attesa');
+document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true">'+TINTE+'</svg>');
+A=leggiAspetto('{}');
+if(PROVA){
+ $('prova').hidden=false;for(const t in stato){stato[t]=0;premi[t]=1}
+ const r=PROVA.r&&typeof PROVA.r==='object'?PROVA.r:{};if(PROVA.t==='bar'||PROVA.t==='pizzeria')tipo=PROVA.t;A=null;applica(r);
+ const n=Math.max(0,Math.min(40,+PROVA.n||0));stato[tipo]=n;stato[tipo==='bar'?'pizzeria':'bar']=n;mostra();if(PROVA.g)gira(true);fotoMie();vista();
+}else{
+ let prima=null;try{prima=JSON.parse(mem.get('dl_regole'))}catch(e){}
+ if(prima&&typeof prima==='object')applica(prima);
+ cornice();mostra();fotoMie();aggiorna();giro();
+ const r=regole();if(prima)vista();else{r.then(vista);setTimeout(vista,900)}
+}
 </script>
 </body>
 </html>
