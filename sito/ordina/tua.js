@@ -184,7 +184,7 @@ function ordina(){
   if(m||p){const i=+(m||p).dataset[m?'meno':'piu'],r=carrello[i],giu=f.scrollTop;if(nome)mem.set('dl_chi',{...mem.get('dl_chi'),n:nome.value.trim()});if(p)r.q=Math.min(20,r.q+1);else if(--r.q<(voci[r.id].m||1))carrello.splice(i,1);barra();ordina();if(velo())velo().firstChild.scrollTop=giu}
   if(e.target.closest('[data-online]')){d.close();$('vedi').click()}
   // il resto del menù: si chiude la pizza e la pagina sotto parte dal primo piatto che non è una pizza; la scatola resta piena
-  if(e.target.closest('[data-resto]')){d.close();const k=C.cat.find(k=>k.voci.some(v=>!v.pz&&!cucinaVia(v)));document.getElementById(k?.n.toLowerCase().replace(/[^a-z]+/g,'-'))?.scrollIntoView({behavior:calmo?'auto':'smooth'})}})}
+  if(e.target.closest('[data-resto]')){const k=C.cat.find(k=>k.voci.some(v=>!v.pz&&!cucinaVia(v))),dove=()=>document.getElementById(k?.n.toLowerCase().replace(/[^a-z]+/g,'-'))?.scrollIntoView();d.addEventListener('close',()=>setTimeout(dove,30),{once:true});d.close()}})}
 function mandato(){const f=foglio('<h2>L\'hai mandato?</h2><p>L\'ordine parte solo se premi invio su WhatsApp. Poi ti rispondiamo lì per confermare.</p><button type="button" class="tx-k pieno" data-si>Sì, mandato</button><button type="button" class="tx-k vuoto" data-no>No, torna all\'ordine</button>');
  f.querySelector('[data-si]').onclick=()=>{carrello=[];barra();velo()?.remove();dico('Grazie! Ti rispondiamo su WhatsApp.',4000)};f.querySelector('[data-no]').onclick=ordina}
 
