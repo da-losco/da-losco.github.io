@@ -144,7 +144,7 @@ const cucinaVia=v=>S.noCucina&&!v.pz&&v.r===1;
 // le foto dei piatti: una lettura per foto, solo quando sta per comparire, e poi resta nel telefono
 const FOTO=new Map();let occhio=null,SITO={};
 // le foto dei piatti che sono già sul sito (stesso elenco della pagina principale)
-const ALTRI={'la-dalosco':'la-da-losco','costata-di-manzo':'costata','tagliata-rucola-e-grana':'tagliata','arrosticini-di-black-angus-6-pezzi':'arrosticini-di-black-angus','arrosticini-di-black-angus-10-pezzi':'arrosticini-di-black-angus'};
+const ALTRI={'la-dalosco':'la-da-losco','costata-di-manzo':'costata','tagliata-rucola-e-grana':'tagliata','arrosticini-di-black-angus-6-pezzi':'arrosticini','arrosticini-di-black-angus-10-pezzi':'arrosticini'};
 const delSito=v=>v.nf?null:SITO[ALTRI[v.id]||v.id]||null,haFoto=v=>!!(v.f||delSito(v));
 fetch('../piatti/elenco.json').then(r=>r.json()).then(l=>{for(const x of l)SITO[x.file.replace(/\.jpg$/,'')]='../piatti/'+x.file;if(C&&!document.querySelector('dialog[open]')){firma='';aggiorna()}}).catch(()=>{});
 function foto(v){if(!v.f){const u=delSito(v);return u?Promise.resolve(u):Promise.reject()}const k=v.id+'@'+v.f;if(!FOTO.has(k))FOTO.set(k,(async()=>{let m=null;
