@@ -19,15 +19,21 @@ const piuP=p=>'+'+(p%1?n2(p).replace('.',','):p||0),senzaTasto=n=>n.replace('*',
 const pezziDi=x=>SUOI[x]||(id=>id&&!NIENTE.includes(id)&&(RIT[id]||tuaD(id))?[id]:[])(aggDi(x)?.id),siVede=x=>x==='pomodoro'||x==='fior di latte'||/^crema di (zucca|tartufo)/.test(x)||pezziDi(x).length>0;
 // posti sempre uguali per lo stesso ingrediente
 const caso=s=>{let x=7;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}};
-function sparsi(id,n,R){const c=caso(id),l=[];let k=1.5,g=0;while(l.length<n){const a=c()*6.283,r=Math.sqrt(c())*R,x=r*Math.cos(a),y=r*Math.sin(a);if(l.every(p=>(p[0]-x)**2+(p[1]-y)**2>(R*k/Math.sqrt(n))**2))l.push([x,y,c()*360]);if(++g%60===0)k*=.93}return l}
+function sparsi(id,n,R,lato=''){const c=caso(id),l=[];let k=lato?1.05:1.5,g=0;while(l.length<n){const a=c()*6.283,r=Math.sqrt(c())*R,x=r*Math.cos(a),y=r*Math.sin(a);if((!lato||(lato==='s'?x<-5.5:x>5.5))&&l.every(p=>(p[0]-x)**2+(p[1]-y)**2>(R*k/Math.sqrt(n))**2))l.push([x,y,c()*360]);if(++g%60===0)k*=.93}return l}
 const taglio=([W,H],[x,y,w,a])=>`aspect-ratio:${w}/${a};background-size:${n2(W/w*100)}% ${n2(H/a*100)}%;background-position:${(x/(W-w)*100).toFixed(3)}% ${(y/(H-a)*100).toFixed(3)}%`;
 const disegnino=id=>`<svg viewBox="-20 -20 40 40" aria-hidden="true">${tuaPezzo(id,0,0,0,.45)}</svg>`;
-// una porzione di un ingrediente sopra la pizza; «-2» è la doppia porzione, che cade in altri posti
-function porzione(chiave,id,cade){
- const r=RIT[id],due=chiave!==id,[q,R0,z]=SP[id]||[Math.min(12,(tuaD(id)||[])[3]||8),30,3],R=due&&!R0?19:R0,fisso=id==='rucola'&&!due,P=fisso?RUCOLA:sparsi(chiave,q,R);let o='';
+// una porzione di un ingrediente sopra la pizza; «-2» è la doppia porzione, che cade in altri posti; lato «s» o «d» = solo su metà
+function porzione(chiave,id,cade,lato=''){
+ const r=RIT[id],due=chiave.startsWith(id+'-2'),[q0,R0,z]=SP[id]||[Math.min(12,(tuaD(id)||[])[3]||8),30,3],spirale=id==='crema-di-pistacchio',q=lato&&q0>1?Math.ceil(q0*.56):q0,R=(due||lato&&!spirale)&&!R0?19:R0,fisso=id==='rucola'&&!due&&!lato,P=fisso?RUCOLA:sparsi(due?id+'-2':id,q,R,spirale?'':lato);let o='';
  for(let i=0;i<q;i++){let s='aspect-ratio:1',w=10,a=10;if(r){const m=r[2][i%r[2].length];w=m[2]/7.8;a=m[3]/7.8;s=`background-image:url(${r[0]});${taglio(r[1],m)}`}
   const[x,y,g]=P[i];o+=`<i class="tx-i${cade?' cade':''}" style="${s};left:${n2(fisso?x:50+x-w/2)}%;top:${n2(fisso?y:50+y-a/2)}%;width:${n2(w)}%;--r:${fisso||q===1?0:g|0}deg;--t:${i*(q>8?38:62)}ms">${r?'':disegnino(id)}</i>`}
- const e=document.createElement('div');e.className='tx-y';e.dataset.g=chiave;e.style.zIndex=z;e.innerHTML=o;return e}
+ const e=document.createElement('div');e.className='tx-y';e.dataset.g=chiave;e.style.zIndex=z;if(lato&&spirale)e.style.clipPath=lato==='s'?'inset(-9% 50% -9% -9%)':'inset(-9% -9% -9% 50%)';e.innerHTML=o;return e}
+// gli ingredienti partono dal tasto che hai toccato e volano sulla pizza, uno dietro l'altro
+let mano=null;
+function vola(g){const T=tx.getBoundingClientRect(),l=[...g.children],m=mano;l.forEach((e,i)=>{const r=e.getBoundingClientRect(),w=e.offsetWidth,a=e.offsetHeight,cx=r.x+r.width/2,cy=r.y+r.height/2,dx=m.x-cx,dy=m.y-cy,c=caso(g.dataset.g+i),alto=60+c()*70,giro0=parseFloat(e.style.getPropertyValue('--r'))||0,gira=(c()<.5?-1:1)*(140+c()*180),K=[];
+  for(let k=0;k<=10;k++){const t=k/10,u=1-t,s=t<.62?.34+1.1*t/.62:1.44-.44*(t-.62)/.38;K.push({translate:`${n2(dx*u)}px ${n2(dy*u-alto*4*t*u)}px`,scale:n2(s),rotate:`${n2(giro0+gira*u*u)}deg`,opacity:t<.05?0:1})}
+  const f=e.cloneNode(true);f.classList.remove('cade');f.style.cssText+=`;left:${n2(cx-T.x-w/2)}px;top:${n2(cy-T.y-a/2)}px;width:${w}px;height:${a}px;z-index:15;pointer-events:none`;tx.append(f);e.style.visibility='hidden';
+  f.animate(K,{duration:470+c()*130,delay:i*(l.length>9?26:46),easing:'linear',fill:'both'}).finished.catch(()=>{}).then(()=>{e.style.visibility='';f.remove();e.animate([{scale:1.09},{scale:.97,offset:.5},{scale:1}],{duration:170,easing:'ease-out'})})})}
 const FOGLI={},carica=s=>FOGLI[s]??=new Promise(f=>{const i=new Image();i.onload=i.onerror=()=>f();i.src=s});
 
 // ---- la schermata ----
@@ -35,15 +41,15 @@ const SCATOLA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const d=document.createElement('dialog');d.id='dT';d.setAttribute('aria-labelledby','txN');
 d.innerHTML=`<div class="tx" tabindex="-1"><div class="tx-t"><button type="button" data-f="esci" aria-label="Esci">×</button><button type="button" class="tx-borsa" data-f="borsa">${SCATOLA}<span hidden></span><i class="tx-n" hidden></i></button></div>
 <div class="tx-b"><img class="tx-pala" data-s="tua/pala.webp" alt=""><div class="tx-g" tabindex="0" role="group" aria-label="Le pizze: scorri di lato"></div><button type="button" class="tx-f sx" data-f="prima" aria-label="Pizza prima">‹</button><button type="button" class="tx-f dx" data-f="dopo" aria-label="Pizza dopo">›</button>
-<div class="tx-0" hidden><div><div class="tx-fondo"></div><div class="tx-den"></div><div class="tx-alto"><i></i><i></i><i></i><i></i><div class="tx-cop"><div class="tx-int"></div><div class="tx-fuori"><img data-s="tua/timbro.webp" alt=""><b>Da Losco</b></div></div></div></div></div></div>
+<div class="tx-lato" role="group" aria-label="Dove va l'ingrediente" hidden><button type="button" data-l="" aria-pressed="true" aria-label="Su tutta la pizza"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/></svg></button><button type="button" data-l="s" aria-pressed="false" aria-label="Solo sulla metà di sinistra"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="v" cx="12" cy="12" r="9.5"/><path d="M12 2.5a9.5 9.5 0 0 0 0 19z"/></svg></button><button type="button" data-l="d" aria-pressed="false" aria-label="Solo sulla metà di destra"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="v" cx="12" cy="12" r="9.5"/><path d="M12 2.5a9.5 9.5 0 0 1 0 19z"/></svg></button></div><div class="tx-0" hidden><div><div class="tx-fondo"></div><div class="tx-den"></div><div class="tx-alto"><i></i><i></i><i></i><i></i><div class="tx-cop"><div class="tx-int"></div><div class="tx-fuori"><img data-s="tua/timbro.webp" alt=""><b>Da Losco</b></div></div></div></div></div></div>
 <div class="tx-q"><div class="tx-1"><div class="tx-h"><h2 id="txN"></h2><span class="tx-e"></span></div><p class="tx-d"></p><div class="tx-due"><button type="button" class="tx-k pieno" data-f="falla"></button><button type="button" class="tx-k vuoto" data-f="cosi">Prendila così</button></div><p class="tx-l"></p><div class="tx-m" role="group" aria-label="Tutte le pizze"></div></div>
 <div class="tx-2"><div class="tx-w"><button type="button" data-f="torna" aria-label="Torna alle pizze">‹</button><h2></h2><span class="tx-e" aria-live="polite"></span></div><div class="tx-j" role="group" aria-label="Impasto"><button type="button" data-a="0">Normale</button><button type="button" data-a="1"></button></div><div class="tx-c" role="group" aria-label="Cosa scegli"></div><div class="tx-s" role="group" aria-label="Ingredienti"></div><button type="button" class="tx-v"><b>${SCATOLA}</b><em>Metti nella scatola</em><u aria-hidden="true">›››</u></button><p class="tx-l"></p></div></div></div>`;
 document.body.append(d);
 const q=s=>d.querySelector(s),qq=s=>[...d.querySelectorAll(s)],tx=q('.tx'),giro=q('.tx-g'),pala=q('.tx-pala'),sotto=q('.tx-q'),mini=q('.tx-m'),scaf=q('.tx-s'),chip=q('.tx-c'),borsaB=q('.tx-borsa'),scena=q('.tx-0'),scat=scena.firstChild,den=q('.tx-den'),cop=q('.tx-cop');
 // L = il giro delle pizze · qui = quella davanti · F = quella che si sta facendo {v,via,piu} · bozza = «La tua pizza» lasciata a metà
 let L=[],qui=-1,F=null,bozza=null,occ=false,cat='',volta=0,conta=0,detto='',ultimo=0;
-const nuova=v=>({v,via:new Set(),piu:new Set()}),pz=i=>giro.children[i]?.querySelector('.tx-z'),soldi=f=>conto(f.v,[...f.via],[...f.piu]);
-const righe=f=>({id:f.v.id,q:1,via:[...f.v.i.filter(x=>f.via.has(x)),...[...f.via].filter(x=>!f.v.i.includes(x))],piu:C.agg.map(a=>a.id).filter(i=>f.piu.has(i))});
+const nuova=v=>({v,via:new Set(),piu:new Set(),meta:new Map()}),pz=i=>giro.children[i]?.querySelector('.tx-z'),soldi=f=>conto(f.v,[...f.via],[...f.piu]);
+const righe=f=>({id:f.v.id,q:1,via:[...f.v.i.filter(x=>f.via.has(x)),...[...f.via].filter(x=>!f.v.i.includes(x))],piu:C.agg.map(a=>a.id).filter(i=>f.piu.has(i)),...(M=>M.length?{meta:Object.fromEntries(M)}:{})(C.agg.map(a=>[a.id,f.meta.get(a.id)]).filter(([i,l])=>l&&f.piu.has(i)))});
 const allergie=f=>{const al=[...new Set([...f.v.a,...[...f.piu].flatMap(i=>C.agg.find(a=>a.id===i)?.a||[])])].sort((a,b)=>a-b);return`${al.length?`Allergeni: ${al.map(x=>ALLERG[x]||x).join(', ')}. `:''}Se hai un'allergia, chiamaci. ${f.v.n.includes('*')?'* Ingredienti surgelati o congelati all\'origine. ':''}Immagine indicativa.`};
 
 function monta(){
@@ -81,7 +87,7 @@ const dellaBase=i=>F.v.tua&&(i==='fior-di-latte'||TUA_BASI.some(b=>b[2]===i)),qu
 function com(f){
  const v=f.v,p=i=>f.piu.has(i),rifatta=!!v.tua||[...f.via].some(x=>v.i.includes(x)&&siVede(x))||['pomodoro','crema-di-zucca','crema-di-tartufo'].some(p)||(p('fior-di-latte')&&!v.i.includes('fior di latte')),V2=new Map();
  if(rifatta)for(const x of v.i)if(ha(x,f))for(const id of pezziDi(x))V2.set(id,[id,0]);
- for(const i of f.piu)for(const id of MISTI[i]?MISTI[i].filter(x=>!f.via.has(x)).map(x=>GRI[x]).filter(Boolean):impasto(i)||NIENTE.includes(i)||!(RIT[i]||tuaD(i))?[]:[i])V2.set(v.i.some(x=>ha(x,f)&&pezziDi(x).includes(id))?id+'-2':id,[id,1]);
+ for(const i of f.piu)for(const id of MISTI[i]?MISTI[i].filter(x=>!f.via.has(x)).map(x=>GRI[x]).filter(Boolean):impasto(i)||NIENTE.includes(i)||!(RIT[i]||tuaD(i))?[]:[i])V2.set((v.i.some(x=>ha(x,f)&&pezziDi(x).includes(id))?id+'-2':id)+(f.meta.get(i)?'@'+f.meta.get(i):''),[id,1,f.meta.get(i)||'']);
  const velo=!rifatta||(base(f)==='pomodoro'&&mozz(f))?'':base(f)+(mozz(f)?'':'-senza');
  return{rifatta,velo,arso:v.i.some(impasto)||p(ARSO),V2}}
 async function aspetto(f=F){
@@ -95,7 +101,7 @@ async function aspetto(f=F){
  if(arsa){const dove=A.rifatta?c:z;if(!dove.querySelector(':scope>.tx-corona')){const i=img(arsa,'tx-corona');dove===z?c.before(i):c.append(i);i.offsetWidth}}
  c.querySelectorAll('.tx-base').forEach(i=>i.classList.toggle('si',i.dataset.b===A.velo));z.classList.toggle('arso',A.arso);z.classList.toggle('rifatta',A.rifatta);
  for(const g of[...a.children])if(!A.V2.has(g.dataset.g)&&!g.dataset.via){g.dataset.via=1;g.querySelectorAll('.tx-i').forEach(i=>{i.classList.remove('cade');i.offsetWidth;i.classList.add('via')});setTimeout(()=>g.remove(),calmo?0:240)}
- let caduti=false;for(const[k,[id,daFuori]]of A.V2){if([...a.children].some(g=>g.dataset.g===k&&!g.dataset.via))continue;const cade=!calmo&&!!(daFuori||era);caduti||=cade;a.append(porzione(k,id,cade))}
+ let caduti=false;const dito=!calmo&&mano&&performance.now()-mano.t<1600&&z.closest('.tx-p.qui');for(const[k,[id,daFuori,lato]]of A.V2){if([...a.children].some(g=>g.dataset.g===k&&!g.dataset.via))continue;const cade=!calmo&&!!(daFuori||era);caduti||=cade;const g=porzione(k,id,cade&&!(dito&&daFuori),lato||'');a.append(g);if(cade&&dito&&daFuori)vola(g)}
  if(caduti){const m=++ultimo;for(const t of[420,640,860])setTimeout(()=>{if(m!==ultimo)return;z.classList.remove('botta');z.offsetWidth;z.classList.add('botta')},t)}
 }
 function pulisciPizza(i){const z=pz(i);if(!z)return;z.classList.remove('arso','rifatta','botta');z.querySelectorAll('.tx-corona,.tx-comp,.tx-a').forEach(x=>x.remove())}
@@ -107,7 +113,7 @@ function voceS(){const v=F.v;
  if(cat==='Togli')return[...v.i.filter(x=>!impasto(x)).map(x=>({k:'t:'+x,i:icoSua(x),n:grande(x),p:'',on:ha(x),via:!ha(x)})),...(!v.i.includes('pomodoro')&&vivo('pomodoro')?[{k:'r:',i:icoBase(0),n:'Falla rossa',p:'+0',on:F.piu.has('pomodoro')}]:[])];
  const l=[];for(const a of C.agg){if((a.g||'Altro')!==cat||aggFinita(a)||impasto(a.id)||a.id==='pomodoro'||dellaBase(a.id))continue;const M=MISTI[a.id];
   if(M){if(!M.some(x=>v.i.includes(x)))for(const x of M)l.push({k:`x:${a.id}:${x}`,i:ico(GRI[x]||a.id),n:grande(x),p:F.piu.has(a.id)&&F.via.has(x)?'+0':piuP(a.p),on:F.piu.has(a.id)&&!F.via.has(x)});continue}
-  const sua=v.i.find(x=>aggDi(x)?.id===a.id);l.push({k:'a:'+a.id,i:ico(a.id),n:a.n+(sua&&ha(sua)?', doppia':''),p:sua&&!ha(sua)?'+0':piuP(a.p),on:F.piu.has(a.id)})}
+  const sua=v.i.find(x=>aggDi(x)?.id===a.id);l.push({k:'a:'+a.id,i:ico(a.id),n:a.n+(sua&&ha(sua)?', doppia':'')+(F.piu.has(a.id)&&F.meta.get(a.id)?', metà':''),p:sua&&!ha(sua)?'+0':piuP(a.p),on:F.piu.has(a.id)})}
  return l}
 function scaffale(){const l=voceS();if(scaf.dataset.c!==F.v.id+cat||scaf.children.length!==l.length){scaf.dataset.c=F.v.id+cat;scaf.innerHTML=l.map(x=>`<button type="button" data-k="${pulito(x.k)}"><span>${x.i}<i></i></span><small></small></button>`).join('');scaf.scrollLeft=0}
  l.forEach((x,i)=>{const b=scaf.children[i],p=b.querySelector('i');b.setAttribute('aria-pressed',!!x.on);b.classList.toggle('tolto',!!x.via);b.querySelector('small').textContent=x.n;p.textContent=x.p;p.hidden=!x.p})}
@@ -116,10 +122,10 @@ function tocco(k){const v=F.v,i=k.indexOf(':'),t=k.slice(0,i),x=k.slice(i+1),pie
  if(t==='m'){const c=v.i.includes('fior di latte');if(mozz())c?F.via.add('fior di latte'):F.piu.delete('fior-di-latte');else c?F.via.delete('fior di latte'):F.piu.add('fior-di-latte')}
  if(t==='t'){if(F.via.has(x))F.via.delete(x);else{F.via.add(x);const a=aggDi(x)?.id;if(a&&!MISTI[a])F.piu.delete(a)}}
  if(t==='r')F.piu.has('pomodoro')?F.piu.delete('pomodoro'):F.piu.add('pomodoro');
- if(t==='a'){const sua=v.i.find(y=>F.via.has(y)&&aggDi(y)?.id===x);if(sua)F.via.delete(sua);else if(F.piu.has(x))F.piu.delete(x);else{if(pieno())return;F.piu.add(x)}}
- if(t==='x'){const j=x.indexOf(':'),a=x.slice(0,j),y=x.slice(j+1),M=MISTI[a],su=M.filter(o=>F.piu.has(a)&&!F.via.has(o)),w=su.indexOf(y);if(w<0&&!F.piu.has(a)&&pieno())return;w<0?su.push(y):su.splice(w,1);M.forEach(o=>F.via.delete(o));if(su.length){F.piu.add(a);M.forEach(o=>su.includes(o)||F.via.add(o))}else F.piu.delete(a)}
+ if(t==='a'){const sua=v.i.find(y=>F.via.has(y)&&aggDi(y)?.id===x);if(sua)F.via.delete(sua);else if(F.piu.has(x)&&(F.meta.get(x)||'')===lato()){F.piu.delete(x);F.meta.delete(x)}else{if(!F.piu.has(x)&&pieno())return;F.piu.add(x);lato()?F.meta.set(x,lato()):F.meta.delete(x)}}
+ if(t==='x'){const j=x.indexOf(':'),a=x.slice(0,j),y=x.slice(j+1),M=MISTI[a],su=M.filter(o=>F.piu.has(a)&&!F.via.has(o)),w=su.indexOf(y);if(w<0&&!F.piu.has(a)&&pieno())return;w<0?su.push(y):su.splice(w,1);M.forEach(o=>F.via.delete(o));if(su.length){F.piu.add(a);M.forEach(o=>su.includes(o)||F.via.add(o))}else{F.piu.delete(a);F.meta.delete(a)}}
  navigator.vibrate?.(12);mia()}
-function mia(subito){const c=soldi(F);scaffale();prezzoSu(c.p,subito);q('.tx-2 .tx-l').textContent=allergie(F);
+function mia(subito){const c=soldi(F);latoB.hidden=!SU_WA||cat==='Base'||cat==='Togli';scaffale();prezzoSu(c.p,subito);q('.tx-2 .tx-l').textContent=allergie(F);
  const suo=F.v.i.some(impasto),A=vivo(ARSO);qq('.tx-j button').forEach(b=>{const uno=b.dataset.a==='1';b.setAttribute('aria-pressed',uno===(suo||F.piu.has(ARSO)));b.disabled=suo?!uno:uno&&!A;if(uno)b.textContent=suo?'È già al grano arso':A?`Grano arso, + ${eur(A.p)}`:'Grano arso, finito'});
  [...chip.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cat));
  const t=c.come?`Così è la nostra ${c.come}: costa come sul menù.`:c.cambio?`Con il cambio risparmi ${eur(c.cambio)}.`:c.tolto?`Al posto di quello che hai tolto puoi mettere un ingrediente fino a ${eur(c.tolto)} senza pagare di più.`:'';if(t&&t!==detto)dico(t,4200,1);else if(!t)q('.tx-detto[data-conto]')?.remove();detto=t;aspetto()}
@@ -127,11 +133,14 @@ function prezzoSu(v,subito){const el=q('.tx-2 .tx-e'),da=+el.dataset.v||v,t0=per
  const f=t=>{const k=Math.min(1,(t-t0)/320);el.textContent=eur(da+(v-da)*(1-(1-k)**3));if(k<1)conta=requestAnimationFrame(f)};conta=requestAnimationFrame(f)}
 function falla(){if(occ)return;const x=L[qui],v=x.v;if(finita(v))return;if(x.f){apriVoce(Object.values(voci).find(o=>o.tua&&!tuaForma(o)),x.f);return}
  daCapo();F=v.tua&&bozza||nuova(v);bozza=null;detto='';const gr=[...new Set(C.agg.filter(a=>!aggFinita(a)&&!impasto(a.id)&&a.id!=='pomodoro'&&!dellaBase(a.id)&&!MISTI[a.id]?.some(y=>v.i.includes(y))).map(a=>a.g||'Altro'))].filter(g=>g!=='Impasto e base'),pr=v.tua?'Base':'Togli';
- cat=pr;chip.innerHTML=[pr,...gr].map(g=>`<button type="button" data-c="${pulito(g)}">${pulito(g.split(' ')[0])}</button>`).join('');chip.scrollLeft=0;scaf.dataset.c='';q('.tx-2 h2').textContent=v.n;mia(true);tx.classList.add('mia');
+ cat=pr;chip.innerHTML=[pr,...gr].map(g=>`<button type="button" data-c="${pulito(g)}">${pulito(g.split(' ')[0])}</button>`).join('');chip.scrollLeft=0;scaf.dataset.c='';q('.tx-2 h2').textContent=v.n;mettiLato('');mia(true);tx.classList.add('mia');
  for(const g in DATI.gruppi)carica('tua/ing-'+g+'.webp');if(v.tua)for(const b of['bianca','pomodoro-senza','zucca','tartufo'])carica(`tua/basi/${b}.webp`)}
-function chiudi(fatta){if(!F)return;const f=F;F=null;volta++;tx.classList.remove('mia');if(f.v.tua&&!fatta&&(f.via.size||f.piu.size))bozza=f;else pulisciPizza(qui);scrivi()}
+function chiudi(fatta){if(!F)return;const f=F;F=null;volta++;latoB.hidden=true;tx.classList.remove('mia');if(f.v.tua&&!fatta&&(f.via.size||f.piu.size))bozza=f;else pulisciPizza(qui);scrivi()}
 chip.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!F||occ)return;cat=b.dataset.c;mia();b.scrollIntoView({inline:'center',block:'nearest',behavior:calmo?'auto':'smooth'})});
-scaf.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&F&&!occ)tocco(b.dataset.k)});
+scaf.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!F||occ)return;const r=b.querySelector('span').getBoundingClientRect();mano={x:r.x+r.width/2,y:r.y+r.height/2,t:performance.now()};tocco(b.dataset.k)});
+// dove va il prossimo ingrediente: tutta la pizza o solo metà. Solo con gli ordini su WhatsApp: lì la metà si legge scritta
+const latoB=q('.tx-lato'),lato=()=>latoB.hidden?'':latoB.dataset.l||'',mettiLato=l=>{latoB.dataset.l=l;latoB.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l))};
+latoB.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mettiLato(b.dataset.l);if(b.dataset.l&&!mem.get('dl_meta')){mem.set('dl_meta',1);dico('Adesso tocca gli ingredienti: vanno solo su questa metà.',3200)}});
 q('.tx-j').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!F||occ||F.v.i.some(impasto))return;b.dataset.a==='1'?F.piu.add(ARSO):F.piu.delete(ARSO);mia()});
 
 // ---- nella scatola ----
@@ -148,7 +157,7 @@ async function impacchetta(){
  await m(scat,[{transform:`translateY(${dy}px) rotateX(27deg)`},{transform:`translateY(${dy*.94}px) rotateX(6deg)`}],{duration:420});await aspetta(520);
  const a=scena.getBoundingClientRect(),b=borsaB.getBoundingClientRect(),X=b.x+b.width/2-a.x-a.width/2,Y=b.y+b.height/2-a.y-a.height/2;
  await m(scena,[{transform:'none'},{transform:`translate(${X*.55}px,${Y*.35}px) scale(.55) rotate(-5deg)`,offset:.5},{transform:`translate(${X}px,${Y-dy*.075}px) scale(.08) rotate(9deg)`}],{duration:620,easing:'cubic-bezier(.45,0,.75,.6)'});
- const chi=x=>JSON.stringify([x.id,x.o||'',[...x.via].sort(),[...x.piu].sort()]),u=carrello.find(x=>chi(x)===chi(r)),primo=!carrello.length;u?u.q=Math.min(20,u.q+1):carrello.push(r);barra();
+ const chi=x=>JSON.stringify([x.id,x.o||'',[...x.via].sort(),[...x.piu].sort(),Object.entries(x.meta||{}).sort()]),u=carrello.find(x=>chi(x)===chi(r)),primo=!carrello.length;u?u.q=Math.min(20,u.q+1):carrello.push(r);barra();
  scena.hidden=true;anim.forEach(x=>x.cancel?.());if(calmo)for(const e of[scena,scat,cop,q('.tx-fondo'),q('.tx-alto'),pala,den])e.style.transform='';den.replaceChildren();
  F?chiudi(true):0;posto.style.visibility='';sotto.style.transform='';
  if(!calmo){const o={duration:480,easing:'cubic-bezier(.2,.9,.3,1)'},g=giro.animate([{transform:`translateY(${-giu*.5}px)`,opacity:0},{transform:'none',opacity:1}],o),p=pala.animate([{transform:`translateY(${-giu*.5}px)`},{transform:'none'}],o);await Promise.all([g.finished,p.finished])}

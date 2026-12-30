@@ -118,3 +118,13 @@
 #dT .tx-o button{flex:none;min-height:44px;padding:0 15px;border-radius:12px;background:#EADDC8;font-weight:600}#dT .tx-o button[aria-pressed=true]{background:#6E1C2A;color:#fff}
 .tx-detto{position:absolute;left:16px;right:16px;top:calc(max(10px,env(safe-area-inset-top)) + 58px);z-index:12;background:#2A1F1A;color:#F6EEE0;border-radius:14px;padding:11px 14px;text-align:center;font-weight:500;font-size:15px;animation:txarr .35s both}@keyframes txarr{from{transform:translateY(-40px);opacity:0}}
 @media (prefers-reduced-motion:reduce){#dT *,#dT *::before{animation:none!important;transition:none!important}}
+
+/* dove va l'ingrediente: tutta la pizza, o metà */
+.tx-lato{position:absolute;right:12px;bottom:14px;z-index:6;display:flex;flex-direction:column;gap:2px;padding:3px;border-radius:26px;background:rgba(246,238,224,.94);box-shadow:0 2px 10px rgba(40,10,10,.28)}
+.tx-lato[hidden]{display:none}
+#dT .tx-lato button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.tx-lato svg{width:26px;height:26px;fill:#B79F92;stroke:#B79F92;stroke-width:1.6}
+.tx-lato svg .v{fill:none}
+#dT .tx-lato button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px rgba(60,20,10,.25)}
+.tx-lato button[aria-pressed=true] svg{fill:#6E1C2A;stroke:#6E1C2A}
+.tx-lato button[aria-pressed=true] svg .v{fill:none}
