@@ -94,5 +94,6 @@ segui();
 // prezzi e piatti sempre quelli dell'app: se cambiano, qui cambiano da soli
 fetch('https://firestore.googleapis.com/v1/projects/haccp-dalosco-1/databases/(default)/documents/locali/dalosco/asportoPubblico/config').then(r=>r.ok?r.json():null).then(j=>{const t=j?.fields?.json?.stringValue;if(!t)return;const h=carta(JSON.parse(t));if(h===M.innerHTML||!h.includes('<li>'))return;const y=scrollY,s=[...M.children].find(x=>x.getBoundingClientRect().bottom>70),da=s?.getBoundingClientRect().top;M.innerHTML=h;I.innerHTML=indice(h);const n=s&&y>10&&document.getElementById(s.id);if(n)scrollBy({top:n.getBoundingClientRect().top-da,behavior:'instant'});segui()}).catch(()=>{});
 </script>
+<script src="../nuova.js" defer></script>
 </body>
 </html>

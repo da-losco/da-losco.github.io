@@ -428,6 +428,10 @@ function creaTua(v,c,forma){
 }
 let V=null;
 function apriVoce(v,forma){
+ // con la rete lenta il tasto arriva prima delle foto: le aspetto, se no si aprirebbe la scelta vecchia, quella a passi (30/12/2026)
+ const foto=document.querySelector('script[src^="tua.js"]');
+ if(v.tua&&v.pz&&!forma&&!window.TUA&&foto&&!foto.dataset.fatto){if(foto.dataset.attesa)return;foto.dataset.attesa=1;const t=document.querySelector('.tua span'),prima=t?.textContent;if(t)t.textContent='Un attimo, arriva la pizza…';
+  const via=()=>{if(t)t.textContent=prima;if(!document.querySelector('dialog[open]'))apriVoce(v,forma)};foto.addEventListener('load',via,{once:true});foto.addEventListener('error',via,{once:true});return}
  // «Crea la tua pizza» con le foto vere (tua.js); dove il telefono non ce la fa resta quella a passi
  if(v.tua&&v.pz&&!forma&&window.TUA?.puo())try{TUA.apri();return}catch(e){console.error(e)}
  V={v,q:v.m||1,o:'',via:new Set(),piu:new Set()};$('vN').textContent=v.tua?'Crea la tua pizza':v.n;
@@ -541,8 +545,9 @@ async function aggiorna(){clearTimeout(orologio);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)ordine?segui():aggiorna()});
 
 // dal sito: «Crea la tua pizza» apre subito la scelta
-if(location.hash==='#crea'){let n=0;const t=setInterval(()=>{const b=document.querySelector('.tua');if(b&&!b.disabled&&(window.TUA||document.readyState==='complete')){b.click();n=99}if(++n>40)clearInterval(t)},200)}
+if(location.hash==='#crea'){let n=0;const t=setInterval(()=>{const b=document.querySelector('.tua');if(document.querySelector('dialog[open]')||++n>150)clearInterval(t);else if(b&&!b.disabled){clearInterval(t);b.click()}},200)}
 </script>
-<script src="tua.js?v=5" defer></script>
+<script src="tua.js?v=5" defer onload="this.dataset.fatto=1" onerror="this.dataset.fatto=1"></script>
+<script src="../nuova.js" defer></script>
 </body>
 </html>
