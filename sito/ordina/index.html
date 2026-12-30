@@ -88,7 +88,7 @@ dialog::backdrop{background:rgba(27,4,8,.6)}
 .tuaN{margin:10px 0 0}.tuaR{margin:10px 0;padding-left:20px}.tuaR li{padding:3px 0}.tuaR li::first-letter{text-transform:uppercase}
 footer{padding:26px 0;color:#6B4F45;font-size:15.5px}footer p{margin:0 0 8px}
 </style>
-<link rel="stylesheet" href="tua.css?v=3">
+<link rel="stylesheet" href="tua.css?v=4">
 </head>
 <body>
 <header><div class="w"><a href="/" aria-label="DaLosco: torna alla pagina principale"><img src="dalosco.webp" width="840" height="143" alt="DaLosco"></a><h1 id="tit">Ordina da asporto</h1><p id="sotto">Un momento…</p></div></header>
@@ -159,7 +159,7 @@ const pizze=l=>l.reduce((s,r)=>s+(voci[r.id]?.pz?r.q:0),0);
 const piatti=l=>l.reduce((s,r)=>s+(voci[r.id]?.k?r.q:0),0);
 const aMano=()=>pizze(carrello)>C.grande||piatti(carrello)>(C.maxCu||4);
 // Prezzo di una pizza modificata, uguale nell'app (Asporto.conto): chi toglie e basta paga uguale; un cambio per pizza,
-// quello che togli copre quello che metti fino al suo valore; se con le aggiunte viene fuori una pizza del menu', costa come quella.
+// quello che togli copre quello che metti fino al suo valore; se viene fuori una pizza del menu' costa come quella, se ne contiene una vedi daMenu.
 const AL={crudo:'prosciutto-crudo','guanciale croccante':'guanciale','olive nere':'olive','burrata fuori cottura':'burratina','crema e granella di pistacchio':'crema-di-pistacchio','zucchine grigliate':'verdure-grigliate','peperoni grigliati':'verdure-grigliate','melanzane grigliate':'verdure-grigliate'};
 // un'aggiunta mista: la sua casella accende tutti gli ingredienti insieme, e se ne puo' togliere uno
 const MISTI={'verdure-grigliate':['zucchine grigliate','peperoni grigliati','melanzane grigliate']},corto=x=>x.split(' ')[0];
@@ -180,13 +180,30 @@ function comeNelMenu(v,via,piu){
  }
  return null;
 }
+// Stessa pizza, stesso prezzo (Alessio, 30/12): si parte dalla pizza del menu' che ci sta tutta dentro e si paga solo quello che c'e' in piu'.
+// Salame, olive e funghi su «La tua pizza» costano come la Diavola piu' i funghi. Vince sempre la strada piu' bassa.
+function daMenu(v,via,piu){
+ // una pizza del menu' com'e', o da cui si toglie qualcosa: il prezzo resta il suo (chi toglie e basta paga uguale)
+ if(!v.pz||!v.tua&&(via.length||!piu.some(i=>!impasto(i)))||tuaForma(v)||C.cat.some(k=>calzoni(k)&&k.voci.some(x=>x.id===v.id)))return null;
+ const p=i=>C.agg.find(a=>a.id===i)?.p||0,resta=v.i.filter(x=>!via.includes(x)),di=l=>new Set(l.map(x=>aggDi(x)?.id).filter(Boolean)),pizza=di(resta),doppie=piu.filter(i=>!impasto(i)&&pizza.has(i));
+ piu.forEach(i=>pizza.add(i));const arso=[...pizza].some(impasto),parti=(m,l)=>MISTI[m].filter(x=>l.includes(x)),sue=m=>[...new Set([...parti(m,resta),...(piu.includes(m)?MISTI[m].filter(x=>!via.includes(x)):[])])];
+ let meglio=null;
+ for(const k of C.cat)if(!calzoni(k))for(const t of k.voci){
+  if(!t.pz||t.tua||t.id===v.id)continue;const sua=di(t.i),suo=[...sua].some(impasto);
+  if(suo&&!arso||[...sua].some(i=>!impasto(i)&&!pizza.has(i))||Object.keys(MISTI).some(m=>sua.has(m)&&parti(m,t.i).some(x=>!sue(m).includes(x))))continue;
+  const altro=[...pizza].filter(i=>!impasto(i)&&!sua.has(i)),q=Math.round((t.p+(arso&&!suo?p(C.agg.find(a=>impasto(a.id))?.id):0)+[...altro,...doppie].reduce((n,i)=>n+p(i),0))*100)/100;
+  if(!meglio||q<meglio.p||q===meglio.p&&sua.size>meglio.n)meglio={p:q,n:sua.size,parte:t.n.replace('*','')};
+ }
+ return meglio;
+}
 function conto(v,via,piu){
  via=via.filter(x=>v.i.includes(x)); // quello tolto dentro un'aggiunta mista non e' della pizza
  const p=i=>C.agg.find(a=>a.id===i)?.p||0,tutto=v.p+piu.reduce((s,i)=>s+p(i),0);
  if(!v.pz)return{p:tutto};
+ const tolto=Math.max(0,...via.map(valore)),cambio=Math.min(tolto,Math.max(0,...piu.filter(i=>!impasto(i)).map(p))),base=tutto-cambio;
  const u=comeNelMenu(v,via,piu);if(u)return{p:u.p,come:u.n};
- const tolto=Math.max(0,...via.map(valore)),cambio=Math.min(tolto,Math.max(0,...piu.filter(i=>!impasto(i)).map(p)));
- return{p:tutto-cambio,tolto,cambio};
+ const m=daMenu(v,via,piu);if(m&&m.p<base-.001)return{p:m.p,parte:v.tua?m.parte:''};
+ return{p:base,tolto,cambio};
 }
 const prezzo=r=>{const v=voci[r.id];return v?conto(v,r.via,r.piu).p*r.q:0};
 const totale=()=>Math.round(carrello.reduce((s,r)=>s+prezzo(r),0)*100)/100;
@@ -443,7 +460,7 @@ function apriVoce(v,forma){
  tasto();$('dV').showModal();c.scrollTop=0;
 }
 function rigaV(){return{id:V.v.id,q:V.q,via:[...V.via],piu:[...V.piu],...(V.o?{o:V.o}:{})}}
-function tasto(){const al=[...new Set([...V.v.a,...[...V.piu].flatMap(i=>C.agg.find(a=>a.id===i)?.a||[])])].sort((a,b)=>a-b);$('vA').textContent=V.v.pz||al.length?'Allergeni: '+al.map(x=>ALLERG[x]||x).join(', ')+'.'+(V.piu.size?' Le aggiunte possono contenerne altri: se hai un\'allergia chiamaci.':''):'';const k=conto(V.v,[...V.via],[...V.piu]),t=k.come?`Così è la nostra ${k.come}: costa come sul menù.`:k.cambio?`Con il cambio risparmi ${eur(k.cambio)}.`:k.tolto?`Al posto di quello che hai tolto puoi mettere un ingrediente fino a ${eur(k.tolto)} senza pagare di più.`:'';$('vR').textContent=t;$('vR').hidden=!t;
+function tasto(){const al=[...new Set([...V.v.a,...[...V.piu].flatMap(i=>C.agg.find(a=>a.id===i)?.a||[])])].sort((a,b)=>a-b);$('vA').textContent=V.v.pz||al.length?'Allergeni: '+al.map(x=>ALLERG[x]||x).join(', ')+'.'+(V.piu.size?' Le aggiunte possono contenerne altri: se hai un\'allergia chiamaci.':''):'';const k=conto(V.v,[...V.via],[...V.piu]),t=k.come?`Così è la nostra ${k.come}: costa come sul menù.`:k.parte?`Parte dalla nostra ${k.parte}: paghi il prezzo del menù.`:k.cambio?`Con il cambio risparmi ${eur(k.cambio)}.`:k.tolto?`Al posto di quello che hai tolto puoi mettere un ingrediente fino a ${eur(k.tolto)} senza pagare di più.`:'';$('vR').textContent=t;$('vR').hidden=!t;
  $('vQ').textContent=V.q;$('vM').disabled=V.q<=(V.v.m||1);const manca=V.v.o&&!V.o;$('vOk').disabled=!!manca;$('vP').disabled=V.q>=20;const T=V.tua,metà=T&&!T.ultimo();document.querySelector('#dV .quanti').hidden=!!metà;$('vA').hidden=!!metà;$('vOk').textContent=metà?`Avanti: ${T.prossimo().toLowerCase()} · ${eur(prezzo(rigaV()))}`:manca?'Scegli prima come la vuoi':'Aggiungi, '+eur(prezzo(rigaV()));if(!metà&&chiuso()){$('vOk').disabled=true;$('vOk').textContent='Adesso non si ordina · '+eur(prezzo(rigaV()))}}
 $('vM').onclick=()=>{V.q--;tasto()};$('vP').onclick=()=>{V.q++;tasto()};
 $('vOk').onclick=()=>{if(V.tua&&!V.tua.ultimo()){V.tua.avanti();return}const r=rigaV(),u=carrello.find(x=>x.id===r.id&&JSON.stringify([x.via,x.piu,x.o,x.meta])===JSON.stringify([r.via,r.piu,r.o,r.meta]));u?u.q+=r.q:carrello.push(r);grazie=false;$('dV').close();barra()};
@@ -526,6 +543,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)ordine?seg
 // dal sito: «Crea la tua pizza» apre subito la scelta
 if(location.hash==='#crea'){let n=0;const t=setInterval(()=>{const b=document.querySelector('.tua');if(b&&!b.disabled&&(window.TUA||document.readyState==='complete')){b.click();n=99}if(++n>40)clearInterval(t)},200)}
 </script>
-<script src="tua.js?v=4" defer></script>
+<script src="tua.js?v=5" defer></script>
 </body>
 </html>
