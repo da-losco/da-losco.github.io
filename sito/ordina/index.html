@@ -257,9 +257,11 @@ function menu(){
  occhio='IntersectionObserver'in window?new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){occhio.unobserve(x.target);x.target.carica()}}),{rootMargin:'300px'}):null;
  const tua=Object.values(voci).find(v=>v.tua);
  if(tua)m.append(tastoTua(tua));
- for(const k of C.cat){
+ // nome e ordine delle portate scelti nell'app (sezione Menù): n resta quello di sempre, t è quello che si legge
+ const IDP={'Antipasti':'antipasti','Primi':'primi','Secondi e brace':'secondi','Contorni':'contorni','Dolci':'dolci','Pizze tradizionali':'pizze','Pizze speciali':'speciali','Calzoni':'calzoni','Bibite':'bibite'},posto=k=>{const i=C.ordine.indexOf(k.id||IDP[k.n]);return i<0?4.5:i};
+ for(const k of Array.isArray(C.ordine)?[...C.cat].sort((a,b)=>posto(a)-posto(b)):C.cat){
   if(k.voci.every(v=>v.tua||cucinaVia(v)))continue;
-  const s=h('section');s.id=k.n.toLowerCase().replace(/[^a-z]+/g,'-');const l=h('a','',k.n);l.href='#'+s.id;nav.append(l);s.append(h('h2','',k.n));
+  const s=h('section');s.id=k.n.toLowerCase().replace(/[^a-z]+/g,'-');const l=h('a','',k.t||k.n);l.href='#'+s.id;nav.append(l);s.append(h('h2','',k.t||k.n));
   for(const v of k.voci){if(cucinaVia(v)||tuaForma(v))continue;const fin=finita(v),b=h('button','voce');b.type='button';b.disabled=fin;b.append(h('b','',v.n),h('span','p',fin?'finita':eur(v.p)));const de=v.d||elenco(v.i);if(de)b.append(h('small','',de));b.onclick=()=>apriVoce(v);
    if(!haFoto(v)){s.append(b);continue}
    const r=h('div','rv'),t=h('button','ft');t.type='button';t.setAttribute('aria-label','Guarda la foto: '+v.n.replace('*',''));
