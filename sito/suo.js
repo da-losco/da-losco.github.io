@@ -26,7 +26,9 @@ function colori(){const c=C?.sito?.colori||{},r=document.documentElement.style,m
  const f=rgb(c.fondo)?c.fondo:'',o=rgb(c.oro)?c.oro:'',p=rgb(c.carta)?c.carta:'',ld=(a,b)=>`light-dark(${a},${b})`;
  m(['--hero'],f&&ld(f,scuro(f,.8)));m(['--acc'],(f||o)&&ld(f||'#6E1C2A',o||'#E0B65E'));m(['--bor'],f);m(['--oro'],o);m(['--crema'],p);m(['--panna'],p);
  if($('#sera'))m(['--bg'],p&&ld(p,'#1B1411'));if(f){const t=$('meta[name=theme-color]');if(t)t.content=f}}
-self.comuneSito=x=>{C=x;comune();colori()};
+// il 1° gennaio 2027 è chiuso comunque: stava scritto a mano nella pagina, e nell'app potrebbe non esserci
+const capodanno=x=>{const g=x?.sito?.giorni;if(g&&!(g.chiusi||[]).includes('2027-01-01'))g.chiusi=[...(g.chiusi||[]),'2027-01-01'].sort();return x};
+self.comuneSito=x=>{C=capodanno(x);comune();colori()};
 if(io.dataset.solo==null){
 
 // ---------- la pagina iniziale ----------
@@ -91,10 +93,10 @@ function vesti(){if(!C)return;comune();colori();if(!casa||!C.sito)return;const s
  const M=$('[data-mappa]');if(M&&t.indirizzo)M.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Da Losco, '+t.indirizzo.replace(/\n+/g,', '));
  const R=$('.ritratto'),g=s.foto?.grande;if(R&&g&&R.dataset.v!==String(g)){R.dataset.app='sito-grande';R.dataset.v=g;R.alt=t.fotoAlt||'Da Losco';sua(R)}}
 // com'era l'ultima volta si vede subito, poi arriva quello di adesso
-try{C=JSON.parse(localStorage.getItem(K)||'null');vesti()}catch(e){C=null}
+try{C=capodanno(JSON.parse(localStorage.getItem(K)||'null'));vesti()}catch(e){C=null}
 let letto=0;
 async function leggi(){if(document.hidden||Date.now()-letto<20000)return;letto=Date.now();
- try{const t=(await(await fetch(API+'config')).json()).fields.json.stringValue,x=JSON.parse(t),mio={sito:x.sito,tel:x.tel,crea:x.crea,stile:x.stile,scritte:x.scritte&&{gancio:x.scritte.gancio,storia:x.scritte.storia}},j=JSON.stringify(mio);C=mio;vesti();try{localStorage.setItem(K,j)}catch(e){}}catch(e){}}
+ try{const t=(await(await fetch(API+'config')).json()).fields.json.stringValue,x=JSON.parse(t),mio={sito:x.sito,tel:x.tel,crea:x.crea,stile:x.stile,scritte:x.scritte&&{gancio:x.scritte.gancio,storia:x.scritte.storia}},j=JSON.stringify(mio);C=capodanno(mio);vesti();try{localStorage.setItem(K,j)}catch(e){}}catch(e){}}
 leggi();document.addEventListener('visibilitychange',()=>{if(!document.hidden){vesti();leggi()}});
 // le pagine che si disegnano da sole (la tessera) aggiungono i tasti dopo
 if(!casa)new MutationObserver(()=>{clearTimeout(self._suo);self._suo=setTimeout(comune,60)}).observe(document.body,{childList:true,subtree:true});
