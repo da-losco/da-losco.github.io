@@ -200,10 +200,10 @@ function daMenu(v,via,piu){
  }
  return meglio;
 }
-function conto(v,via,piu){
+function conto(v,via,piu,pari){
  via=via.filter(x=>v.i.includes(x)); // quello tolto dentro un'aggiunta mista non e' della pizza
  const p=i=>C.agg.find(a=>a.id===i)?.p||0,tutto=v.p+piu.reduce((s,i)=>s+p(i),0);
- if(!v.pz)return{p:tutto};
+ if(!v.pz||C.cambio==='aggiunta'&&!v.tua&&!pari)return{p:tutto}; // «aggiunta»: paga il piatto più quello che mette, come in cassa (si sceglie dall'app)
  const tolto=Math.max(0,...via.map(valore)),cambio=Math.min(tolto,Math.max(0,...piu.filter(i=>!impasto(i)).map(p))),base=tutto-cambio;
  const u=comeNelMenu(v,via,piu);if(u)return{p:u.p,come:u.n};
  const m=daMenu(v,via,piu);if(m&&m.p<base-.001)return{p:m.p,parte:v.tua?m.parte:''};

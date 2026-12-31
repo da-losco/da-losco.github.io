@@ -41,10 +41,10 @@ function daMenu(v,via,piu){
  }
  return meglio;
 }
-function conto(v,via,piu){
+function conto(v,via,piu,pari){
  via=via.filter(x=>v.i.includes(x)); // quello tolto dentro un'aggiunta mista non e' della pizza
  const p=i=>C.agg.find(a=>a.id===i)?.p||0,tutto=v.p+piu.reduce((s,i)=>s+p(i),0);
- if(!v.pz)return{p:tutto};
+ if(!v.pz||C.cambio==='aggiunta'&&!v.tua&&!pari)return{p:tutto}; // «aggiunta»: paga il piatto più quello che mette, come in cassa (si sceglie dall'app)
  const tolto=Math.max(0,...via.map(valore)),cambio=Math.min(tolto,Math.max(0,...piu.filter(i=>!impasto(i)).map(p))),base=tutto-cambio;
  const u=comeNelMenu(v,via,piu);if(u)return{p:u.p,come:u.n};
  const m=daMenu(v,via,piu);if(m&&m.p<base-.001)return{p:m.p,parte:v.tua?m.parte:''};
@@ -56,7 +56,7 @@ let st=mem.get(chiave,{cesta:[],nota:'',mandati:[]});const salva=()=>mem.set(chi
 const siOrdina=g=>typeof C?.tavoli?.g?.[g]==='boolean'?C.tavoli.g[g]:g!=='Vini'&&g!=='Birre';
 const nomeV=v=>v.n.replace('*','').replace(/, (antipasto|secondo)$/,''),impA=()=>C.agg.find(a=>impasto(a.id)),giaArso=v=>(v.i||[]).some(x=>/grano arso/.test(x)),pizzaX=v=>v.pz===1&&!giaArso(v)&&!C.cat.some(k=>calzoni(k)&&k.voci.some(x=>x.id===v.id))&&!!impA();
 // come in cassa: il piatto più quello che aggiungi, chi toglie paga uguale (Alessio, 31/12: diavola senza salame con burrata = 8,50 + 2). «La differenza» si accende dall'app
-const unita=r=>{const v=voci[r.id];return v.due?v.due[r.o]||0:C.tavoli?.cambio==='differenza'?conto(v,r.via,r.piu).p:v.p+r.piu.reduce((s,i)=>s+(C.agg.find(a=>a.id===i)?.p||0),0)},somma=l=>Math.round(l.reduce((s,r)=>s+r.q*unita(r),0)*100)/100,quanti=l=>l.reduce((s,r)=>s+r.q,0);
+const unita=r=>{const v=voci[r.id];return v.due?v.due[r.o]||0:C.tavoli?.cambio==='differenza'?conto(v,r.via,r.piu,1).p:v.p+r.piu.reduce((s,i)=>s+(C.agg.find(a=>a.id===i)?.p||0),0)},somma=l=>Math.round(l.reduce((s,r)=>s+r.q*unita(r),0)*100)/100,quanti=l=>l.reduce((s,r)=>s+r.q,0);
 const det=r=>[r.o&&r.o.toLowerCase(),...r.piu.filter(impasto).map(()=>'al grano arso'),...r.via.map(x=>'senza '+x),...r.piu.filter(i=>!impasto(i)).map(i=>'+ '+(C.agg.find(a=>a.id===i)?.n||i).toLowerCase())].filter(Boolean);
 const firma=r=>[r.id,r.o||'',[...r.via].sort(),[...r.piu].sort()].join('~');
 const vuota=(id,o)=>{const v=voci[id];return{id,q:v.m||1,via:[],piu:arsoT&&pizzaX(v)?[impA().id]:[],o:o||''}};

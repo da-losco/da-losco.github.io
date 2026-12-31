@@ -113,7 +113,7 @@ section:has(>.foto>.l:only-child){display:grid;grid-template-columns:1fr 1.35fr;
 <p>Allergeni: 1 glutine, 2 crostacei, 3 uova, 4 pesce, 5 arachidi, 6 soia, 7 latte, 8 frutta a guscio, 9 sedano, 10 senape, 11 sesamo, 12 solfiti, 13 lupini, 14 molluschi. Tocca i numerini accanto a un piatto per leggerli. <span data-s="gluten">I fritti cuociono nello stesso olio. Gluten free adatta ai celiaci: nella sua teglietta, condita lontano dalla farina e cotta da sola; niente patatine, melanzane fritte e tarallo.</span></p>
 <p><b data-s="allergie">Sei celiaco, allergico o intollerante? Dillo prima di ordinare.</b></p>
 <div class="tasti"><a class="btn" href="https://reservation.dish.co/widget/hydra-48353c01-1b2d-4d82-8bb3-ee720c3d3f51">Prenota un tavolo</a><a class="btn sec" href="../ordina/">Ordina d’asporto</a></div>
-<p>Via Ugo Foscolo 35/37, Piove di Sacco. <a href="tel:+393278921023">327 892 1023</a><br><a href="Menu-DaLosco.pdf">Il menu da stampare (PDF)</a></p>
+<p>Via Ugo Foscolo 35/37, Piove di Sacco. <a href="tel:+393278921023">327 892 1023</a><br><a data-pdf href="Menu-DaLosco.pdf">Il menu da stampare (PDF)</a></p>
 </div></footer>
 <dialog id="scheda" aria-labelledby="sN"><div class="gr"><img id="sF" alt=""><img id="sA" class="a" alt=""></div><button type="button" id="sX" aria-label="Chiudi"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
 <div class="te"><h2 id="sN"></h2><p id="sT"></p><p id="sP" class="p"></p><div id="sB"></div><p id="sG"></p></div></dialog>
@@ -227,7 +227,8 @@ let letto=0,visto=prima;
 async function rileggi(ora){if(!ora&&Date.now()-letto<20000)return;letto=Date.now();
  const [c,s]=await Promise.all(['config','stato'].map(k=>fetch(API+k).then(r=>r.ok?r.json():null).catch(()=>null))),t=c?.fields?.json?.stringValue;if(!t)return;
  let C;try{C=JSON.parse(t)}catch(e){return}const S=campi(s);try{S.finiti=JSON.parse(S.finiti||'[]')}catch(e){S.finiti=[]}S.noCucina=!!S.cucinaChiusa&&S.cucinaChiusa===oggiQui();
- self.MENU=C;self.STATO=S;veste(C);const T=document.createElement('template');T.innerHTML=carta(C,S);const h=T.innerHTML;if(h===visto||!h.includes('<li')){self.dopoMenu?.(false);return}visto=h;
+ self.MENU=C;self.STATO=S;veste(C);const T=document.createElement('template');T.innerHTML=carta(C,S);const h=T.innerHTML,pdf=$('[data-pdf]');if(pdf)pdf.hidden=h!==prima; // il PDF è quello di quando è nata la pagina: se il menù è cambiato non si dà più
+ if(h===visto||!h.includes('<li')){self.dopoMenu?.(false);return}visto=h;
  const y=scrollY,q=[...M.children].find(x=>x.getBoundingClientRect().bottom>70),da=q?.getBoundingClientRect().top;M.innerHTML=h;I.innerHTML=indice(h);const n=q&&y>10&&document.getElementById(q.id);if(n)scrollBy({top:n.getBoundingClientRect().top-da,behavior:'instant'});impasto();segui();self.dopoMenu?.(true)}
 self.rileggiOra=()=>rileggi(true);self.ALN=AL;self.piuAl=v=>piu(v).a;rileggi();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!D.open)rileggi()});
 </script>
