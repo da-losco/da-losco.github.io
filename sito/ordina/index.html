@@ -141,6 +141,9 @@ const min=t=>{const[a,b]=t.split(':');return+a*60+ +b},hhmm=m=>String(m/60|0).pa
 const finita=v=>S.finiti.includes(v.id)||v.i.some(x=>S.finiti.includes('ing:'+x));
 // «Cucina chiusa» per stasera: i piatti che escono dalla cucina non si vedono
 const cucinaVia=v=>S.noCucina&&!v.pz&&v.r===1;
+// allergeni detti da Alessio il 31/12/2026, uguali alla pagina del menu (fai_menu.mjs)
+const REG=[[/\bgrana\b/i,[3,7]],[/^tartare/i,[1,4]],[/melanzane fritt|patat\w* fritt|patatine|calzone fritto|montanar/i,[1,3]],[/^risotto/i,[3,9]],[/^bigoli/i,[7]],[/crema.* di pistacchio/i,[7,8]]],VIA=[[/^capricciosa/i,4]];
+function allergeni(C){const f=(v,t)=>{const a=new Set(v.a||[]);for(const [r,l] of REG)if(r.test(t))l.forEach(x=>a.add(x));for(const [r,x] of VIA)if(r.test(v.n))a.delete(x);v.a=[...a].sort((x,y)=>x-y)};for(const k of C.cat)for(const v of k.voci)f(v,[v.n,v.d||'',...(v.i||[])].join(' '));for(const x of C.agg||[])f(x,x.n)}
 // le foto dei piatti: una lettura per foto, solo quando sta per comparire, e poi resta nel telefono
 const FOTO=new Map();let occhio=null,SITO={};
 // le foto dei piatti che sono già sul sito (stesso elenco della pagina principale)
@@ -530,7 +533,7 @@ let orologio;
 async function segui(){clearTimeout(orologio);if(!ordine)return;let s={};try{s=(await leggi(['asportoStato/'+ordine.id]))['asportoStato/'+ordine.id]||{};esito(s)}catch(e){if(!chiave)esito({})}
  if(ordine)orologio=setTimeout(segui,s.stato?20000:adessoMs()-ordine.ms<300000?3000:10000)}
 async function stato(){const o=await leggi(['asportoPubblico/config','asportoPubblico/stato']);
- const c=json(o['asportoPubblico/config']?.json,null);if(c){C=c;voci={};/* il Grana Padano contiene lisozima d'uovo: allergene 3 */for(const k of C.cat)for(const v of k.voci)if(/\bgrana\b/i.test([v.n,v.d||'',...(v.i||[])].join(' ')))v.a=[...new Set([...(v.a||[]),3,7])].sort((x,y)=>x-y);for(const x of C.agg||[])if(/^grana$/i.test(x.n))x.a=[3,7];provaForme(C);for(const k of C.cat)for(const v of k.voci){v.i=(v.i||[]).flatMap(x=>x==='verdure grigliate'?MISTI['verdure-grigliate']:x);voci[v.id]=v}}
+ const c=json(o['asportoPubblico/config']?.json,null);if(c){C=c;voci={};allergeni(C);provaForme(C);for(const k of C.cat)for(const v of k.voci){v.i=(v.i||[]).flatMap(x=>x==='verdure grigliate'?MISTI['verdure-grigliate']:x);voci[v.id]=v}}
  const s=o['asportoPubblico/stato']||{};S={vivo:s.vivo||0,pausa:!!s.pausa,fermo:s.fermoIl||'',chiuso:!!s.chiuso,noCucina:!!s.cucinaChiusa&&s.cucinaChiusa===roma().giorno,finiti:json(s.finiti,[]),liberi:json(s.liberi,{}),cucina:json(s.cucina,{})}}
 const nonCe=v=>finita(v)||cucinaVia(v);
 function pulisci(){for(const r of carrello)if(r&&voci[r.id]&&nonCe(voci[r.id]))tolte.push(voci[r.id].n.replace('*',''));
