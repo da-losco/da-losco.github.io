@@ -15,7 +15,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="theme-color" content="#6E1C2A">
-<link rel="icon" type="image/png" href="icona.png"><link rel="apple-touch-icon" href="icona.png">
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="icon" type="image/png" href="icona.png"><link rel="apple-touch-icon" href="icona.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Da Losco","image":["https://da-losco.github.io/anteprima.jpg"],"logo":"https://da-losco.github.io/logo.webp","address":{"@type":"PostalAddress","streetAddress":"Via Ugo Foscolo 35/37","addressLocality":"Piove di Sacco","postalCode":"35028","addressRegion":"PD","addressCountry":"IT"},"hasMap":"https://www.google.com/maps/search/?api=1&query=Da%20Losco%2C%20Via%20Ugo%20Foscolo%2035%2C%2035028%20Piove%20di%20Sacco%20PD","telephone":"+39 327 892 1023","priceRange":"€€","servesCuisine":["Pizza","Cucina italiana"],"menu":"https://da-losco.github.io/menu/","acceptsReservations":"https://reservation.dish.co/widget/hydra-48353c01-1b2d-4d82-8bb3-ee720c3d3f51","url":"https://da-losco.github.io/","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Thursday","Friday","Saturday","Sunday"],"opens":"18:00","closes":"23:59"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"06:30","closes":"13:00","validFrom":"2027-01-04"}],"sameAs":["https://www.instagram.com/da_losco/"]}</script>
 <style>
 /* i caratteri stanno dentro al sito (cartella caratteri): prima arrivavano dai server di Google Fonts. Sono gli stessi, fatti con script/caratteri_sito.py */
@@ -78,6 +78,7 @@ html:not(.incima) .top .chi{display:none}
 .simbolo{position:absolute;right:12px;top:calc(100vw*2/3 - 156px);width:min(32vw,132px);height:auto}
 .blocco{position:relative;margin-top:-26px}
 .hero h1{font-size:clamp(40px,12.4vw,56px);line-height:1;letter-spacing:-.01em}
+.hero h1 b{font-weight:inherit}
 .hero h1 span{display:block;font-size:clamp(19px,5.5vw,24px);line-height:1.2;letter-spacing:0;color:var(--oro);margin-top:8px;text-wrap:balance}
 .lead{margin-top:8px;color:#E9DBC9;text-wrap:balance}
 .azioni{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
@@ -90,6 +91,7 @@ html:not(.incima) .top .chi{display:none}
 .storia summary{cursor:pointer;font-weight:600;color:var(--oro);min-height:44px;display:inline-flex;align-items:center;list-style:none;text-decoration:underline;text-underline-offset:4px}
 .storia summary::-webkit-details-marker{display:none}
 .storia p{color:#E2D2BF}.storia p+p{margin-top:8px}
+#asporto{flex-wrap:wrap}
 @media(min-width:620px) and (max-width:859px){.ritratto{width:min(100%,640px);margin-inline:auto}.simbolo{width:170px;height:170px;top:200px;right:40px}}
 @media(min-width:860px){
 .hgrid{--col:clamp(370px,36vw,430px);grid-template-columns:minmax(0,1fr) var(--col);align-items:center;min-height:clamp(470px,38vw,560px);padding-block:26px}
@@ -170,7 +172,7 @@ figure img{cursor:zoom-in}
 
 <header class="top"><div class="w">
 <a class="logo" href="#"><img src="logo.webp" width="72" height="72" alt="">Da Losco</a>
-<p class="chi">Ristorante pizzeria<br>a Piove di Sacco</p>
+<p class="chi" data-s="chi">Ristorante pizzeria<br>a Piove di Sacco</p>
 <nav class="nav" aria-label="Sezioni del sito"><a href="menu/">Menu</a><a href="#orari">Orari</a><a href="#dove">Dove siamo</a><a href="#piatti">Piatti</a></nav>
 <a class="btn light" href="https://reservation.dish.co/widget/hydra-48353c01-1b2d-4d82-8bb3-ee720c3d3f51" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-cal"/></svg>Prenota</a>
 </div></header>
@@ -197,16 +199,16 @@ figure img{cursor:zoom-in}
 <img class="ritratto" src="alessio-900.jpg" srcset="alessio-900.jpg 900w, alessio.jpg 1620w" sizes="(min-width:860px) 800px, 100vw" width="1620" height="1080" fetchpriority="high" alt="Alessio, il pizzaiolo di Da Losco, con la giacca bianca da cuoco">
 <img class="simbolo" src="logo.webp" width="400" height="400" alt="Il simbolo di Da Losco: una pizza al grano arso tra due spighe, una chiara e una scura">
 <div class="blocco">
-<h1>Il grano arso <span>Un’antica tradizione, un nuovo modo di gustarla.</span></h1>
-<p class="lead">Pizza e cucina, con le nostre specialità al grano arso.</p>
+<h1><b data-s="titolo">Il grano arso</b> <span data-s="sotto">Un’antica tradizione, un nuovo modo di gustarla.</span></h1>
+<p class="lead" data-s="frase">Pizza e cucina, con le nostre specialità al grano arso.</p>
 <div class="azioni">
-<a class="btn light" id="prenota" href="https://reservation.dish.co/widget/hydra-48353c01-1b2d-4d82-8bb3-ee720c3d3f51" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-cal"/></svg>Prenota un tavolo</a>
-<a class="btn ghost" id="menu" href="menu/"><svg aria-hidden="true"><use href="#i-menu"/></svg>Menu</a>
-<a class="btn ghost" href="tel:+393278921023"><svg aria-hidden="true"><use href="#i-tel"/></svg>Chiama</a>
-<a class="btn ghost" href="https://wa.me/393278921023" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-chat"/></svg>WhatsApp</a>
+<a class="btn light" id="prenota" data-b="prenota" href="https://reservation.dish.co/widget/hydra-48353c01-1b2d-4d82-8bb3-ee720c3d3f51" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-cal"/></svg>Prenota un tavolo</a>
+<a class="btn ghost" id="menu" data-b="menu" href="menu/"><svg aria-hidden="true"><use href="#i-menu"/></svg>Menu</a>
+<a class="btn ghost" data-b="chiama" href="tel:+393278921023"><svg aria-hidden="true"><use href="#i-tel"/></svg>Chiama</a>
+<a class="btn ghost" data-b="wa" href="https://wa.me/393278921023" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-chat"/></svg>WhatsApp</a>
 </div>
-<div class="row" id="asporto"><a class="btn oro" href="ordina/#crea">Crea la tua pizza</a><a class="btn ghost" href="ordina/">Ordina dal menù</a></div>
-<details class="storia"><summary>Cos’è il grano arso</summary><p>Arso vuol dire bruciato. Il bello comincia lì.</p><p>In Puglia, dopo la mietitura, si bruciavano i campi. I più poveri tornavano a raccogliere i chicchi abbrustoliti e ne facevano farina.</p><p>Oggi quei chicchi si tostano apposta. La pizza viene scura fuori, fragrante dentro, con un profumo che arriva prima del primo morso.</p></details>
+<div class="row" id="asporto"><a class="btn oro" data-b="crea" href="ordina/#crea">Crea la tua pizza</a><a class="btn ghost" data-b="ordina" href="ordina/">Ordina dal menù</a><a class="btn ghost" data-b="tessera" data-spento href="tessera/" hidden>La tua tessera</a></div>
+<details class="storia"><summary data-s="storiaT">Cos’è il grano arso</summary><div data-s="storia" data-par><p>Arso vuol dire bruciato. Il bello comincia lì.</p><p>In Puglia, dopo la mietitura, si bruciavano i campi. I più poveri tornavano a raccogliere i chicchi abbrustoliti e ne facevano farina.</p><p>Oggi quei chicchi si tostano apposta. La pizza viene scura fuori, fragrante dentro, con un profumo che arriva prima del primo morso.</p></div></details>
 </div>
 </div></section>
 
@@ -220,13 +222,13 @@ figure img{cursor:zoom-in}
 <p class="nota">Bar e colazioni, dal 4 gennaio.</p></div>
 </div></div>
 <div id="dove"><h2>Dove siamo</h2>
-<p class="addr">Via Ugo Foscolo 35/37<br>35028 Piove di Sacco (PD)</p>
-<a class="num" href="tel:+393278921023">327 892 1023</a>
-<div class="row"><a class="btn pri" href="https://www.google.com/maps/search/?api=1&amp;query=Da%20Losco%2C%20Via%20Ugo%20Foscolo%2035%2C%2035028%20Piove%20di%20Sacco%20PD" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pin"/></svg>Google Maps</a><a class="btn sec" href="https://www.instagram.com/da_losco/" target="_blank" rel="noopener">Instagram</a></div></div>
+<p class="addr" data-s="indirizzo">Via Ugo Foscolo 35/37<br>35028 Piove di Sacco (PD)</p>
+<a class="num" data-s="tel" href="tel:+393278921023">327 892 1023</a>
+<div class="row"><a class="btn pri" data-mappa href="https://www.google.com/maps/search/?api=1&amp;query=Da%20Losco%2C%20Via%20Ugo%20Foscolo%2035%2C%2035028%20Piove%20di%20Sacco%20PD" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pin"/></svg>Google Maps</a><a class="btn sec" data-insta href="https://www.instagram.com/da_losco/" target="_blank" rel="noopener">Instagram</a></div></div>
 </div></section>
 
 <section class="piatti" id="piatti"><div class="w">
-<div class="ptesta"><h2>I nostri piatti</h2>
+<div class="ptesta"><h2 data-s="piattiT">I nostri piatti</h2>
 <div class="passi"><button type="button" data-passo="-1" aria-label="Indietro">‹</button><button type="button" data-passo="1" aria-label="Avanti">›</button></div>
 <div class="scelte"><button type="button" data-vai="p-pizze" aria-pressed="true">Pizze</button><button type="button" data-vai="p-cucina" aria-pressed="false">Cucina</button><button type="button" data-vai="p-dolci" aria-pressed="false">Dolci</button></div></div>
 <div class="striscia" role="group" aria-label="Foto dei piatti: scorri di lato">
@@ -261,7 +263,7 @@ figure img{cursor:zoom-in}
 <!-- GALLERIA:INIZIO --><!-- GALLERIA:FINE -->
 
 <footer class="foot"><div class="w">
-<p class="lav" id="lavora"><strong>Lavora con noi.</strong> Cerchiamo un aiuto cameriere/a con contratto a chiamata, soprattutto nel weekend. <a href="https://wa.me/393278921023?text=Ciao%2C%20vorrei%20candidarmi%20come%20aiuto%20cameriere%2Fa" target="_blank" rel="noopener">Candidati su WhatsApp</a></p>
+<p class="lav" id="lavora"><strong data-s="lavoroT">Lavora con noi.</strong> <span data-s="lavoro">Cerchiamo un aiuto cameriere/a con contratto a chiamata, soprattutto nel weekend.</span> <a data-s="lavoroTasto" href="https://wa.me/393278921023?text=Ciao%2C%20vorrei%20candidarmi%20come%20aiuto%20cameriere%2Fa" target="_blank" rel="noopener">Candidati su WhatsApp</a></p>
 <p class="legal">© 2026 DaLosco S.r.l.s. · Sede legale: Via Paolo Borsellino 3, 35020 Saonara (PD) · P.IVA e C.F. 05813370284 · REA PD-494465 · <a href="privacy/">Privacy</a></p>
 </div></footer>
 
@@ -304,7 +306,7 @@ if(p&&'IntersectionObserver' in window)new IntersectionObserver(([e])=>document.
 const s=document.querySelector('.striscia');
 if(s){
  const vai=x=>s.scrollTo({left:x,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
- const inizio=s.firstElementChild.offsetLeft,scelte=[...document.querySelectorAll('[data-vai]')],primo=b=>document.getElementById(b.dataset.vai).offsetLeft-inizio;
+ const inizio=s.firstElementChild?.offsetLeft||0,scelte=[...document.querySelectorAll('[data-vai]')],primo=b=>(document.getElementById(b.dataset.vai)?.offsetLeft??1e9)-inizio;
  scelte.forEach(b=>b.addEventListener('click',()=>vai(primo(b))));
  document.querySelectorAll('[data-passo]').forEach(b=>b.addEventListener('click',()=>vai(s.scrollLeft+b.dataset.passo*s.clientWidth*.8)));
  const segna=()=>{let q=scelte[0];scelte.forEach(b=>{if(primo(b)<=s.scrollLeft+60)q=b});if(s.scrollLeft+s.clientWidth>=s.scrollWidth-4)q=scelte[scelte.length-1];scelte.forEach(b=>b.setAttribute('aria-pressed',b===q))};
@@ -313,6 +315,7 @@ if(s){
 // Al computer c'è posto: la storia del grano arso si vede già aperta
 }
 </script>
+<script src="suo.js"></script>
 <script src="nuova.js" defer></script>
 </body>
 </html>
