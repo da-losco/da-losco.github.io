@@ -45,6 +45,7 @@ const frase=(k,v)=>{for(const e of $$('[data-s="'+k+'"]')){if(!v){if(e.dataset.m
 // il foglio di calendario: verde aperti, rosso chiusi
 const foglio=(d,no)=>{const f=h('span','foglio'+(no?' no':''));f.setAttribute('aria-hidden','true');f.append(h('b','',MM[d.getMonth()]),String(d.getDate()));return f};
 const riga=(testo,sotto,d,no,tazza)=>{const p=h('p'),s=h('span','',testo);if(sotto)s.append(h('small','',sotto));if(d)p.append(foglio(d,no));else if(tazza&&TAZZA)p.append(TAZZA.cloneNode(true));p.append(s);return p};
+const AUGURI={'01-01':'Buon anno da tutti noi!','12-25':'Buon Natale da tutti noi!'};
 const TAZZA=$('#avviso .tazza')?.cloneNode(true)||null;
 function avvisi(oggi){const s=C.sito,G=s.giorni||{},a=$('#avviso'),l=[],prima=+(s.prima??7),k0=chiave(oggi),note=s.note||{},via=s.zitti||[];if(!a)return;
  if(s.auto!==false){
@@ -53,7 +54,7 @@ function avvisi(oggi){const s=C.sito,G=s.giorni||{},a=$('#avviso'),l=[],prima=+(
   // giorni chiusi in più, uno dopo l'altro = una riga sola; quelli in cui si è già chiusi sempre non serve dirli
   const strani=(G.chiusi||[]).filter(k=>k>=k0&&!(G.aperti||[]).includes(k)&&!via.includes(k)&&!dentro(k,G.ferie)&&(!(G.settimana||[]).includes(sett(data(k)))||barIl(data(k),{...G,chiusi:[]}))).sort();
   for(let i=0;i<strani.length;){let j=i;while(j+1<strani.length&&chiave(piu(data(strani[j]),1))===strani[j+1])j++;const x=data(strani[i]),y=data(strani[j]);
-   if(strani[i]<=chiave(piu(oggi,prima)))l.push([strani[i],riga(i===j?`${Su(gg(x))} ${gm(x)} siamo chiusi`:`Da ${gg(x)} ${x.getMonth()===y.getMonth()?n1(x):gm(x)} a ${gg(y)} ${gm(y)} siamo chiusi`,note[strani[i]]||'',x,true)]);i=j+1}
+   if(strani[i]<=chiave(piu(oggi,prima)))l.push([strani[i],riga(i===j?`${Su(gg(x))} ${gm(x)} siamo chiusi`:`Da ${gg(x)} ${x.getMonth()===y.getMonth()?n1(x):gm(x)} a ${gg(y)} ${gm(y)} siamo chiusi`,note[strani[i]]||AUGURI[strani[i].slice(5)]||'',x,true)]);i=j+1}
   for(const k of(G.aperti||[]).filter(k=>k>=k0&&k<=chiave(piu(oggi,prima))&&!via.includes(k)&&((G.settimana||[]).includes(sett(data(k)))||dentro(k,G.ferie)))){const x=data(k);l.push([k,riga(`${Su(gg(x))} ${gm(x)} siamo aperti`,note[k]||'',x,false)])}
   const b=G.bar,o=s.orari?.bar||{},or=(o.da||'6:30')+' – '+(o.a||'13:00'),qg=giorni(b?.giorni||[]);
   if(b?.dal&&(b.giorni||[]).length&&!via.includes('bar')){if(b.dal>k0&&b.dal<=chiave(piu(oggi,prima)))l.push([b.dal,riga(`Dal ${gm(data(b.dal))} apriamo anche la mattina: bar e colazioni`,Su(qg)+', '+or,data(b.dal),false)]);
