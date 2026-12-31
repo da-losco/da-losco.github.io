@@ -429,9 +429,9 @@ function creaTua(v,c,forma){
 let V=null;
 function apriVoce(v,forma){
  // con la rete lenta il tasto arriva prima delle foto: le aspetto, se no si aprirebbe la scelta vecchia, quella a passi (30/12/2026)
- const foto=document.querySelector('script[src^="tua.js"]');
- if(v.tua&&v.pz&&!forma&&!window.TUA&&foto&&!foto.dataset.fatto){if(foto.dataset.attesa)return;foto.dataset.attesa=1;const t=document.querySelector('.tua span'),prima=t?.textContent;if(t)t.textContent='Un attimo, arriva la pizza…';
-  const via=()=>{if(t)t.textContent=prima;if(!document.querySelector('dialog[open]'))apriVoce(v,forma)};foto.addEventListener('load',via,{once:true});foto.addEventListener('error',via,{once:true});return}
+ const codice=document.querySelector('script[src^="tua.js"]');
+ if(v.tua&&v.pz&&!forma&&!window.TUA&&codice&&!codice.dataset.fatto){if(codice.dataset.attesa)return;codice.dataset.attesa=1;const t=document.querySelector('.tua span'),prima=t?.textContent;if(t)t.textContent='Un attimo, arriva la pizza…';
+  const via=()=>{if(t)t.textContent=prima;if(!document.querySelector('dialog[open]'))apriVoce(v,forma)};codice.addEventListener('load',via,{once:true});codice.addEventListener('error',via,{once:true});return}
  // «Crea la tua pizza» con le foto vere (tua.js); dove il telefono non ce la fa resta quella a passi
  if(v.tua&&v.pz&&!forma&&window.TUA?.puo())try{TUA.apri();return}catch(e){console.error(e)}
  V={v,q:v.m||1,o:'',via:new Set(),piu:new Set()};$('vN').textContent=v.tua?'Crea la tua pizza':v.n;
@@ -530,7 +530,7 @@ let orologio;
 async function segui(){clearTimeout(orologio);if(!ordine)return;let s={};try{s=(await leggi(['asportoStato/'+ordine.id]))['asportoStato/'+ordine.id]||{};esito(s)}catch(e){if(!chiave)esito({})}
  if(ordine)orologio=setTimeout(segui,s.stato?20000:adessoMs()-ordine.ms<300000?3000:10000)}
 async function stato(){const o=await leggi(['asportoPubblico/config','asportoPubblico/stato']);
- const c=json(o['asportoPubblico/config']?.json,null);if(c){C=c;voci={};provaForme(C);for(const k of C.cat)for(const v of k.voci){v.i=(v.i||[]).flatMap(x=>x==='verdure grigliate'?MISTI['verdure-grigliate']:x);voci[v.id]=v}}
+ const c=json(o['asportoPubblico/config']?.json,null);if(c){C=c;voci={};/* il Grana Padano contiene lisozima d'uovo: allergene 3 */for(const k of C.cat)for(const v of k.voci)if(/\bgrana\b/i.test([v.n,v.d||'',...(v.i||[])].join(' ')))v.a=[...new Set([...(v.a||[]),3,7])].sort((x,y)=>x-y);for(const x of C.agg||[])if(/^grana$/i.test(x.n))x.a=[3,7];provaForme(C);for(const k of C.cat)for(const v of k.voci){v.i=(v.i||[]).flatMap(x=>x==='verdure grigliate'?MISTI['verdure-grigliate']:x);voci[v.id]=v}}
  const s=o['asportoPubblico/stato']||{};S={vivo:s.vivo||0,pausa:!!s.pausa,fermo:s.fermoIl||'',chiuso:!!s.chiuso,noCucina:!!s.cucinaChiusa&&s.cucinaChiusa===roma().giorno,finiti:json(s.finiti,[]),liberi:json(s.liberi,{}),cucina:json(s.cucina,{})}}
 const nonCe=v=>finita(v)||cucinaVia(v);
 function pulisci(){for(const r of carrello)if(r&&voci[r.id]&&nonCe(voci[r.id]))tolte.push(voci[r.id].n.replace('*',''));
