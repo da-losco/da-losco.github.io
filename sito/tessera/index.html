@@ -83,6 +83,13 @@ dialog li span{display:grid;place-items:center;width:46px;height:46px;border-rad
 dialog li svg{width:26px;height:26px}
 dialog .btn{width:100%;border:0;background:var(--bordo);color:var(--subordo)}
 .prova{position:sticky;top:0;z-index:8;margin:0;padding:9px 14px calc(9px);background:#120205;color:#F3D793;text-align:center;font-size:15px;font-weight:600}
+dialog p{margin:0 0 12px}
+dialog input[type=text],dialog input[type=tel]{display:block;width:100%;min-height:52px;margin:0 0 10px;padding:0 14px;border:1.5px solid #C9B59A;border-radius:14px;background:#fff;color:var(--scuro);font:inherit;font-size:17px}
+dialog label.si{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;margin:4px 0 14px;font-size:15.5px;line-height:1.35}
+dialog label.si input{width:24px;height:24px;margin:0;accent-color:var(--bordo)}
+dialog label.si a{color:var(--bordo)}
+dialog .err{color:#A3121F;font-weight:600;min-height:0}
+#offerte{width:100%;margin-top:10px}
 dialog .btn.vuoto{background:none;border:1.5px solid var(--bordo);color:var(--bordo);margin-top:9px}
 .pioggia{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
 .pioggia i{position:absolute;top:-90px;width:46px;height:56px;background:center/contain no-repeat;animation:piove var(--t) var(--r) cubic-bezier(.35,.1,.6,1) both}
@@ -102,11 +109,21 @@ dialog .btn.vuoto{background:none;border:1.5px solid var(--bordo);color:var(--bo
 </button></div>
 <p class="stato" id="stato" role="status"></p>
 <div id="tasti"></div>
+<button class="btn" id="offerte" type="button" hidden></button>
 <details><summary>Come funziona</summary><p id="spiega"></p></details>
-<details><summary>I tuoi dati</summary><p>Non ti chiediamo nome, telefono o email. La tessera è solo un codice con il numero dei timbri, conservato sui server di Google. Se la cancelli dal telefono, nessuno può sapere che era tua.</p></details>
+<details><summary>I tuoi dati</summary><p>La tessera è solo un codice con il numero dei timbri, conservato sui server di Google: non ti chiediamo nome, telefono o email. Il numero lo lasci solo se vuoi ricevere le offerte su WhatsApp: lo vede solo il personale e lo togli da qui quando vuoi. <a href="../privacy/" style="color:inherit">Privacy</a></p></details>
 </main>
 <div class="pioggia" id="pioggia" aria-hidden="true"></div>
 <dialog id="come"><h2 id="comeT"></h2><ol id="passi"></ol><button class="btn" type="button" id="chiudi">Ho capito</button></dialog>
+<dialog id="numero_off"><h2>Le offerte su WhatsApp</h2>
+<div id="offNo"><p>Lascia il numero: ti scriviamo noi le novità e le offerte. Poche, e dici basta quando vuoi.</p>
+<input type="text" id="offNome" placeholder="Il tuo nome" autocomplete="given-name" maxlength="40" aria-label="Il tuo nome">
+<input type="tel" id="offTel" placeholder="Il tuo numero di telefono" autocomplete="tel" inputmode="tel" maxlength="20" aria-label="Il tuo numero di telefono">
+<label class="si"><input type="checkbox" id="offSi"><span>Sì, voglio ricevere offerte e novità da DaLosco su WhatsApp. <a href="../privacy/" target="_blank" rel="noopener">Come trattiamo i dati</a></span></label>
+<p class="err" id="offErr" role="alert"></p>
+<button class="btn" type="button" id="offSalva">Salva il numero</button><button class="btn vuoto" type="button" id="offChiudi">Non adesso</button></div>
+<div id="offSiGia" hidden><p id="offDetto"></p><p>Ultimo passo: salva il nostro numero in rubrica, se no WhatsApp non ti fa arrivare i messaggi.</p>
+<a class="btn" id="offRubrica" download="DaLosco.vcf">Salva DaLosco in rubrica</a><button class="btn vuoto" type="button" id="offFatto">Fatto</button><button class="btn vuoto" type="button" id="offVia">Non scrivetemi più</button></div></dialog>
 <dialog id="quale"><h2>Hai già una tessera</h2><p id="qualeP" style="margin:0 0 16px"></p><button class="btn" type="button" id="mia">Tengo la mia</button><button class="btn vuoto" type="button" id="altra">Uso quella del link</button></dialog>
 <script>
 'use strict';
@@ -319,6 +336,7 @@ async function aggiorna(){
 function applica(r){
  let c=false;
  for(const t in TIPI){const T=TIPI[t],n=r[t+'N'],b=r[t+'Benv'];if(n>=2&&n<=20&&n!==T.n){T.n=n;c=true}if(b>=0&&b<=5&&b!==T.benv){T.benv=b;c=true}for(const k of['Premio','Cosa']){const v=testoOk(r[t+k],120);if(v&&v!==T[k.toLowerCase()]){T[k.toLowerCase()]=v;c=true}}}
+ offOn=r.offerte!==0;offerte();
  const a=JSON.stringify(leggiAspetto(r.aspetto||'{}'));if(a!==JSON.stringify(A)){A=JSON.parse(a);c=true;cornice()}
  return c}
 async function fotoMie(){
@@ -329,6 +347,27 @@ async function fotoMie(){
 async function regole(){
  try{const r=await doc('regole');if(applica(r))mostra();mem.set('dl_regole',JSON.stringify(r));fotoMie()}catch(e){}
 }
+// ---- le offerte: il numero lo lascia solo chi vuole, e lo toglie quando vuole. Si spegne dall'app (regole.offerte = 0) ----
+const CONTATTI=BASE.replace('/tessere/','/tessereContatti/'),RADICE=CONTATTI.slice(CONTATTI.indexOf('/projects/')+1);
+let offOn=true;
+function offerte(){const b=$('offerte'),c=mem.get('dl_off');b.hidden=!offOn;b.textContent=c?'Offerte su WhatsApp: ci sei ✓':'Ricevi le offerte su WhatsApp'}
+function offVista(){const c=mem.get('dl_off');$('offNo').hidden=!!c;$('offSiGia').hidden=!c;if(c)$('offDetto').textContent='Ti scriviamo al numero che finisce per '+c+'.';
+ $('offRubrica').href='data:text/vcard;charset=utf-8,'+encodeURIComponent('BEGIN:VCARD\nVERSION:3.0\nFN:DaLosco Pizzeria\nORG:DaLosco\nTEL;TYPE=CELL:+393278921023\nURL:https://da-losco.github.io/\nEND:VCARD\n')}
+$('offerte').onclick=()=>{if(PROVA)return;$('offErr').textContent='';offVista();$('numero_off').showModal()};
+$('offChiudi').onclick=$('offFatto').onclick=()=>$('numero_off').close();
+const telOk=v=>{let n=v.replace(/[^0-9+]/g,'').replace(/^00/,'+');if(/^3\d{8,9}$/.test(n))n='+39'+n;else if(/^39\d{9,10}$/.test(n))n='+'+n;return /^\+[0-9]{8,14}$/.test(n)?n:''};
+$('offSalva').onclick=async()=>{
+ const tel=telOk($('offTel').value),nome=testoOk($('offNome').value,40),e=$('offErr');
+ if(!tel)return e.textContent='Controlla il numero: non mi torna.';
+ if(!$('offSi').checked)return e.textContent='Metti la spunta su «Sì, voglio ricevere…».';
+ e.textContent='';$('offSalva').disabled=true;
+ try{const r=await fetch(CONTATTI.slice(0,CONTATTI.indexOf('/documents/')+10)+':commit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({writes:[{update:{name:RADICE+id,fields:{tel:{stringValue:tel},nome:{stringValue:nome}}},updateTransforms:[{fieldPath:'quando',setToServerValue:'REQUEST_TIME'}]}]})});
+  if(!r.ok)throw new Error(r.status);mem.set('dl_off',tel.slice(-3));offerte();offVista()}
+ catch(x){e.textContent='Non sono riuscito a salvarlo. Riprova tra poco.'}
+ $('offSalva').disabled=false};
+$('offVia').onclick=async()=>{
+ try{const r=await fetch(CONTATTI+id,{method:'DELETE'});if(!r.ok&&r.status!==404)throw new Error(r.status);mem.set('dl_off','');offerte();$('numero_off').close();dico('Fatto: non ti scriviamo più.',8000)}
+ catch(x){$('offDetto').textContent='Non sono riuscito a toglierlo. Riprova tra poco, oppure scrivici.'}};
 $('carta').onclick=()=>{gira(!girata);if(girata){aggiorna();giro()}};
 
 // ---- sulla schermata Home ----
@@ -398,7 +437,7 @@ if(PROVA){
 }else{
  let prima=null;try{prima=JSON.parse(mem.get('dl_regole'))}catch(e){}
  if(prima&&typeof prima==='object')applica(prima);
- cornice();mostra();fotoMie();aggiorna();giro();
+ cornice();mostra();offerte();fotoMie();aggiorna();giro();
  const r=regole();if(prima)vista();else{r.then(vista);setTimeout(vista,900)}
 }
 </script>
