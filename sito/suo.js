@@ -12,7 +12,7 @@ const Su=t=>t?t[0].toUpperCase()+t.slice(1):t,n1=d=>d.getDate()===1?'1°':String
 const dentro=(k,f)=>Array.isArray(f)&&f[0]&&f[1]&&k>=f[0]&&k<=f[1];
 // le stesse regole dell'app: «aperti lo stesso» vince, poi un giorno chiuso in più, le ferie, il giorno di chiusura
 const chiusoIl=(d,G)=>{const k=chiave(d);return !(G.aperti||[]).includes(k)&&((G.chiusi||[]).includes(k)||dentro(k,G.ferie)||(G.settimana||[]).includes(sett(d)))};
-const barIl=(d,G)=>{const k=chiave(d),b=G.bar;return !!b?.dal&&k>=b.dal&&(b.giorni||[]).includes(sett(d))&&!(G.chiusi||[]).includes(k)&&!dentro(k,G.ferie)};
+const barIl=(d,G)=>{const k=chiave(d),b=G.bar;return !!b?.dal&&k>=b.dal&&(b.giorni||[]).includes(sett(d))&&(!(G.chiusi||[]).includes(k)||(G.soloSera||[]).includes(k))&&!dentro(k,G.ferie)};
 self.chiusoIl=(k,G)=>chiusoIl(data(k),G);self.barIl=(k,G)=>barIl(data(k),G);
 
 // telefono, prenotazioni e colori: uguali in tutte le pagine
@@ -26,8 +26,9 @@ function colori(){const c=C?.sito?.colori||{},r=document.documentElement.style,m
  const f=rgb(c.fondo)?c.fondo:'',o=rgb(c.oro)?c.oro:'',p=rgb(c.carta)?c.carta:'',ld=(a,b)=>`light-dark(${a},${b})`;
  m(['--hero'],f&&ld(f,scuro(f,.8)));m(['--acc'],(f||o)&&ld(f||'#6E1C2A',o||'#E0B65E'));m(['--bor'],f);m(['--oro'],o);m(['--crema'],p);m(['--panna'],p);
  if($('#sera'))m(['--bg'],p&&ld(p,'#1B1411'));if(f){const t=$('meta[name=theme-color]');if(t)t.content=f}}
-// il 1° gennaio 2027 è chiuso comunque: stava scritto a mano nella pagina, e nell'app potrebbe non esserci
-const capodanno=x=>{const g=x?.sito?.giorni;if(g&&!(g.chiusi||[]).includes('2027-01-01'))g.chiusi=[...(g.chiusi||[]),'2027-01-01'].sort();return x};
+// il 1° gennaio 2027 è chiuso comunque: stava scritto a mano nella pagina, e nell'app potrebbe non esserci.
+// Giovedì 7 gennaio è chiusa solo la sera: il bar la mattina c'è (Alessio, 1/1/2027). Dalla 1.85 lo dice l'app con «soloSera»
+const capodanno=x=>{const g=x?.sito?.giorni;if(g){if(!(g.chiusi||[]).includes('2027-01-01'))g.chiusi=[...(g.chiusi||[]),'2027-01-01'].sort();if(!g.soloSera&&g.chiusi.includes('2027-01-07'))g.soloSera=['2027-01-07']}return x};
 self.comuneSito=x=>{C=capodanno(x);comune();colori()};
 if(io.dataset.solo==null){
 
@@ -44,19 +45,21 @@ const frase=(k,v)=>{for(const e of $$('[data-s="'+k+'"]')){if(!v){if(e.dataset.m
  else e.replaceChildren(...v.split('\n').flatMap((x,i)=>i?[document.createElement('br'),x.trim()]:[x.trim()]))}};
 // il foglio di calendario: verde aperti, rosso chiusi
 const foglio=(d,no)=>{const f=h('span','foglio'+(no?' no':''));f.setAttribute('aria-hidden','true');f.append(h('b','',MM[d.getMonth()]),String(d.getDate()));return f};
-const riga=(testo,sotto,d,no,tazza)=>{const p=h('p'),s=h('span','',testo);if(sotto)s.append(h('small','',sotto));if(d)p.append(foglio(d,no));else if(tazza&&TAZZA)p.append(TAZZA.cloneNode(true));p.append(s);return p};
+// «6:30 – 13:00» resta intero, non si spezza a fine riga
+const intere=x=>x.split(/(\d[\d:]*\s*–\s*\d[\d:]*)/).map((y,i)=>i%2?h('span','ore',y):y);
+const riga=(testo,sotto,d,no,tazza)=>{const p=h('p'),s=h('span','',testo);if(sotto){const m=h('small');m.append(...intere(sotto));s.append(m)}if(d)p.append(foglio(d,no));else if(tazza&&TAZZA)p.append(TAZZA.cloneNode(true));p.append(s);return p};
 const AUGURI={'01-01':'Buon anno da tutti noi!','12-25':'Buon Natale da tutti noi!'};
 const TAZZA=$('#avviso .tazza')?.cloneNode(true)||null;
-function avvisi(oggi){const s=C.sito,G=s.giorni||{},a=$('#avviso'),l=[],prima=+(s.prima??7),k0=chiave(oggi),note=s.note||{},via=s.zitti||[];if(!a)return;
+function avvisi(oggi){const s=C.sito,G=s.giorni||{},a=$('#avviso'),l=[],prima=+(s.prima??7),k0=chiave(oggi),note=s.note||{},via=s.zitti||[],or=(s.orari?.bar?.da||'6:30')+' – '+(s.orari?.bar?.a||'13:00'),sera=k=>barIl(data(k),G),sotto=(k,x)=>note[k]?sera(k)?Su(note[k].replace(/^(anche|solo) la sera: */i,'')):note[k]:x;if(!a)return;
  if(s.auto!==false){
   if(Array.isArray(G.ferie)&&G.ferie[1]>=k0&&chiave(piu(oggi,Math.max(prima,14)))>=G.ferie[0]&&!via.includes(G.ferie[0])){const x=data(G.ferie[0]),y=data(G.ferie[1]);let t=piu(y,1);for(let i=0;i<9&&chiusoIl(t,G);i++)t=piu(t,1);
    l.push([G.ferie[0],riga(`Siamo in ferie dal ${x.getMonth()===y.getMonth()?n1(x):gm(x)} al ${gm(y)}`,note[G.ferie[0]]||`Torniamo ${gg(t)} ${gm(t)}`,k0<G.ferie[0]?x:null,true)])}
   // giorni chiusi in più, uno dopo l'altro = una riga sola; quelli in cui si è già chiusi sempre non serve dirli
   const strani=(G.chiusi||[]).filter(k=>k>=k0&&!(G.aperti||[]).includes(k)&&!via.includes(k)&&!dentro(k,G.ferie)&&(!(G.settimana||[]).includes(sett(data(k)))||barIl(data(k),{...G,chiusi:[]}))).sort();
-  for(let i=0;i<strani.length;){let j=i;while(j+1<strani.length&&chiave(piu(data(strani[j]),1))===strani[j+1])j++;const x=data(strani[i]),y=data(strani[j]);
-   if(strani[i]<=chiave(piu(oggi,prima)))l.push([strani[i],riga(i===j?`${Su(gg(x))} ${gm(x)} siamo chiusi`:`Da ${gg(x)} ${x.getMonth()===y.getMonth()?n1(x):gm(x)} a ${gg(y)} ${gm(y)} siamo chiusi`,note[strani[i]]||AUGURI[strani[i].slice(5)]||'',x,true)]);i=j+1}
-  for(const k of(G.aperti||[]).filter(k=>k>=k0&&k<=chiave(piu(oggi,prima))&&!via.includes(k)&&((G.settimana||[]).includes(sett(data(k)))||dentro(k,G.ferie)))){const x=data(k);l.push([k,riga(`${Su(gg(x))} ${gm(x)} siamo aperti`,note[k]||'',x,false)])}
-  const b=G.bar,o=s.orari?.bar||{},or=(o.da||'6:30')+' – '+(o.a||'13:00'),qg=giorni(b?.giorni||[]);
+  for(let i=0;i<strani.length;){let j=i;while(j+1<strani.length&&chiave(piu(data(strani[j]),1))===strani[j+1]&&sera(strani[j+1])===sera(strani[i]))j++;const la=sera(strani[i]),no=la?'chiusi la sera':'siamo chiusi';const x=data(strani[i]),y=data(strani[j]);
+   if(strani[i]<=chiave(piu(oggi,prima)))l.push([strani[i],riga(i===j?`${Su(gg(x))} ${gm(x)} ${no}`:`Da ${gg(x)} ${x.getMonth()===y.getMonth()?n1(x):gm(x)} a ${gg(y)} ${gm(y)} ${no}`,sotto(strani[i],la?'La mattina il bar è aperto, '+or:AUGURI[strani[i].slice(5)]||''),x,true)]);i=j+1}
+  for(const k of(G.aperti||[]).filter(k=>k>=k0&&k<=chiave(piu(oggi,prima))&&!via.includes(k)&&((G.settimana||[]).includes(sett(data(k)))||dentro(k,G.ferie)))){const x=data(k);l.push([k,riga(`${Su(gg(x))} ${gm(x)} ${sera(k)?'aperti anche la sera':'siamo aperti'}`,sotto(k,sera(k)?`Bar ${or}, ristorante dalle ${s.orari?.sera?.da||'18:00'}`:''),x,false)])}
+  const b=G.bar,qg=giorni(b?.giorni||[]);
   if(b?.dal&&(b.giorni||[]).length&&!via.includes('bar')){if(b.dal>k0&&b.dal<=chiave(piu(oggi,prima)))l.push([b.dal,riga(`Dal ${gm(data(b.dal))} apriamo anche la mattina: bar e colazioni`,Su(qg)+', '+or,data(b.dal),false)]);
    else if(b.dal<=k0&&k0<chiave(piu(data(b.dal),28)))l.push(['9',riga('Siamo aperti anche la mattina: bar e colazioni',Su(qg)+', '+or,null,false,true)])}
  }

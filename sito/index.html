@@ -70,6 +70,10 @@ html:not(.incima) .top .chi{display:none}
 .av .tazza{flex:none;width:56px;height:56px}
 @media(min-width:620px){.av{grid-auto-flow:column;grid-auto-columns:1fr;gap:24px}}
 @media(min-width:860px){.av{gap:40px;padding-block:17px}.av p{font-size:32px;gap:18px}}
+/* con tre o quattro avvisi le scritte si abbassano; dove non c'è posto vanno a due a due */
+.av .ore{white-space:nowrap}
+@media(min-width:620px){.av:has(>:nth-child(3)) p{font-size:24px;text-wrap:balance}.av:has(>:nth-child(4)){grid-auto-flow:row;grid-template-columns:1fr 1fr;row-gap:14px}}
+@media(min-width:620px) and (max-width:859px){.av:has(>:nth-child(3)){grid-auto-flow:row;grid-template-columns:1fr 1fr;row-gap:14px}}
 
 /* apertura: il ritratto, il simbolo e il grano arso. Il fondo è lo stesso marrone in cui finisce la foto */
 .hero{background:#1E1512;color:var(--crema);overflow:clip}
@@ -87,7 +91,7 @@ html:not(.incima) .top .chi{display:none}
 .azioni .ghost svg{width:22px;height:22px}
 #asporto{margin-top:10px}
 #asporto .btn{flex:1 1 0;padding:0 8px;font-size:15px}
-.storia{margin-top:8px}
+.storia{position:relative;margin-top:8px}
 .storia summary{cursor:pointer;font-weight:600;color:var(--oro);min-height:44px;display:inline-flex;align-items:center;list-style:none;text-decoration:underline;text-underline-offset:4px}
 .storia summary::-webkit-details-marker{display:none}
 .storia p{color:#E2D2BF}.storia p+p{margin-top:8px}
@@ -97,7 +101,9 @@ html:not(.incima) .top .chi{display:none}
 .hgrid{--col:clamp(370px,36vw,430px);grid-template-columns:minmax(0,1fr) var(--col);align-items:center;min-height:clamp(470px,38vw,560px);padding-block:26px}
 .ritratto{position:absolute;left:clamp(-84px,calc(11vw - 183px),-42px);bottom:0;width:auto;height:100%;aspect-ratio:3/2;object-fit:cover;object-position:0 0;margin:0;-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}
 .simbolo{right:calc(var(--lato) + var(--col) + 22px);top:50%;translate:0 -50%;width:clamp(128px,15.6vw,204px);height:auto}
-.blocco{grid-column:2;margin:0}
+.hgrid{align-content:center}
+.blocco,.storia{grid-column:2}
+.blocco{margin:0}
 .hero h1{font-size:clamp(54px,5.2vw,68px)}
 .hero h1 span{font-size:25px;margin-top:12px}
 .lead{font-size:18px;margin-top:12px}
@@ -106,6 +112,24 @@ html:not(.incima) .top .chi{display:none}
 .azioni .ghost svg{width:20px;height:20px}
 #asporto .btn{padding:0 14px}
 }
+
+/* schermi larghi: la pagina si allarga e a sinistra della foto c'è la storia del grano arso, sempre aperta (Alessio, 1/1/2027) */
+@supports selector(:has(a)){@media(min-width:1440px){
+:root{--lato:36px}
+.w{max-width:1640px}
+.av:has(>:nth-child(4)){grid-auto-flow:column;grid-template-columns:none}
+.av:has(>:nth-child(4)) p{font-size:clamp(21px,1.27vw,24px)}
+.hgrid:not(:has(>.storia:not([hidden]))){max-width:1160px}
+.hgrid:has(>.storia:not([hidden])){grid-template-columns:clamp(290px,19.5vw,404px) minmax(0,1fr) var(--col);column-gap:20px}
+.hgrid:has(>.storia:not([hidden])) .blocco{grid-column:3}
+.hgrid:has(>.storia:not([hidden])) .ritratto{grid-column:2/3;left:-26px}
+.hgrid:has(>.storia:not([hidden])) .simbolo{grid-column:2/3;right:0;width:clamp(138px,10.5vw,204px)}
+.storia{grid-column:1;grid-row:1;margin:0}
+.storia summary{display:block;min-height:0;font:700 32px/1.1 var(--tit);color:var(--crema);text-decoration:none;cursor:default;pointer-events:none}
+.storia p{font-size:clamp(16.5px,.9vw,18px);line-height:1.6;text-wrap:pretty}
+.storia p:first-child:not(:only-child){font:700 21px/1.3 var(--tit);color:var(--oro);margin-top:12px;text-wrap:balance}
+.storia p+p{margin-top:14px}
+}}
 
 /* orari e indirizzo */
 .igrid{display:grid;gap:26px;padding-block:26px 30px}
@@ -208,8 +232,8 @@ figure img{cursor:zoom-in}
 <a class="btn ghost" data-b="wa" href="https://wa.me/393278921023" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-chat"/></svg>WhatsApp</a>
 </div>
 <div class="row" id="asporto"><a class="btn oro" data-b="crea" href="ordina/#crea">Crea la tua pizza</a><a class="btn ghost" data-b="ordina" href="ordina/">Ordina dal menù</a><a class="btn ghost" data-b="tessera" data-spento href="tessera/" hidden>La tua tessera</a></div>
-<details class="storia"><summary data-s="storiaT">Cos’è il grano arso</summary><div data-s="storia" data-par><p>Arso vuol dire bruciato. Il bello comincia lì.</p><p>In Puglia, dopo la mietitura, si bruciavano i campi. I più poveri tornavano a raccogliere i chicchi abbrustoliti e ne facevano farina.</p><p>Oggi quei chicchi si tostano apposta. La pizza viene scura fuori, fragrante dentro, con un profumo che arriva prima del primo morso.</p></div></details>
 </div>
+<details class="storia"><summary data-s="storiaT">Cos’è il grano arso</summary><div data-s="storia" data-par><p>Arso vuol dire bruciato. Il bello comincia lì.</p><p>In Puglia, dopo la mietitura, si bruciavano i campi. I più poveri tornavano a raccogliere i chicchi abbrustoliti e ne facevano farina.</p><p>Oggi quei chicchi si tostano apposta. La pizza viene scura fuori, fragrante dentro, con un profumo che arriva prima del primo morso.</p></div></details>
 </div></section>
 
 <section><div class="w igrid">
@@ -312,7 +336,9 @@ if(s){
  const segna=()=>{let q=scelte[0];scelte.forEach(b=>{if(primo(b)<=s.scrollLeft+60)q=b});if(s.scrollLeft+s.clientWidth>=s.scrollWidth-4)q=scelte[scelte.length-1];scelte.forEach(b=>b.setAttribute('aria-pressed',b===q))};
  s.addEventListener('scroll',()=>requestAnimationFrame(segna),{passive:true});segna();
 }
-// Al computer c'è posto: la storia del grano arso si vede già aperta
+// Schermo largo: la storia del grano arso sta a sinistra della foto, sempre aperta. Sul telefono resta una riga da toccare
+const st=document.querySelector('.storia'),largo=matchMedia(CSS.supports?.('selector(:has(a))')?'(min-width:1440px)':'not all');
+if(st){const apri=()=>{st.open=largo.matches;st.firstElementChild.tabIndex=largo.matches?-1:0};apri();largo.addEventListener('change',apri);st.addEventListener('toggle',()=>{if(largo.matches&&!st.open)st.open=true})}
 }
 </script>
 <script src="suo.js"></script>
